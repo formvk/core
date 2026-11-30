@@ -142,6 +142,33 @@ describe('createFragment', () => {
     })
   })
 
+  test('array tuple items', () => {
+    const f = createFragment()
+    expect(f.Array([f.Field({ component: 'Input' }), f.Object({ name: f.Field() }), { type: 'number' }])()).toEqual({
+      type: 'array',
+      items: [
+        { type: 'string', component: 'Input' },
+        {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+          },
+        },
+        { type: 'number' },
+      ],
+    })
+
+    // patches 会传递给元组中的每个 creator
+    const patched = f.Array([f.Field(), f.Field({ component: 'Input' })])(schema => ({
+      ...schema,
+      index: 1,
+    }))
+    expect(patched.items).toEqual([
+      { type: 'string', index: 1 },
+      { type: 'string', component: 'Input', index: 1 },
+    ])
+  })
+
   test('transform', () => {
     const f = createFragment()
     expect(
@@ -190,6 +217,25 @@ describe('createFragment', () => {
     expect(f.transform()).toBeUndefined()
   })
 
+  test('transform keeps tuple items', () => {
+    const f = createFragment()
+    expect(
+      f.transform({
+        type: 'array',
+        items: [
+          { type: 'string', component: 'Input' },
+          { type: 'object', properties: { age: { type: 'number' } } },
+        ],
+      })
+    ).toEqual({
+      type: 'array',
+      items: [
+        { type: 'string', component: 'Input' },
+        { type: 'object', properties: { age: { type: 'number' } } },
+      ],
+    })
+  })
+
   test('dynamic components', () => {
     const f = createFragment<LooseMap, LooseMap, LooseMap>()
     expect(f.Input({ title: '姓名' })()).toEqual({
@@ -219,6 +265,11 @@ describe('createFragment', () => {
       title: '列表',
       component: 'ArrayItems',
       items: { type: 'string' },
+    })
+    expect(f.ArrayItems([f.Field(), f.Object({ name: f.Field() })])()).toEqual({
+      type: 'array',
+      component: 'ArrayItems',
+      items: [{ type: 'string' }, { type: 'object', properties: { name: { type: 'string' } } }],
     })
   })
 

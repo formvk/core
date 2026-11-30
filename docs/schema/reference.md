@@ -95,13 +95,13 @@ TypeScript 不支持部分类型参数推断：一旦显式传入组件 map，`D
 
 ### 基础构造器
 
-| 构造器                          | 产物               | 说明                                                |
-| ------------------------------- | ------------------ | --------------------------------------------------- |
-| `f.Field(schema?)`              | `type: 'string'`   | 需要 number、boolean 与日期时显式覆盖 `type`。      |
-| `f.Object(properties, schema?)` | `type: 'object'`   | 嵌套对象节点。                                      |
-| `f.Array(items, schema?)`       | `type: 'array'`    | `items` 是构造器或普通 `ISchema`。                  |
-| `f.Void(properties, schema?)`   | `type: 'void'`     | 不持有值的布局节点。                                |
-| `f.transform(rawSchema)`        | 展开后的 `ISchema` | 转换原始 schema，并递归应用该 fragment 的 patches。 |
+| 构造器                          | 产物               | 说明                                                                       |
+| ------------------------------- | ------------------ | -------------------------------------------------------------------------- |
+| `f.Field(schema?)`              | `type: 'string'`   | 需要 number、boolean 与日期时显式覆盖 `type`。                             |
+| `f.Object(properties, schema?)` | `type: 'object'`   | 嵌套对象节点。                                                             |
+| `f.Array(items, schema?)`       | `type: 'array'`    | `items` 是构造器、普通 `ISchema`，或按位置声明的数组（JSON Schema 元组）。 |
+| `f.Void(properties, schema?)`   | `type: 'void'`     | 不持有值的布局节点。                                                       |
+| `f.transform(rawSchema)`        | 展开后的 `ISchema` | 转换原始 schema，并递归应用该 fragment 的 patches。                        |
 
 构造器返回一个函数。无参调用得到普通 `ISchema`；传入额外 patches 调用则会在其之上应用这些 patch。
 

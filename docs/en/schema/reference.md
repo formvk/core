@@ -95,13 +95,13 @@ TypeScript does not support partial type argument inference: once the component 
 
 ### Base creators
 
-| Creator                         | Produces           | Notes                                                               |
-| ------------------------------- | ------------------ | ------------------------------------------------------------------- |
-| `f.Field(schema?)`              | `type: 'string'`   | Override `type` explicitly for numbers, booleans and dates.         |
-| `f.Object(properties, schema?)` | `type: 'object'`   | Nested object node.                                                 |
-| `f.Array(items, schema?)`       | `type: 'array'`    | `items` is a creator or plain `ISchema`.                            |
-| `f.Void(properties, schema?)`   | `type: 'void'`     | Layout node without a value.                                        |
-| `f.transform(rawSchema)`        | expanded `ISchema` | Converts a raw schema, applying the fragment's patches recursively. |
+| Creator                         | Produces           | Notes                                                                               |
+| ------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
+| `f.Field(schema?)`              | `type: 'string'`   | Override `type` explicitly for numbers, booleans and dates.                         |
+| `f.Object(properties, schema?)` | `type: 'object'`   | Nested object node.                                                                 |
+| `f.Array(items, schema?)`       | `type: 'array'`    | `items` is a creator, a plain `ISchema`, or a positional array (JSON Schema tuple). |
+| `f.Void(properties, schema?)`   | `type: 'void'`     | Layout node without a value.                                                        |
+| `f.transform(rawSchema)`        | expanded `ISchema` | Converts a raw schema, applying the fragment's patches recursively.                 |
 
 Creators return a function. Calling it with no arguments yields the plain `ISchema`; calling it with extra patches applies them on top.
 

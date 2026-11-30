@@ -369,6 +369,26 @@ export interface ObjectFragment<
 
 export type SchemaCreatorValue<T> = T extends SchemaCreator<infer Value, any, any, any> ? Value : any
 
+/** 数组项输入：单个 creator 或展开后的 ISchema */
+export type ArrayItemInput = SchemaCreator | ISchema
+
+/** 从 items 输入推导数组值类型：元组输入保留位置，单个输入得到 Item[] */
+export type ArrayItemsValue<Items> = Items extends readonly unknown[]
+  ? { -readonly [K in keyof Items]: SchemaCreatorValue<Items[K]> }
+  : SchemaCreatorValue<Items>[]
+
+/** 从 items 输入推导数组项类型：元组输入取联合，单个输入取 creator 的值类型 */
+export type ArrayItemValue<Items> = ArrayItemsValue<Items>[number]
+
+/**
+ * 元组 items 的取值校验。
+ * 参数上使用 `Items & ValidateArrayItems<Items>` 而不是把约束写成 `ArrayItemInput[]`：
+ * 后者会把数组字面量元素上下文推断成宽松 creator，元素内联调用（如 f.Field()）的值类型会退化为 any。
+ */
+export type ValidateArrayItems<Items extends readonly unknown[]> = {
+  [K in keyof Items]: Items[K] extends ArrayItemInput ? Items[K] : never
+}
+
 /** 数组项可作为 record 类型时直接使用，基础类型退回 any（与核心 ArrayField 的 IRecord 约束一致） */
 type TRecordOfItem<Item> = Item extends object ? Item : any
 
@@ -398,6 +418,26 @@ export interface ArrayFragment<
       Scope
     >
   ): SchemaCreator<SchemaCreatorValue<Items>[], any, SchemaCreatorValue<Items>, SchemaCreatorValue<Items>[]>
+  /**
+   * 无泛型调用，items 为 creator / ISchema 数组时按位置声明 JSON Schema 元组：
+   * const 类型参数保留数组字面量的元组形状，值类型保留元组位置。
+   */
+  <
+    const Items extends readonly unknown[],
+    Component extends AnyComponent<A> = ComponentName<A>,
+    Decorator extends AnyComponent<V> = DefaultDecorator,
+  >(
+    items: Items & ValidateArrayItems<Items>,
+    schema?: ArraySchema<
+      A,
+      V,
+      Component,
+      Decorator,
+      ArrayItemsValue<Items>,
+      TRecordOfItem<ArrayItemValue<Items>>,
+      Scope
+    >
+  ): SchemaCreator<ArrayItemsValue<Items>, any, ArrayItemValue<Items>, ArrayItemsValue<Items>>
   /**
    * 显式声明数组项类型与字段级 Scope：
    * - items 中的子级 creator 值类型收敛为 Item
@@ -533,6 +573,16 @@ export interface ArrayFragmentItem<
       'component'
     >
   ): SchemaCreator<SchemaCreatorValue<Items>[], any, SchemaCreatorValue<Items>, SchemaCreatorValue<Items>[]>
+  /**
+   * 无泛型调用，items 为 creator / ISchema 数组时按位置声明 JSON Schema 元组。
+   */
+  <const Items extends readonly unknown[], Decorator extends AnyComponent<V> = DefaultDecorator>(
+    items: Items & ValidateArrayItems<Items>,
+    schema?: Omit<
+      ArraySchema<A, V, K, Decorator, ArrayItemsValue<Items>, TRecordOfItem<ArrayItemValue<Items>>, Scope>,
+      'component'
+    >
+  ): SchemaCreator<ArrayItemsValue<Items>, any, ArrayItemValue<Items>, ArrayItemsValue<Items>>
   /**
    * 显式声明数组项类型与字段级 Scope，items 中的子级自动继承。
    */

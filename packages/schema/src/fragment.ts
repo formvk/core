@@ -50,7 +50,11 @@ function itemsPatch(schema: any, patches?: SchemaPatchInput | SchemaPatchInput[]
     const { items } = schema
     return {
       ...schema,
-      items: isFn(items) ? items(patches) : items,
+      items: Array.isArray(items)
+        ? items.map((item: any) => (isFn(item) ? item(patches) : item))
+        : isFn(items)
+          ? items(patches)
+          : items,
     }
   }
   return schema
@@ -154,7 +158,8 @@ export function createFragment<
         return FObject(transformProperties(properties) as SchemaPropertiesInput, rest)
       } else if (schema.type === 'array') {
         const { items, properties, ...rest } = schema
-        return FArray(loop(items as ISchema), {
+        const transformedItems = Array.isArray(items) ? items.map(item => loop(item)) : loop(items as ISchema)
+        return FArray(transformedItems, {
           ...rest,
           ...(properties ? { properties: transformProperties(properties) as SchemaPropertiesInput } : {}),
         })

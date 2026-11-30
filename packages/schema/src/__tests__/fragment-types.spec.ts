@@ -89,8 +89,8 @@ describe('fragment types', () => {
     f.Array(f.Object({ name: f.Field({ required: true }) }), {
       recordKey: 'name',
     })
+    // @ts-expect-error recordKey 必须是数组项声明过的 key
     f.Array(f.Object({ name: f.Field({ required: true }) }), {
-      // @ts-expect-error recordKey 必须是数组项声明过的 key
       recordKey: 'missing',
     })
     f.Array(f.Object({ name: f.Field({ required: true }) }), {
@@ -104,6 +104,37 @@ describe('fragment types', () => {
       // @ts-expect-error 非对象数组项只支持函数形式
       recordKey: 'length',
     })
+  })
+
+  test('array tuple items', () => {
+    const tuple = f.Array([f.Field<number>({ required: true }), f.Field({ required: true })])
+    expectTypeOf<(typeof tuple._$types$_)[0]>().toEqualTypeOf<[number, string]>()
+
+    const tupleItems = f.ArrayItems([
+      f.Field<number>({ required: true }),
+      f.Object({ name: f.Field({ required: true }) }),
+    ])
+    expectTypeOf<(typeof tupleItems._$types$_)[0]>().toEqualTypeOf<[number, { name: string }]>()
+
+    f.Array([f.Field<number>({ required: true }), f.Field({ required: true })], {
+      default: [1, 'a'],
+    })
+    // @ts-expect-error default 必须与元组位置类型一致
+    f.Array([f.Field<number>({ required: true }), f.Field({ required: true })], {
+      default: ['a', 1],
+    })
+    f.Array([f.Field<number>({ required: true }), f.Field({ required: true })], {
+      default: [1, 'a'],
+    })
+    f.Array([f.Field<number>({ required: true }), f.Field({ required: true })], {
+      recordKey: (record, index) => {
+        expectTypeOf(record).toEqualTypeOf<number | string>()
+        expectTypeOf(index).toEqualTypeOf<number>()
+        return index
+      },
+    })
+    // @ts-expect-error 元组项必须是 creator 或 ISchema
+    f.Array([f.Field(), 1])
   })
 
   test('field component props', () => {
@@ -280,10 +311,10 @@ describe('fragment types', () => {
       decorator: StubFormItem,
       decoratorProps: { label: '列表' },
     })
+    // @ts-expect-error decoratorProps 由装饰器本身的 $props 推导
     plain.Array(plain.Field(), {
       component: StubArrayItems,
       decorator: StubFormItem,
-      // @ts-expect-error decoratorProps 由装饰器本身的 $props 推导
       decoratorProps: { colon: true },
     })
   })
