@@ -10,6 +10,9 @@ import { toArray } from '../utils/slots'
 import type { SlotMap } from '../utils/slots'
 import { ReactiveField } from './ReactiveField'
 
+/** 与 Vue 侧 inject 的默认 ref({}) 对齐：context 缺失时保持引用稳定，避免击穿下游 useMemo */
+const EMPTY_OPTIONS: ISchemaFieldRuntimeOptions = {}
+
 function resolveEmptySlot(slots: SlotMap) {
   const names = Object.keys(slots)
   if (!names.length) return null
@@ -20,7 +23,7 @@ function resolveEmptySlot(slots: SlotMap) {
 
 export function RecursionField(props: IRecursionFieldProps) {
   const parent = useField()
-  const options = (useContext(SchemaOptionsContext) ?? {}) as ISchemaFieldRuntimeOptions
+  const options = useContext(SchemaOptionsContext) ?? EMPTY_OPTIONS
   const scope = useContext(SchemaExpressionScopeContext)
 
   // React 无响应式代理包裹，Schema 实例直接缓存即可（对应 Vue 侧去掉 markRaw）
