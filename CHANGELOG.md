@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.5](https://github.com/formvk/core/compare/v1.2.0-beta.4...v1.2.0-beta.5) (2026-11-30)
+
+### Features
+
+- **schema:** 支持数组 items 为元组类型，新增相关类型定义和测试 ([2a3b675](https://github.com/formvk/core/commit/2a3b6752d16e426b23ac2039eab8600a9e8e2db2))
+
 # [1.2.0-beta.4](https://github.com/formvk/core/compare/v1.2.0-beta.3...v1.2.0-beta.4) (2026-11-20)
 
 ### Features
