@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.7](https://github.com/formvk/core/compare/v1.2.0-beta.6...v1.2.0-beta.7) (2026-11-30)
+
+### Bug Fixes
+
+- 修复 context 缺失时引用变化导致下游 useMemo 击穿的问题 ([5c7949e](https://github.com/formvk/core/commit/5c7949e2fe30aa8bc93eeec0674df5a6a3814969))
+
 # [1.2.0-beta.6](https://github.com/formvk/core/compare/v1.2.0-beta.5...v1.2.0-beta.6) (2026-11-30)
 
 ### Bug Fixes
