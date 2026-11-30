@@ -143,6 +143,12 @@ export default defineConfig({
                 rel: 'noreferrer',
               },
               {
+                text: 'antdv-next',
+                link: 'https://formvk.github.io/antdv/',
+                target: '_blank',
+                rel: 'noreferrer',
+              },
+              {
                 text: 'Element Plus',
                 link: 'https://formvk.github.io/element-plus/',
                 target: '_blank',
@@ -170,6 +176,12 @@ export default defineConfig({
           {
             text: 'Ant Design',
             link: 'https://formvk.github.io/antd/',
+            target: '_blank',
+            rel: 'noreferrer',
+          },
+          {
+            text: 'antdv-next',
+            link: 'https://formvk.github.io/antdv/',
             target: '_blank',
             rel: 'noreferrer',
           },
