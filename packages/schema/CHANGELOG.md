@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.6](https://github.com/formvk/core/compare/v1.2.0-beta.5...v1.2.0-beta.6) (2026-11-30)
+
+### Bug Fixes
+
+- **schema:** 修复递归类型展开导致的 TS2589 错误 ([b42ec6e](https://github.com/formvk/core/commit/b42ec6e7a51e17482aa7af4adf17a3d1ee462aad))
+
 # [1.2.0-beta.5](https://github.com/formvk/core/compare/v1.2.0-beta.4...v1.2.0-beta.5) (2026-11-30)
 
 ### Features
