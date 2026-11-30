@@ -25,19 +25,35 @@ export interface ExpressionFnOptions {
 
 export type Args = '$args' | '$event' | ExpressionFnOptions | (string & {})
 
-export type IExpressionStr<T, IsExp extends boolean> = T extends object
-  ? {
-      [K in keyof T]-?: ExpressionStr<IsExp> & (NonNullable<T[K]> & {}) & IExpressionStr<T[K], IsExp>
-    }
-  : NonNullable<T>
+/**
+ * Expression 的递归深度预算，作用同 ExpressionProps：
+ * 自引用类型（JSON、树节点等）会在 `-?` 的必填映射中无限展开并触发 TS2589。
+ */
+type PrevExpressionDepth = [never, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
-export type IExpressionFn<T> = {
-  [K in keyof T]-?: T[K] extends (...args: any[]) => any
-    ? (args?: Args, ..._args: Args[]) => SchemaExpression
-    : T[K] extends object
-      ? IExpressionFn<T[K]>
-      : never
-}
+type IExpressionStrWithDepth<T, IsExp extends boolean, Depth extends number> = Depth extends 0
+  ? NonNullable<T>
+  : T extends object
+    ? {
+        [K in keyof T]-?: ExpressionStr<IsExp> &
+          (NonNullable<T[K]> & {}) &
+          IExpressionStrWithDepth<T[K], IsExp, PrevExpressionDepth[Depth]>
+      }
+    : NonNullable<T>
+
+export type IExpressionStr<T, IsExp extends boolean> = IExpressionStrWithDepth<T, IsExp, 8>
+
+type IExpressionFnWithDepth<T, Depth extends number> = Depth extends 0
+  ? never
+  : {
+      [K in keyof T]-?: T[K] extends (...args: any[]) => any
+        ? (args?: Args, ..._args: Args[]) => SchemaExpression
+        : T[K] extends object
+          ? IExpressionFnWithDepth<T[K], PrevExpressionDepth[Depth]>
+          : never
+    }
+
+export type IExpressionFn<T> = IExpressionFnWithDepth<T, 8>
 
 export type Expression<T> = IExpressionStr<T, true> & {
   /**

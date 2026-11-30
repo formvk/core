@@ -171,4 +171,12 @@ describe('createExpression', () => {
     expect(() => objExp.fn.a('$args', '$event')).toThrowError('$event and $args cannot be passed in at the same time')
     expect(() => objExp.fn.a({ body: 'return 1' })).toThrowError('body cannot contain return')
   })
+
+  test('recursive value type is bounded', () => {
+    type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
+
+    // 没有递归预算时，Expression<Json> 会在必填映射中无限展开并触发 TS2589
+    const objExp = createExpression<{ data: Json }>('obj')
+    expect(String(objExp.data)).toBe('{{obj.data}}')
+  })
 })
