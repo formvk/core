@@ -196,6 +196,34 @@ TypeScript 不支持部分类型参数推断：一旦显式传入组件 map，`D
 
 任何标记为支持表达式的字段都接受针对字段作用域编译的 <code v-pre>{{ ... }}</code> 字符串。完整范围包括交互 / 展示字段（`title`、`visible` 等）、所有校验键、`component` / `decorator` 引用、`componentProps` / `decoratorProps` 的任意嵌套叶子，以及 `enum` / `pattern` / `required`。
 
+### 表达式类型工具
+
+`@formvk/schema` 导出两个递归的表达式类型工具。它们解决的是同一类问题——让类型接受任意层级的表达式字符串——但约束强度不同，不能互相替代。
+
+| 维度         | `Stringify<T>`                                               | `ExpressionProps<P>`                        |
+| ------------ | ------------------------------------------------------------ | ------------------------------------------- |
+| 对象 key     | 全部变为可选                                                 | 同态映射，保留必填 / 可选修饰符             |
+| 整体表达式   | 对象层不允许，只有叶子、函数和数组允许；数组层允许整体表达式 | 任意层级都允许整体 `SchemaExpression`       |
+| 数组 / 元组  | 坍缩为 `Item[]`，丢失元组位置与只读修饰符                    | 同态映射，保留元组位置和只读修饰符          |
+| 递归深度     | 无预算；对象映射会转成可选属性，自引用类型安全               | 固定 8 层预算，避免自引用 props 触发 TS2589 |
+| 运行时使用方 | schema 标量字段、校验键、`reactions.state`、`validator`      | `componentProps` / `decoratorProps`         |
+
+```ts
+import type { ExpressionProps, SchemaExpression, Stringify } from '@formvk/schema'
+
+type A = Stringify<{ visible: boolean }>
+// { visible?: boolean | SchemaExpression }
+
+type B = ExpressionProps<{ visible: boolean }>
+// SchemaExpression | { visible: boolean | SchemaExpression }
+```
+
+差异来自运行时语义：
+
+- `componentProps` / `decoratorProps` 会从根节点开始深度编译，所以整个 props 对象可以直接写成 <code v-pre>{{...}}</code>，对应 `ExpressionProps` 的整体表达式分支；同时组件接口的必填 props 不能被放宽，因此必须保留修饰符。
+- `reactions.state` / 字段更新请求是 merge 到字段状态上的 patch，根对象本身不是表达式，因此 `Stringify` 不在对象层放开整体表达式；它把所有 key 变可选，正好匹配 Partial 更新语义。
+- 两者都会保留叶子类型校验：数字字段上的 `'10'` 这类普通字符串仍会被拒绝。
+
 ## 联动
 
 reaction 是一个函数 `(field, scope) => void`，运行在字段的响应式上下文中。其中任何可观察值读取都会成为依赖。用 `createSchema<Values>` 注入值类型后 `field.record` 有类型，否则保持 `any`：

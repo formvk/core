@@ -196,6 +196,34 @@ Every validation key above accepts a <code v-pre>{{...}}</code> expression (incl
 
 Any field marked as expression-capable accepts a <code v-pre>{{ ... }}</code> string compiled against the field scope. The full set covers interaction / presentation fields (`title`, `visible`, ...), every validation key, the `component` / `decorator` references, any nested leaf of `componentProps` / `decoratorProps`, plus `enum` / `pattern` / `required`.
 
+### Expression type utilities
+
+`@formvk/schema` exports two recursive expression type utilities. They solve the same kind of problem — letting a type accept expression strings at any depth — but enforce different constraints and are not interchangeable.
+
+| Dimension         | `Stringify<T>`                                                                       | `ExpressionProps<P>`                                                  |
+| ----------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Object keys       | All become optional                                                                  | Homomorphic mapping, required / optional modifiers preserved          |
+| Whole expression  | Not allowed at the object level; allowed for leaves, functions and arrays            | Allowed at every level                                                |
+| Arrays / tuples   | Collapsed to `Item[]`, losing tuple positions and readonly modifiers                 | Homomorphic mapping, tuple positions and readonly modifiers preserved |
+| Recursion depth   | No budget; the object branch makes keys optional, so self-referential types are safe | Fixed 8-level budget, preventing TS2589 on recursive props            |
+| Runtime consumers | Schema scalar fields, validation keys, `reactions.state`, `validator`                | `componentProps` / `decoratorProps`                                   |
+
+```ts
+import type { ExpressionProps, SchemaExpression, Stringify } from '@formvk/schema'
+
+type A = Stringify<{ visible: boolean }>
+// { visible?: boolean | SchemaExpression }
+
+type B = ExpressionProps<{ visible: boolean }>
+// SchemaExpression | { visible: boolean | SchemaExpression }
+```
+
+The difference follows runtime semantics:
+
+- `componentProps` / `decoratorProps` are compiled deeply from the root, so the whole props object can be written as <code v-pre>{{...}}</code> — that is the whole-expression branch of `ExpressionProps`. Required props declared by the component must stay required, so modifiers cannot be widened.
+- `reactions.state` and field update requests are patches merged into field state; the root object itself is not an expression, so `Stringify` does not allow a whole expression at the object level. Making every key optional matches the Partial-update semantics.
+- Both utilities keep leaf type checking: an ordinary mistyped string such as `'10'` on a numeric field is still rejected.
+
 ## Reactions
 
 A reaction is a function `(field, scope) => void` that runs inside the field's reactive context. Any observable read inside it becomes a dependency. `field.record` is typed when the value type is injected with `createSchema<Values>`; otherwise it stays `any`:
