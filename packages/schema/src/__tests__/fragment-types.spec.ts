@@ -860,4 +860,21 @@ describe('fragment types', () => {
     >()
     expectTypeOf<ExpressionProps<number>>().toEqualTypeOf<number | SchemaExpression>()
   })
+
+  test('ExpressionProps tolerates recursive props', () => {
+    type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
+
+    // 没有递归预算时，自引用 props 会无限展开并触发 TS2589
+    const props: ExpressionProps<{ data: Json; title: string }> = {
+      title: '{{$values.title}}',
+      data: { list: [{ name: '{{$values.name}}' }] },
+    }
+    void props
+
+    // 元组位置与只读数组同样保留
+    const tupleProps: ExpressionProps<{ range: readonly [number, number] }> = {
+      range: [1, '{{$values.max}}'],
+    }
+    void tupleProps
+  })
 })
