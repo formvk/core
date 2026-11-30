@@ -143,7 +143,7 @@ export default defineConfig({
                 rel: 'noreferrer',
               },
               {
-                text: 'antdv-next',
+                text: 'Antdv Next',
                 link: 'https://formvk.github.io/antdv/',
                 target: '_blank',
                 rel: 'noreferrer',
@@ -180,7 +180,7 @@ export default defineConfig({
             rel: 'noreferrer',
           },
           {
-            text: 'antdv-next',
+            text: 'Antdv Next',
             link: 'https://formvk.github.io/antdv/',
             target: '_blank',
             rel: 'noreferrer',
