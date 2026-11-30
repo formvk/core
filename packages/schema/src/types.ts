@@ -175,20 +175,44 @@ export type Slot = {
 export type SchemaExpression = `{{${string}}}`
 
 /**
+ * 内建对象按叶子处理：它们的 key 是原型方法（如 `String#indexOf`、`Date#getTime`），
+ * 递归映射没有业务意义，还会让 Date、String 包装对象等真实值不再满足映射后的类型。
+ * 必须引用包装类型本身：`string` 等原始类型无法覆盖 `new String()` 的情况。
+ */
+/* oxlint-disable typescript/no-wrapper-object-types */
+type BuiltinObject =
+  | String
+  | Number
+  | Boolean
+  | Symbol
+  | BigInt
+  | Date
+  | RegExp
+  | Error
+  | Promise<any>
+  | Map<any, any>
+  | Set<any>
+  | WeakMap<any, any>
+  | WeakSet<any>
+/* oxlint-enable typescript/no-wrapper-object-types */
+
+/**
  * 递归地把类型 P 的叶子扩展为「原类型 | 表达式」。
  * 参考 formily-pro TStringify：
  * - 函数：SchemaExpression | P
  * - 数组：Stringify<Item>[] | SchemaExpression
  * - 对象：逐 key 递归
- * - 标量：SchemaExpression | P
+ * - 标量 / 内建对象：SchemaExpression | P
  */
 export type Stringify<P> = P extends (...args: any[]) => any
   ? SchemaExpression | P
   : P extends readonly any[]
     ? Stringify<P[number]>[] | SchemaExpression
-    : P extends object
-      ? { [K in keyof P]?: Stringify<P[K]> }
-      : SchemaExpression | P
+    : P extends BuiltinObject
+      ? SchemaExpression | P
+      : P extends object
+        ? { [K in keyof P]?: Stringify<P[K]> }
+        : SchemaExpression | P
 
 /**
  * ExpressionProps 的递归深度预算。
@@ -204,9 +228,11 @@ type ExpressionPropsWithDepth<P, Depth extends number> = Depth extends 0
     ? SchemaExpression | P
     : P extends readonly unknown[]
       ? SchemaExpression | { [K in keyof P]: ExpressionPropsWithDepth<P[K], PrevDepth[Depth]> }
-      : P extends object
-        ? SchemaExpression | { [K in keyof P]: ExpressionPropsWithDepth<P[K], PrevDepth[Depth]> }
-        : SchemaExpression | P
+      : P extends BuiltinObject
+        ? SchemaExpression | P
+        : P extends object
+          ? SchemaExpression | { [K in keyof P]: ExpressionPropsWithDepth<P[K], PrevDepth[Depth]> }
+          : SchemaExpression | P
 
 /**
  * 组件/装饰器 props 的表达式类型：递归地把每个叶子扩展为「原类型 | 表达式」，整体也允许直接传表达式。

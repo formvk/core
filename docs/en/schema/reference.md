@@ -200,13 +200,14 @@ Any field marked as expression-capable accepts a <code v-pre>{{ ... }}</code> st
 
 `@formvk/schema` exports two recursive expression type utilities. They solve the same kind of problem — letting a type accept expression strings at any depth — but enforce different constraints and are not interchangeable.
 
-| Dimension         | `Stringify<T>`                                                                       | `ExpressionProps<P>`                                                  |
-| ----------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| Object keys       | All become optional                                                                  | Homomorphic mapping, required / optional modifiers preserved          |
-| Whole expression  | Not allowed at the object level; allowed for leaves, functions and arrays            | Allowed at every level                                                |
-| Arrays / tuples   | Collapsed to `Item[]`, losing tuple positions and readonly modifiers                 | Homomorphic mapping, tuple positions and readonly modifiers preserved |
-| Recursion depth   | No budget; the object branch makes keys optional, so self-referential types are safe | Fixed 8-level budget, preventing TS2589 on recursive props            |
-| Runtime consumers | Schema scalar fields, validation keys, `reactions.state`, `validator`                | `componentProps` / `decoratorProps`                                   |
+| Dimension         | `Stringify<T>`                                                                                                              | `ExpressionProps<P>`                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Object keys       | All become optional                                                                                                         | Homomorphic mapping, required / optional modifiers preserved          |
+| Whole expression  | Not allowed at the object level; allowed for leaves, functions and arrays                                                   | Allowed at every level                                                |
+| Arrays / tuples   | Collapsed to `Item[]`, losing tuple positions and readonly modifiers                                                        | Homomorphic mapping, tuple positions and readonly modifiers preserved |
+| Built-in objects  | `String` / `Number` / `Date` / `RegExp` / `Map` / `Set` etc. are treated as leaves; prototype methods are not recursed into | Same                                                                  |
+| Recursion depth   | No budget; the object branch makes keys optional, so self-referential types are safe                                        | Fixed 8-level budget, preventing TS2589 on recursive props            |
+| Runtime consumers | Schema scalar fields, validation keys, `reactions.state`, `validator`                                                       | `componentProps` / `decoratorProps`                                   |
 
 ```ts
 import type { ExpressionProps, SchemaExpression, Stringify } from '@formvk/schema'

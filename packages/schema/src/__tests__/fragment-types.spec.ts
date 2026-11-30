@@ -845,20 +845,36 @@ describe('fragment types', () => {
   })
 
   test('Stringify', () => {
+    // 内建对象用例需要引用包装类型本身
+    // oxlint-disable-next-line typescript/no-wrapper-object-types
+    type BoxedString = String
+
     expectTypeOf<Stringify<string>>().toEqualTypeOf<string | SchemaExpression>()
     expectTypeOf<Stringify<boolean>>().toEqualTypeOf<boolean | SchemaExpression>()
     expectTypeOf<Stringify<string[]>>().toEqualTypeOf<Array<string | SchemaExpression> | SchemaExpression>()
     expectTypeOf<Stringify<{ visible: boolean }>>().toEqualTypeOf<{
       visible?: boolean | SchemaExpression
     }>()
+    // 内建对象按叶子处理，不能递归出 String#indexOf / Date#getTime 这类原型方法
+    expectTypeOf<Stringify<BoxedString>>().toEqualTypeOf<BoxedString | SchemaExpression>()
+    expectTypeOf<Stringify<{ createdAt: Date }>>().toEqualTypeOf<{
+      createdAt?: Date | SchemaExpression
+    }>()
   })
 
   test('ExpressionProps', () => {
+    // oxlint-disable-next-line typescript/no-wrapper-object-types
+    type BoxedString = String
+
     // 保留原 key 的必填/可选修饰符，叶子与整体均允许表达式
     expectTypeOf<ExpressionProps<{ a: string; b?: number }>>().toEqualTypeOf<
       SchemaExpression | { a: string | SchemaExpression; b?: number | SchemaExpression }
     >()
     expectTypeOf<ExpressionProps<number>>().toEqualTypeOf<number | SchemaExpression>()
+    // 内建对象同样按叶子处理
+    expectTypeOf<ExpressionProps<{ createdAt: Date; name: BoxedString }>>().toEqualTypeOf<
+      SchemaExpression | { createdAt: Date | SchemaExpression; name: BoxedString | SchemaExpression }
+    >()
   })
 
   test('ExpressionProps tolerates recursive props', () => {
