@@ -278,6 +278,16 @@ function createExpression<T extends object>(expression: string): Expression<T>
 
 表达式与 reactions 求值时可用：`$form`、`$values`、`$self`（当前字段）、`$record` / `$records`（数组项上下文）、`$index`、`$lookup`（最近的 record 或根取值），以及通过 `scope` / `ExpressionScope` 提供的任意值。reactions 还会暴露 `$dependencies`。
 
+作用域还提供三个支持 `deps` 的辅助函数（基于 `autorun.memo` / `autorun.effect`）：
+
+| API                         | 说明                                                                                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `$reactive(target, deps?)`  | 创建响应式对象；deps 不变时跨 reaction 重跑复用同一实例，不传 deps 时只创建一次                                                    |
+| `$shallow(target, deps?)`   | 创建浅响应式对象（仅顶层属性变化触发）；实例复用规则同 `$reactive`                                                                 |
+| `$shallowRef(value, deps?)` | 创建浅响应式引用（整体替换 `.value` 才触发）；实例复用规则同 `$reactive`                                                           |     |
+| `$memo(callback, deps?)`    | 缓存回调结果；deps 变化才重新计算，不传 deps 时只计算一次                                                                          |
+| `$effect(callback, deps?)`  | 在微任务中执行副作用；deps 变化时重新执行，回调返回的 dispose 会在下次 deps 变化或 reaction 销毁时调用；不传 deps 时每次重跑都执行 |
+
 ## `Schema` 运行时类
 
 `new Schema(json, parent?)` 把普通 `ISchema` 解析为链式树（子节点会成为 `Schema` 实例）。

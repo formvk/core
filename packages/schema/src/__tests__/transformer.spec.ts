@@ -1,6 +1,6 @@
 import type { IFieldFactoryProps } from '@formvk/core'
 import { createForm } from '@formvk/core'
-import { isObservable } from '@formvk/reactive'
+import { isReactive } from '@formvk/reactive'
 import { expect, test, vi } from 'vitest'
 
 import { Schema } from '../schema'
@@ -464,16 +464,90 @@ test('userReactions with function type', () => {
   const componentProps = {
     prop: 1,
   }
-  let observableValue: any = {}
+  let reactiveValue: any = {}
   const { field1 } = getFormAndFields({
     reactions: (field, baseScope) => {
       baseScope.$props(componentProps)
-      observableValue = baseScope.$observable({})
+      reactiveValue = baseScope.$reactive({})
     },
   })
 
   expect(field1.componentProps).toMatchObject(componentProps)
-  expect(isObservable(observableValue)).toBe(true)
+  expect(isReactive(reactiveValue)).toBe(true)
+})
+
+test('$reactive 不传 deps 时跨重跑复用实例', () => {
+  const instances: any[] = []
+  const { field1 } = getFormAndFields({
+    default: 'a',
+    reactions: (field, baseScope) => {
+      const dep = (field as any).value
+      instances.push(baseScope.$reactive({ dep }))
+    },
+  })
+
+  expect(instances).toHaveLength(1)
+  field1.value = 'b'
+  field1.value = 'c'
+  expect(instances).toHaveLength(3)
+  expect(instances[1]).toBe(instances[0])
+  expect(instances[2]).toBe(instances[0])
+})
+
+test('$shallow/$shallowRef 提供浅响应式对象与引用', () => {
+  const shallowInstances: any[] = []
+  const refs: any[] = []
+  const { field1 } = getFormAndFields({
+    default: 'a',
+    reactions: (field, baseScope) => {
+      const dep = (field as any).value
+      shallowInstances.push(baseScope.$shallow({ dep }))
+      refs.push(baseScope.$shallowRef(dep))
+    },
+  })
+
+  expect(isReactive(shallowInstances[0])).toBe(true)
+  expect(refs[0].value).toBe('a')
+
+  field1.value = 'b'
+  expect(isReactive(shallowInstances[1])).toBe(true)
+  expect(shallowInstances[1]).toBe(shallowInstances[0])
+  expect(refs[1]).toBe(refs[0])
+})
+
+test('userReactions 的 $reactive/$memo/$effect 支持 deps', async () => {
+  const instances: any[] = []
+  const memoValues: number[] = []
+  const effectRuns: string[] = []
+  let memoRuns = 0
+  const { field1 } = getFormAndFields({
+    default: 'a',
+    reactions: (field, baseScope) => {
+      const dep = (field as any).value
+      instances.push(baseScope.$reactive({ dep }, [dep]))
+      memoValues.push(
+        baseScope.$memo(() => {
+          memoRuns++
+          return memoRuns
+        }, [dep])
+      )
+      baseScope.$effect(() => {
+        effectRuns.push(dep)
+      }, [dep])
+    },
+  })
+
+  await Promise.resolve()
+  expect(instances).toHaveLength(1)
+  expect(memoValues).toEqual([1])
+  expect(effectRuns).toEqual(['a'])
+
+  field1.value = 'b'
+  await Promise.resolve()
+  expect(instances).toHaveLength(2)
+  expect(instances[1]).not.toBe(instances[0])
+  expect(memoValues).toEqual([1, 2])
+  expect(effectRuns).toEqual(['a', 'b'])
 })
 
 test('userReactions with $lookup $record $records $index', () => {

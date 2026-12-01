@@ -278,6 +278,16 @@ Pass `true` as the last argument to insert a raw expression instead of a JSON-en
 
 Expressions and reactions evaluate against: `$form`, `$values`, `$self` (the current field), `$record` / `$records` (array item context), `$index`, `$lookup` (nearest record or root values), and any values provided through `scope` / `ExpressionScope`. Reactions also expose `$dependencies`.
 
+The scope also provides three helpers with `deps` support (built on `autorun.memo` / `autorun.effect`):
+
+| API                         | Description                                                                                                                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$reactive(target, deps?)`  | Creates a reactive object; the same instance is reused across reaction re-runs while deps stay equal, and is created once when deps are omitted                                        |
+| `$shallow(target, deps?)`   | Creates a shallow reactive object (only top-level property changes trigger); instance reuse follows `$reactive`                                                                        |
+| `$shallowRef(value, deps?)` | Creates a shallow ref (only replacing `.value` triggers); instance reuse follows `$reactive`                                                                                           |     |
+| `$memo(callback, deps?)`    | Caches the callback result; recomputes only when deps change, and computes once when deps are omitted                                                                                  |
+| `$effect(callback, deps?)`  | Runs a side effect in a microtask; re-runs when deps change, disposes the previous effect on the next deps change or reaction disposal, and runs on every re-run when deps are omitted |
+
 ## `Schema` runtime class
 
 `new Schema(json, parent?)` parses a plain `ISchema` into a linked tree (children become `Schema` instances).

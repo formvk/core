@@ -12,6 +12,12 @@ pnpm add @formvk/reactive
 
 Applications that also use Vue must make the bundler resolve `vue` and `@vue/reactivity` to the same copy from the project root.
 
+::: warning Note
+- `@formvk/reactive` and `vue` must be bundled onto a single copy of `@vue/reactivity` — the reactivity runtime should load only once in the final output.
+- Loading Vue from a CDN (for example `vue.global.js`, `vue.esm-browser.js`, or an import map pointing at a CDN) while using npm-installed `@formvk/*` packages is not supported: the CDN build embeds its own copy of the reactivity runtime, which is a different instance from the npm `@vue/reactivity`, so model updates will not trigger component renders.
+- When publishing a component library built on Formvk, mark `vue` and `@vue/reactivity` as `external` and declare them in `peerDependencies`, leaving the host app to guarantee a single copy.
+:::
+
 ### Vite
 
 ```ts
@@ -58,6 +64,29 @@ Plugins such as `@vitejs/plugin-vue` and `@rsbuild/plugin-vue` only compile SFCs
 <<< @/snippets/reactive/observable.ts
 
 `observable` returns a deeply reactive proxy. Mutating any nested property triggers the effects that read it.
+
+### `observable` vs `reactive`
+
+Both return deeply reactive proxies, and reads/writes are tracked by `autorun` and `computed`. They differ in the formvk outer proxy and write-path notifications:
+
+|                     | `observable`                                                                                                                                          | `reactive`                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Underlying          | Vue deep reactivity plus a formvk outer proxy                                                                                                         | Vue's native `reactive`                                   |
+| Change notification | Writes notify `observe` with a path                                                                                                                   | No path; cannot be watched by `observe`                   |
+| Coverage            | Wraps only plain objects, arrays and Map/Set/WeakMap/WeakSet; skips refs, `__v_skip`, React elements / VNodes and types registered via `registerSkip` | Passed straight to Vue `reactive` with no extra filtering |
+| Use when            | Model state needs path-level write notifications                                                                                                      | Plain state only needs dependency tracking                |
+
+Prefer `reactive` when you only need effects to re-run on change — it avoids the outer proxy and path propagation. Reach for `observable` only when you need `observe` notifications down to the write path. `observe` only accepts objects created by `observable()`; passing a `reactive()` object throws:
+
+```ts
+import { autorun, observable, observe, reactive } from '@formvk/reactive'
+
+const state = reactive({ count: 0 })
+autorun(() => console.log(state.count)) // tracked
+
+const model = observable({ count: 0 })
+observe(model, ({ path }) => console.log(path)) // ['count']
+```
 
 ## Derivations and effects
 

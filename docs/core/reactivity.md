@@ -12,6 +12,12 @@ pnpm add @formvk/reactive
 
 因此，同时使用 Vue 的应用需要让构建器把 `vue` 与 `@vue/reactivity` 都解析到项目根目录的同一份实例。
 
+::: warning 注意
+- `@formvk/reactive` 必须与 `vue` 打包进同一份 `@vue/reactivity`，最终产物里只能加载一次响应式运行时代码。
+- 不支持 CDN 方式引入 Vue（如 `vue.global.js` / `vue.esm-browser.js` 或 importmap 指向 CDN）后再混用 npm 安装的 `@formvk/*`：CDN 版 Vue 自带一份内联的响应式实现，与 npm 包里的 `@vue/reactivity` 不是同一个实例，模型更新不会触发组件渲染。
+- 发布基于 Formvk 的组件库时，应把 `vue` 与 `@vue/reactivity` 标记为 `external`，并在 `peerDependencies` 中声明，由宿主应用保证只有一份实例。
+:::
+
 ### Vite
 
 ```ts
@@ -58,6 +64,29 @@ export default defineConfig({
 <<< @/snippets/reactive/observable.ts
 
 `observable` 返回一个深度响应式代理，修改任意嵌套属性都会触发读取它的 effect。
+
+### `observable` 与 `reactive` 的区别
+
+两者都返回深度响应式代理，读写都会被 `autorun`、`computed` 追踪，区别在于是否带 formvk 外层代理与变更路径：
+
+|          | `observable`                                                                                                          | `reactive`                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| 底层实现 | Vue 深响应式 + formvk 外层代理                                                                                        | Vue 原生 `reactive`                   |
+| 变更通知 | 写入会携带路径通知 `observe`                                                                                          | 无路径，不能被 `observe` 监听         |
+| 处理范围 | 仅包装普通对象、数组与 Map/Set/WeakMap/WeakSet，跳过 ref、`__v_skip`、React 元素 / VNode 及 `registerSkip` 注册的类型 | 直接交给 Vue `reactive`，不做额外过滤 |
+| 适用场景 | 需要按写入路径监听的模型状态                                                                                          | 只需要依赖追踪的普通状态              |
+
+只需要“变化后重跑 effect”时优先用 `reactive`，它没有外层代理和路径传播的开销；只有需要 `observe` 精确到写入路径的通知时才用 `observable`。`observe` 只接受 `observable()` 创建的对象，传入 `reactive()` 的对象会直接报错：
+
+```ts
+import { autorun, observable, observe, reactive } from '@formvk/reactive'
+
+const state = reactive({ count: 0 })
+autorun(() => console.log(state.count)) // 正常追踪
+
+const model = observable({ count: 0 })
+observe(model, ({ path }) => console.log(path)) // ['count']
+```
 
 ## 派生与 effects
 

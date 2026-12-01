@@ -12,6 +12,7 @@ export { contains, isObservable, isReactive, toJS } from './externals'
 export { untracked } from './untracked'
 export { registerSkip } from './internals'
 export type { SkipMatcher } from './internals'
+export type { ShallowRef } from '@vue/reactivity'
 export type {
   BindFunction,
   Boundary,

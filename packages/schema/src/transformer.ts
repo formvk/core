@@ -11,7 +11,7 @@ import {
   onFieldValidateSuccess,
   onFieldValueChange,
 } from '@formvk/core'
-import { autorun, observable, untracked } from '@formvk/reactive'
+import { autorun, reactive, shallow, shallowRef, untracked } from '@formvk/reactive'
 import { each, isArr, isFn, isPlainObj, isStr, lazyMerge, reduce, toArr } from '@formvk/shared'
 
 import { patchCompile, patchSchemaCompile, shallowCompile } from './compiler'
@@ -119,18 +119,20 @@ function setSchemaFieldState(options: IFieldStateSetterOptions, demand = false) 
 }
 
 function getBaseScope(field: Field, options: ISchemaTransformerOptions = {}) {
-  function $observable(target: any) {
-    return observable(target)
+  function $reactive(target: any, deps?: any[]) {
+    return autorun.memo(() => reactive(target), deps)
+  }
+  function $shallow(target: any, deps?: any[]) {
+    return autorun.memo(() => shallow(target), deps)
+  }
+  function $shallowRef(value: any, deps?: any[]) {
+    return autorun.memo(() => shallowRef(value), deps)
   }
   function $props(props: any) {
     return field.setComponentProps(props)
   }
-  function $effect(tracker: () => void) {
-    return autorun(tracker)
-  }
-  function $memo<T>(callback: () => T) {
-    return callback()
-  }
+  const $effect = autorun.effect
+  const $memo = autorun.memo
   const $self = field
   const $form = field.form
   const $values = field.form.values
@@ -164,7 +166,9 @@ function getBaseScope(field: Field, options: ISchemaTransformerOptions = {}) {
     {
       $form,
       $self,
-      $observable,
+      $reactive,
+      $shallow,
+      $shallowRef,
       $effect,
       $memo,
       $props,

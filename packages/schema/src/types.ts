@@ -1,5 +1,5 @@
 import type { FieldValidator, Form, FormPathPattern, GeneralField, IGeneralFieldState } from '@formvk/core'
-import type { autorun } from '@formvk/reactive'
+import type { IAutorun, ShallowRef } from '@formvk/reactive'
 
 export type SchemaEnum = Array<
   | string
@@ -94,12 +94,16 @@ export interface ISchemaFieldUpdateRequest {
  * reactions / expressions 中内置的动态能力
  */
 export interface IScopeDefault {
-  /** 等同 autorun，追踪回调中的响应式依赖 */
-  $effect: typeof autorun
-  /** 立即执行回调并返回结果 */
-  $memo: <T>(callback: () => T) => T
-  /** 将对象转换为 observable */
-  $observable: <T extends object>(target: T) => T
+  /** 在 autorun 回调内注册副作用，deps 变化时执行 */
+  $effect: IAutorun['effect']
+  /** 在 autorun 回调内按 deps 缓存计算结果 */
+  $memo: IAutorun['memo']
+  /** 将对象转换为响应式对象，deps 不变时复用同一个实例 */
+  $reactive: <T extends object>(target: T, deps?: any[]) => T
+  /** 将对象转换为浅响应式对象，deps 不变时复用同一个实例 */
+  $shallow: <T extends object>(target: T, deps?: any[]) => T
+  /** 创建浅响应式引用，deps 不变时复用同一个实例 */
+  $shallowRef: <T>(value: T, deps?: any[]) => ShallowRef<T>
 }
 
 /**
