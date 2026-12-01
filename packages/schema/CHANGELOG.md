@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.11](https://github.com/formvk/core/compare/v1.2.0-beta.10...v1.2.0-beta.11) (2026-12-01)
+
+### Features
+
+- 为 autorun 新增 memo 和 effect 方法，扩展响应式能力 ([f92a2ad](https://github.com/formvk/core/commit/f92a2ade069aa6a8db8496026b5845b35810b40a))
+
 # [1.2.0-beta.10](https://github.com/formvk/core/compare/v1.2.0-beta.9...v1.2.0-beta.10) (2026-12-01)
 
 **Note:** Version bump only for package @formvk/schema
