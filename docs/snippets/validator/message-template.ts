@@ -1,4 +1,10 @@
-import { FormPath, getLocaleByPath, registerValidateLocale, registerValidateMessageTemplateEngine } from '@formvk/core'
+import {
+  FormPath,
+  createForm,
+  getLocaleByPath,
+  registerValidateLocale,
+  registerValidateMessageTemplateEngine,
+} from '@formvk/core'
 import { createFragment, createSchema } from '@formvk/schema'
 
 interface FieldComponents {
@@ -18,6 +24,16 @@ export const schema = createSchema({
   }),
 })
 // #endregion
+
+// #region form
+// 表单级消息：命中当前语言全局 locale 的同名 key 时覆盖，其余 key 继续回退到全局 locale
+export const form = createForm({
+  validateMessages: {
+    required: '{{title}} is required',
+    email: '{{title}} must be a valid email',
+  },
+})
+// #endregion form
 
 // #region title
 // Localized label used when the field has no title

@@ -102,4 +102,6 @@ export interface IValidatorOptions<Context = any> {
   validateFirst?: boolean
   triggerType?: ValidatorTriggerType
   context?: Context
+  /** 表单级消息，按规则 / 格式 key 覆盖当前语言的全局 locale */
+  validateMessages?: IRegistryLocaleMessages
 }

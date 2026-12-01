@@ -29,6 +29,7 @@ function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 | `editable` / `disabled` / `readOnly` / `readPretty` / `visible` / `hidden` | `boolean`                                                | 写入 `pattern` / `display` 的语法糖。                          |
 | `effects`                                                                  | `(form: Form) => void`                                   | 注册生命周期钩子，见 [Effects](#effects)。                     |
 | `validateFirst`                                                            | `boolean`                                                | 遇到第一条失败规则即停止校验。                                 |
+| `validateMessages`                                                         | `IRegistryLocaleMessages`                                | 表单级校验消息，按规则 / 格式 key 覆盖当前语言的全局 locale。  |
 | `validatePattern`                                                          | pattern 名称数组                                         | 在哪些交互模式下执行校验。                                     |
 | `validateDisplay`                                                          | display 名称数组                                         | 在哪些展示状态下执行校验（`display: 'none'` 的字段默认跳过）。 |
 | `designable`                                                               | `boolean`                                                | 设计模式标记：字段可重复创建，并放宽初始值保护。               |

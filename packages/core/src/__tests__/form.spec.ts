@@ -159,6 +159,36 @@ test('校验表单并收集错误', async () => {
   expect(form.valid).toBeTruthy()
 })
 
+test('表单级 validateMessages 与当前语言 locale 合并', async () => {
+  setValidateLanguage('zh-CN')
+  const form = attach(
+    createForm({
+      validateMessages: {
+        required: '{{title}}为必填项',
+      },
+    })
+  )
+  const name = attach(form.createField({ name: 'name', title: '姓名', required: true })!)
+  const age = attach(
+    form.createField({
+      name: 'age',
+      title: '年龄',
+      required: true,
+      validator: [{ maxLength: 2 }],
+      value: '123',
+    })!
+  )
+
+  await expect(form.validate()).rejects.toBeTruthy()
+
+  // 表单级消息优先，并注入字段 title
+  expect(name.selfErrors).toEqual(['姓名为必填项'])
+  // 未覆盖的规则 key 回退到当前语言的全局 locale
+  expect(age.selfErrors).toEqual(['长度或条目数不能大于2'])
+
+  setValidateLanguage('en')
+})
+
 test('提交表单', async () => {
   const form = attach(createForm({ values: { aa: '123' } }))
   const result = await form.submit(async values => ({ ...values, submitted: true }))

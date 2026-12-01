@@ -1,5 +1,5 @@
 import type { FormPath, FormPathPattern } from '@formvk/shared'
-import type { IValidatorRules, Validator, ValidatorTriggerType } from '@formvk/validator'
+import type { IRegistryLocaleMessages, IValidatorRules, Validator, ValidatorTriggerType } from '@formvk/validator'
 
 import type { ArrayField, Field, Form, LifeCycle, ObjectField, Query, VoidField } from './models'
 
@@ -219,6 +219,11 @@ export interface IFormProps<T extends object = any> {
   validateFirst?: boolean
   validatePattern?: FormPatternTypes[]
   validateDisplay?: FormDisplayTypes[]
+  /**
+   * 表单级校验消息：按规则 / 格式 key 覆盖当前语言的全局 locale，
+   * 未命中的 key 继续回退到全局 messages。
+   */
+  validateMessages?: IRegistryLocaleMessages
   designable?: boolean
 }
 
@@ -295,6 +300,8 @@ export type FieldPatternTypes = 'editable' | 'readOnly' | 'disabled' | 'readPret
 export type FieldValidatorContext = IValidatorRules & {
   field: Field
   form: Form
+  /** 字段标题，消息插值中可直接使用 {{title}} */
+  title?: any
 }
 
 export type FieldValidator = Validator<FieldValidatorContext>

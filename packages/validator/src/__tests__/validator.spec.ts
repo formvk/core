@@ -469,6 +469,47 @@ test('language', async () => {
   )
 })
 
+test('form level validate messages', async () => {
+  setValidateLanguage('zh-CN')
+
+  // 表单级消息覆盖当前语言的全局 locale，并支持 {{title}} 插值
+  hasError(
+    await validate(
+      '',
+      { required: true },
+      {
+        validateMessages: { required: '{{title}}不能为空' },
+        context: { title: '姓名' },
+      }
+    ),
+    '姓名不能为空'
+  )
+
+  // 未覆盖的规则 key 继续回退到当前语言的全局 locale
+  hasError(
+    await validate('123', { maxLength: 2 }, { validateMessages: { required: '{{title}}不能为空' } }),
+    '长度或条目数不能大于2'
+  )
+
+  // 格式 key 同样可以覆盖
+  hasError(
+    await validate('not-email', { format: 'email' }, { validateMessages: { email: '邮箱格式不正确' } }),
+    '邮箱格式不正确'
+  )
+
+  // 规则自身的 message 优先级最高
+  hasError(
+    await validate(
+      '',
+      { required: true, message: 'custom message' },
+      { validateMessages: { required: '{{title}}不能为空' } }
+    ),
+    'custom message'
+  )
+
+  setValidateLanguage('en-US')
+})
+
 test('validator template', async () => {
   registerValidateMessageTemplateEngine(message => {
     if (typeof message !== 'string') return message

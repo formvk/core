@@ -113,13 +113,17 @@ Built-in rule and format messages ship in English and Chinese. Switch language o
 
 After registering `slug`, any field can use `{ format: 'slug' }`. Register reusable rule functions with `registerValidateRules`, and customize <code v-pre>{{key}}</code> message rendering with `registerValidateMessageTemplateEngine`.
 
+You can also override messages per form with `validateMessages` on `createForm`: matching keys override the global locale for the current language, while unmatched keys keep falling back to the global messages.
+
+<<< @/snippets/validator/message-template.ts#form
+
 ### Message interpolation
 
-Built-in <code v-pre>{{path}}</code> placeholders resolve against the rule object merged with the validator context — `{ ...rule, field, form, value }`. Rule values (<code v-pre>{{minLength}}</code>), the current value (<code v-pre>{{value}}</code>) and anything reachable from the field or form (<code v-pre>{{field.title}}</code>, <code v-pre>{{form.values.plan}}</code>) can all appear in a message:
+Built-in <code v-pre>{{path}}</code> placeholders resolve against the rule object merged with the validator context — `{ ...rule, field, form, title, value }`. Rule values (<code v-pre>{{minLength}}</code>), the current value (<code v-pre>{{value}}</code>), the field title (<code v-pre>{{title}}</code>) and anything reachable from the field or form (<code v-pre>{{field.title}}</code>, <code v-pre>{{form.values.plan}}</code>) can all appear in a message:
 
 <<< @/snippets/validator/message-template.ts#scope
 
-A bare <code v-pre>{{title}}</code> is not part of that scope and renders as `undefined`. To share one message between titled and untitled fields — `Email is required` versus `This field is required` — install a template engine that gives `title` a localized fallback:
+<code v-pre>{{title}}</code> reads the current field's `title` and renders as `undefined` when the field has no title. To share one message between titled and untitled fields — `Email is required` versus `This field is required` — or to support `${...}` syntax, install a template engine that gives `title` a localized fallback:
 
 <<< @/snippets/validator/message-template.ts#title
 

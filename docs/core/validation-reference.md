@@ -123,7 +123,7 @@ interface IValidateResults {
 }
 ```
 
-选项：`validateFirst`（遇首条失败即停止）、`triggerType`（只执行匹配该触发时机的规则）、`context`（合并进校验函数的第三个参数）。
+选项：`validateFirst`（遇首条失败即停止）、`triggerType`（只执行匹配该触发时机的规则）、`context`（合并进校验函数的第三个参数）、`validateMessages`（表单级消息，按规则 / 格式 key 覆盖当前语言的全局 locale）。
 
 ## 注册中心
 
@@ -140,13 +140,13 @@ interface IValidateResults {
 
 ### 消息与模板
 
-包内自带中英文消息，按规则名建索引。消息字符串支持 <code v-pre>{{path}}</code> 占位符，按「规则对象 + 校验上下文」合并后的作用域解析 —— `{ ...rule, field, form, value }` —— 因此 <code v-pre>{{minLength}}</code>、<code v-pre>{{value}}</code>、<code v-pre>{{field.title}}</code>、<code v-pre>{{form.values.plan}}</code> 都可以渲染。可以通过规则上的 `message` 逐条覆盖，也可以注册 locale 映射做全局替换。需要支持 `${title}` 这类其他语法，或想在字段没有标题时回退到本地化通用名，可安装 `registerValidateMessageTemplateEngine(fn)`；引擎接收 `(message, context)`，在内置渲染之前执行。参见[如何配置校验](/core/validation#本地化与扩展引擎)。
+包内自带中英文消息，按规则名建索引。消息字符串支持 <code v-pre>{{path}}</code> 占位符，按「规则对象 + 校验上下文」合并后的作用域解析 —— `{ ...rule, field, form, title, value }` —— 因此 <code v-pre>{{minLength}}</code>、<code v-pre>{{value}}</code>、<code v-pre>{{title}}</code>、<code v-pre>{{field.title}}</code>、<code v-pre>{{form.values.plan}}</code> 都可以渲染。可以通过规则上的 `message` 逐条覆盖，注册 locale 映射做全局替换，或通过 `createForm({ validateMessages })` 做表单级覆盖（命中当前语言同名 key 时覆盖，其余 key 回退到全局 locale）。需要支持 `${title}` 这类其他语法，或想在字段没有标题时回退到本地化通用名，可安装 `registerValidateMessageTemplateEngine(fn)`；引擎接收 `(message, context)`，在内置渲染之前执行。参见[如何配置校验](/core/validation#本地化与扩展引擎)。
 
 ## 与 schema、表单的集成
 
 - 把描述符放在 `ISchema.validator` 上；字段级 `required: true` 是语法糖，会注入必填规则，并驱动组件中的必填标记。
 - 字段校验按每条规则的 `triggerType` 触发，由 `field.onInput` / `onFocus` / `onBlur` 分发。
-- `createForm` 上的表单级 `validateFirst`、`validatePattern`、`validateDisplay` 控制是否短路、以及哪些交互模式 / 展示状态参与校验。
+- `createForm` 上的表单级 `validateFirst`、`validateMessages`、`validatePattern`、`validateDisplay` 控制是否短路、消息覆盖，以及哪些交互模式 / 展示状态参与校验。
 - 结果可通过 `field.selfErrors`、`field.validateStatus`、`form.errors` 读取，也会体现在 `form.submit()` 的 resolve / reject 中。
 
 ## 下一步

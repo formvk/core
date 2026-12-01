@@ -260,7 +260,8 @@ export async function validateToFeedbacks(field: Field, triggerType: ValidatorTr
   const results = await validate<FieldValidatorContext>(field.value, field.validator, {
     triggerType,
     validateFirst: field.props.validateFirst ?? field.form.props.validateFirst,
-    context: { field, form: field.form },
+    validateMessages: field.form.props.validateMessages,
+    context: { field, form: field.form, title: field.title },
   })
 
   batch(() => {

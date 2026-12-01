@@ -113,13 +113,17 @@ validator: [{ required: true, triggerType: 'onBlur', message: '该字段必填' 
 
 注册 `slug` 后，任何字段都可以使用 `{ format: 'slug' }`。可复用的规则函数用 `registerValidateRules` 注册，<code v-pre>{{key}}</code> 消息渲染则通过 `registerValidateMessageTemplateEngine` 定制。
 
+也可以在创建表单时通过 `validateMessages` 做表单级覆盖：命中的 key 覆盖当前语言的全局 locale，未命中的 key 继续使用全局 messages。
+
+<<< @/snippets/validator/message-template.ts#form
+
 ### 消息插值
 
-内置的 <code v-pre>{{path}}</code> 占位符会按「规则对象 + 校验上下文」合并后的作用域解析 —— `{ ...rule, field, form, value }`。规则值（<code v-pre>{{minLength}}</code>）、当前值（<code v-pre>{{value}}</code>）以及字段 / 表单上的任意路径（<code v-pre>{{field.title}}</code>、<code v-pre>{{form.values.plan}}</code>）都可以写在消息里：
+内置的 <code v-pre>{{path}}</code> 占位符会按「规则对象 + 校验上下文」合并后的作用域解析 —— `{ ...rule, field, form, title, value }`。规则值（<code v-pre>{{minLength}}</code>）、当前值（<code v-pre>{{value}}</code>）、字段标题（<code v-pre>{{title}}</code>）以及字段 / 表单上的任意路径（<code v-pre>{{field.title}}</code>、<code v-pre>{{form.values.plan}}</code>）都可以写在消息里：
 
 <<< @/snippets/validator/message-template.ts#scope
 
-裸 <code v-pre>{{title}}</code> 不在该作用域内，会渲染成 `undefined`。如果想让一行消息同时覆盖有标题和无标题的字段 —— `姓名为必填项` 与 `该字段为必填项` —— 可以替换模板引擎，给 `title` 加一层本地化兜底：
+<code v-pre>{{title}}</code> 直接取当前字段的 `title`，未设置标题时会渲染成 `undefined`。如果想让一行消息同时覆盖有标题和无标题的字段 —— `姓名为必填项` 与 `该字段为必填项` —— 或使用 `${...}` 语法，可以替换模板引擎，给 `title` 加一层本地化兜底：
 
 <<< @/snippets/validator/message-template.ts#title
 

@@ -123,7 +123,7 @@ interface IValidateResults {
 }
 ```
 
-Options: `validateFirst` (stop at the first failure), `triggerType` (only run rules matching this trigger) and `context` (merged into the validator function's third argument).
+Options: `validateFirst` (stop at the first failure), `triggerType` (only run rules matching this trigger), `context` (merged into the validator function's third argument) and `validateMessages` (form-level messages that override the global locale for the current language, keyed by rule / format).
 
 ## Registry
 
@@ -140,13 +140,13 @@ The registry is global and mutable; register once at application startup.
 
 ### Messages and templates
 
-Built-in English and Chinese messages ship with the package, keyed by rule name. Message strings support <code v-pre>{{path}}</code> placeholders resolved against the rule object merged with the validator context — `{ ...rule, field, form, value }` — so <code v-pre>{{minLength}}</code>, <code v-pre>{{value}}</code>, <code v-pre>{{field.title}}</code> and <code v-pre>{{form.values.plan}}</code> all render. Set a per-rule `message` to override, or register a locale map to replace messages globally. Install `registerValidateMessageTemplateEngine(fn)` to support other syntaxes such as `${title}`, or to fall back to a localized label when a field has no title; the engine receives `(message, context)` and runs before the built-in pass. See [how to configure validation](/en/core/validation#localize-messages-and-extend-the-engine).
+Built-in English and Chinese messages ship with the package, keyed by rule name. Message strings support <code v-pre>{{path}}</code> placeholders resolved against the rule object merged with the validator context — `{ ...rule, field, form, title, value }` — so <code v-pre>{{minLength}}</code>, <code v-pre>{{value}}</code>, <code v-pre>{{title}}</code>, <code v-pre>{{field.title}}</code> and <code v-pre>{{form.values.plan}}</code> all render. Set a per-rule `message` to override, register a locale map to replace messages globally, or pass `createForm({ validateMessages })` for a form-level override (matching keys win over the current-language locale; other keys fall back to it). Install `registerValidateMessageTemplateEngine(fn)` to support other syntaxes such as `${title}`, or to fall back to a localized label when a field has no title; the engine receives `(message, context)` and runs before the built-in pass. See [how to configure validation](/en/core/validation#localize-messages-and-extend-the-engine).
 
 ## Integration with schemas and forms
 
 - Put descriptors on `ISchema.validator`; field-level `required: true` is sugar that injects a required rule and drives the required marker in components.
 - Field validation triggers follow each rule's `triggerType`; `field.onInput` / `onFocus` / `onBlur` dispatch accordingly.
-- Form-level `validateFirst`, `validatePattern` and `validateDisplay` (on `createForm`) control whether validation short-circuits and which field patterns / displays participate.
+- Form-level `validateFirst`, `validateMessages`, `validatePattern` and `validateDisplay` (on `createForm`) control whether validation short-circuits, message overrides, and which field patterns / displays participate.
 - Read results through `field.selfErrors`, `field.validateStatus`, `form.errors` or the resolved / rejected value of `form.submit()`.
 
 ## Next steps

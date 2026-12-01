@@ -1,8 +1,9 @@
-import { isArr, isBool, isFn, isStr } from '@formvk/shared'
+import { FormPath, isArr, isBool, isFn, isStr } from '@formvk/shared'
 
 import { getValidateLocale, getValidateRules } from './registry'
 import { render } from './template'
 import type {
+  IRegistryLocaleMessages,
   IValidatorOptions,
   IValidatorRules,
   Validator,
@@ -12,11 +13,13 @@ import type {
 } from './types'
 import { isValidateResult } from './types'
 
-function getRuleMessage(rule: IValidatorRules, type: string) {
-  if (rule.format) {
-    return rule.message || getValidateLocale(rule.format)
-  }
-  return rule.message || getValidateLocale(type)
+function getRuleMessage(rule: IValidatorRules, type: string, validateMessages?: IRegistryLocaleMessages) {
+  if (rule.message) return rule.message
+  const path = rule.format || type
+  // 表单级消息优先于当前语言的内置 locale，未命中的 key 继续回退到全局 locale
+  const formMessage = validateMessages ? FormPath.getIn(validateMessages, path) : undefined
+  if (isStr(formMessage)) return formMessage
+  return getValidateLocale(path)
 }
 
 export function parseValidatorDescription(description: ValidatorDescription): IValidatorRules {
@@ -40,7 +43,10 @@ export function parseValidatorDescriptions<Context = any>(validator?: Validator<
   })
 }
 
-export function parseValidatorRules(rules: IValidatorRules = {}): ValidatorParsedFunction[] {
+export function parseValidatorRules(
+  rules: IValidatorRules = {},
+  validateMessages?: IRegistryLocaleMessages
+): ValidatorParsedFunction[] {
   function getRulesKeys(): string[] {
     const keys: any[] = []
     if ('required' in rules) {
@@ -117,7 +123,7 @@ export function parseValidatorRules(rules: IValidatorRules = {}): ValidatorParse
   return getRulesKeys().reduce<ValidatorParsedFunction[]>((buf, key) => {
     const callback = getValidateRules(key)
     if (callback) {
-      const validator = createValidate(callback, getRuleMessage(rules, key))
+      const validator = createValidate(callback, getRuleMessage(rules, key, validateMessages))
       return buf.concat(validator)
     }
     return buf
@@ -131,6 +137,6 @@ export function parseValidator<Context = any>(validator?: Validator<Context>, op
     const rules = parseValidatorDescription(description)
     const triggerType = rules.triggerType ?? 'onInput'
     if (options?.triggerType && options.triggerType !== triggerType) return buf
-    return rules ? buf.concat(parseValidatorRules(rules)) : buf
+    return rules ? buf.concat(parseValidatorRules(rules, options?.validateMessages)) : buf
   }, [])
 }
