@@ -1,9 +1,9 @@
 import { reactive } from '@formvk/reactive'
-import { act, cleanup } from '@testing-library/react'
+import { act, cleanup, render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, test } from 'vitest'
 
-import { ExpressionScope, SchemaField, createForm } from '..'
+import { ExpressionScope, SchemaField, createForm, useExpressionScope } from '..'
 import { Input, mountWithForm } from './shared'
 
 /** 与 Vue 侧一致：value 在组件闭包中捕获，组件本身只负责把 scope 注入上下文并透传子节点 */
@@ -83,5 +83,31 @@ describe('ExpressionScope', () => {
     })
 
     expect(view.container.querySelector('[data-testid="target"]')!.getAttribute('placeholder')).toBe('v2')
+  })
+
+  test('useExpressionScope 读取当前作用域', () => {
+    function ScopeReader() {
+      const scope = useExpressionScope()
+      return <span data-testid="scope">{String(scope.$inner)}</span>
+    }
+
+    const view = render(
+      <ExpressionScope value={{ $inner: 'inner' }}>
+        <ScopeReader />
+      </ExpressionScope>
+    )
+
+    expect(view.container.querySelector('[data-testid="scope"]')!.textContent).toBe('inner')
+  })
+
+  test('useExpressionScope 在作用域外返回空对象', () => {
+    function ScopeReader() {
+      const scope = useExpressionScope()
+      return <span data-testid="scope">{String(Object.keys(scope).length)}</span>
+    }
+
+    const view = render(<ScopeReader />)
+
+    expect(view.container.querySelector('[data-testid="scope"]')!.textContent).toBe('0')
   })
 })

@@ -1,4 +1,5 @@
 export { useAttach } from './useAttach'
+export { useExpressionScope } from './useExpressionScope'
 export { useField } from './useField'
 export { useFieldSchema } from './useFieldSchema'
 export { useForm } from './useForm'

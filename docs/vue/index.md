@@ -15,6 +15,7 @@ import {
   FormProvider,
   SchemaField,
   RecursionField,
+  useExpressionScope,
 } from '@formvk/vue'
 ```
 

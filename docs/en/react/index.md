@@ -30,6 +30,7 @@ import {
   useForm,
   useField,
   useFieldSchema,
+  useExpressionScope,
 } from '@formvk/react'
 ```
 

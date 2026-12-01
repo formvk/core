@@ -4,27 +4,29 @@ React hooks return **bare values**, not Vue-style refs — there is no `.value` 
 
 ## Hooks
 
-| Hook                 | Returns                            | Description                                                                   |
-| -------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
-| `useForm()`          | `Form \| undefined`                | The nearest form from `FormProvider`                                          |
-| `useField<T>()`      | `T \| undefined`                   | The current field, provided by `SchemaField` / `RecursionField`               |
-| `useFieldSchema()`   | `Schema \| undefined`              | The schema of the current field                                               |
-| `useFormEffects(fn)` | `void`                             | Registers `fn(form)` for the lifetime of the component, cleaned up on unmount |
-| `useParentForm()`    | `Form \| ObjectField \| undefined` | The form attached to the nearest field, walking up object-field parents       |
-| `useAttach(target)`  | `T \| undefined`                   | Calls `onMount` / `onUnmount` of a model target with the component lifecycle  |
+| Hook                   | Returns                            | Description                                                                         |
+| ---------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| `useForm()`            | `Form \| undefined`                | The nearest form from `FormProvider`                                                |
+| `useField<T>()`        | `T \| undefined`                   | The current field, provided by `SchemaField` / `RecursionField`                     |
+| `useFieldSchema()`     | `Schema \| undefined`              | The schema of the current field                                                     |
+| `useExpressionScope()` | `Record<string, any>`              | The expression scope injected by `ExpressionScope` / `SchemaField` for this subtree |
+| `useFormEffects(fn)`   | `void`                             | Registers `fn(form)` for the lifetime of the component, cleaned up on unmount       |
+| `useParentForm()`      | `Form \| ObjectField \| undefined` | The form attached to the nearest field, walking up object-field parents             |
+| `useAttach(target)`    | `T \| undefined`                   | Calls `onMount` / `onUnmount` of a model target with the component lifecycle        |
 
 There is no `useInjectionCleaner` hook: context isolation is built into `FormProvider`.
 
 ## Which hook for which job
 
-| You are building…                                                  | Use                 | Why                                                 |
-| ------------------------------------------------------------------ | ------------------- | --------------------------------------------------- |
-| A footer / toolbar inside `FormProvider` but outside `SchemaField` | `useForm()`         | Reads and drives the same form model                |
-| A custom control rendered by `SchemaField`                         | `useField()`        | Gives you `value`, `onInput`, `selfErrors`          |
-| A component whose rendering depends on schema metadata             | `useFieldSchema()`  | Read slots, `componentProps` or custom `x-*` fields |
-| A block that registers form-level effects                          | `useFormEffects()`  | Automatically cleaned up on unmount                 |
-| Something inside a field subtree that must reach the form          | `useParentForm()`   | Walks up object-field parents                       |
-| Binding an externally created model to a component                 | `useAttach(target)` | Calls `onMount` / `onUnmount` with the lifecycle    |
+| You are building…                                                  | Use                    | Why                                                                                                    |
+| ------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| A footer / toolbar inside `FormProvider` but outside `SchemaField` | `useForm()`            | Reads and drives the same form model                                                                   |
+| A custom control rendered by `SchemaField`                         | `useField()`           | Gives you `value`, `onInput`, `selfErrors`                                                             |
+| A component whose rendering depends on schema metadata             | `useFieldSchema()`     | Read slots, `componentProps` or custom `x-*` fields                                                    |
+| A component that must share the expression scope                   | `useExpressionScope()` | Reads the scope injected by `ExpressionScope` / `SchemaField`; returns an empty object outside a scope |
+| A block that registers form-level effects                          | `useFormEffects()`     | Automatically cleaned up on unmount                                                                    |
+| Something inside a field subtree that must reach the form          | `useParentForm()`      | Walks up object-field parents                                                                          |
+| Binding an externally created model to a component                 | `useAttach(target)`    | Calls `onMount` / `onUnmount` with the lifecycle                                                       |
 
 A footer toolbar is the typical `useForm()` case — it sits below the fields and drives submit or a partial validation:
 

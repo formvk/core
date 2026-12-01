@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { defineComponent, nextTick, reactive } from 'vue'
 
-import { ExpressionScope, SchemaField, createForm } from '..'
+import { ExpressionScope, SchemaField, createForm, useExpressionScope } from '..'
 import { Input, mountWithForm } from './shared'
 
 function createScopeWrapper(value: any) {
@@ -75,5 +75,22 @@ describe('ExpressionScope', () => {
     await nextTick()
 
     expect(wrapper.find('[data-testid="target"]').attributes('placeholder')).toBe('v2')
+  })
+
+  test('useExpressionScope 读取当前作用域', () => {
+    const ScopeReader = defineComponent({
+      setup() {
+        const scope = useExpressionScope()
+        return () => <span data-testid="scope">{String(scope.value.$inner)}</span>
+      },
+    })
+
+    const wrapper = mountWithForm(createForm(), () => (
+      <ExpressionScope value={{ $inner: 'inner' }}>
+        <ScopeReader />
+      </ExpressionScope>
+    ))
+
+    expect(wrapper.find('[data-testid="scope"]').text()).toBe('inner')
   })
 })
