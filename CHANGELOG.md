@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.9](https://github.com/formvk/core/compare/v1.2.0-beta.8...v1.2.0-beta.9) (2026-12-01)
+
+### Features
+
+- 新增表单级校验消息配置，支持覆盖全局 locale 并注入字段标题 ([2ad9c05](https://github.com/formvk/core/commit/2ad9c052caf8bd49295bc7ed9ec5dfee7efab0d0))
+- **vue:** 新增 mapModelValue 组件适配辅助函数 ([7e62986](https://github.com/formvk/core/commit/7e62986aede18931acf9fdb9e802e1e8002588bd))
+
 # [1.2.0-beta.8](https://github.com/formvk/core/compare/v1.2.0-beta.7...v1.2.0-beta.8) (2026-11-30)
 
 **Note:** Version bump only for package formvk-core
