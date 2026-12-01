@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.10](https://github.com/formvk/core/compare/v1.2.0-beta.9...v1.2.0-beta.10) (2026-12-01)
+
+### Features
+
+- **validator:** 添加规则 title 优先字段 title 的特性，支持空值回退 ([de0ab77](https://github.com/formvk/core/commit/de0ab77ce6df294ce3dd541d7d8e382a124953f0))
+
 # [1.2.0-beta.9](https://github.com/formvk/core/compare/v1.2.0-beta.8...v1.2.0-beta.9) (2026-12-01)
 
 ### Features
