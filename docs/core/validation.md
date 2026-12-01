@@ -123,7 +123,7 @@ validator: [{ required: true, triggerType: 'onBlur', message: '该字段必填' 
 
 <<< @/snippets/validator/message-template.ts#scope
 
-<code v-pre>{{title}}</code> 直接取当前字段的 `title`，未设置标题时会渲染成 `undefined`。如果想让一行消息同时覆盖有标题和无标题的字段 —— `姓名为必填项` 与 `该字段为必填项` —— 或使用 `${...}` 语法，可以替换模板引擎，给 `title` 加一层本地化兜底：
+<code v-pre>{{title}}</code> 优先取规则对象上的 `title`，没有时回退到当前字段的 `title`，两者都没有时会渲染成空字符串。如果想让一行消息同时覆盖有标题和无标题的字段 —— `姓名为必填项` 与 `该字段为必填项` —— 或使用 `${...}` 语法，可以替换模板引擎，给 `title` 加一层本地化兜底：
 
 <<< @/snippets/validator/message-template.ts#title
 

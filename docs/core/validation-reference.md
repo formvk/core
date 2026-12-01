@@ -140,7 +140,7 @@ interface IValidateResults {
 
 ### 消息与模板
 
-包内自带中英文消息，按规则名建索引。消息字符串支持 <code v-pre>{{path}}</code> 占位符，按「规则对象 + 校验上下文」合并后的作用域解析 —— `{ ...rule, field, form, title, value }` —— 因此 <code v-pre>{{minLength}}</code>、<code v-pre>{{value}}</code>、<code v-pre>{{title}}</code>、<code v-pre>{{field.title}}</code>、<code v-pre>{{form.values.plan}}</code> 都可以渲染。可以通过规则上的 `message` 逐条覆盖，注册 locale 映射做全局替换，或通过 `createForm({ validateMessages })` 做表单级覆盖（命中当前语言同名 key 时覆盖，其余 key 回退到全局 locale）。需要支持 `${title}` 这类其他语法，或想在字段没有标题时回退到本地化通用名，可安装 `registerValidateMessageTemplateEngine(fn)`；引擎接收 `(message, context)`，在内置渲染之前执行。参见[如何配置校验](/core/validation#本地化与扩展引擎)。
+包内自带中英文消息，按规则名建索引。消息字符串支持 <code v-pre>{{path}}</code> 占位符，按「规则对象 + 校验上下文」合并后的作用域解析 —— `{ ...rule, field, form, title, value }` —— 因此 <code v-pre>{{minLength}}</code>、<code v-pre>{{value}}</code>、<code v-pre>{{title}}</code>（规则上的 `title` 优先，其次字段 `title`）、<code v-pre>{{field.title}}</code>、<code v-pre>{{form.values.plan}}</code> 都可以渲染；取不到的占位符渲染为空字符串。可以通过规则上的 `message` 逐条覆盖，注册 locale 映射做全局替换，或通过 `createForm({ validateMessages })` 做表单级覆盖（命中当前语言同名 key 时覆盖，其余 key 回退到全局 locale）。需要支持 `${title}` 这类其他语法，或想在字段没有标题时回退到本地化通用名，可安装 `registerValidateMessageTemplateEngine(fn)`；引擎接收 `(message, context)`，在内置渲染之前执行。参见[如何配置校验](/core/validation#本地化与扩展引擎)。
 
 ## 与 schema、表单的集成
 

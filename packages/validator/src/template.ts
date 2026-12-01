@@ -11,7 +11,7 @@ export function render(result: IValidateResult, rules: IValidatorRules): IValida
       result.message = template(message, rules)
     }
     result.message = result.message.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, $0) => {
-      return FormPath.getIn(rules, $0)
+      return FormPath.getIn(rules, $0) ?? ''
     })
   }
   return result

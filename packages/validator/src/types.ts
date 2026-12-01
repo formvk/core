@@ -70,6 +70,8 @@ export interface IValidatorRules<Context = any> {
   maxProperties?: number
   minProperties?: number
   message?: string
+  /** 消息插值中的字段标题，优先于校验上下文里的字段 title */
+  title?: string
   [key: string]: any
 }
 

@@ -507,7 +507,32 @@ test('form level validate messages', async () => {
     'custom message'
   )
 
+  // 规则上的 title 优先于上下文注入的 title
+  hasError(
+    await validate(
+      '',
+      { required: true, title: '规则标题' },
+      { validateMessages: { required: '{{title}}不能为空' }, context: { title: '字段标题' } }
+    ),
+    '规则标题不能为空'
+  )
+  hasError(
+    await validate(
+      '',
+      { required: true },
+      { validateMessages: { required: '{{title}}不能为空' }, context: { title: '字段标题' } }
+    ),
+    '字段标题不能为空'
+  )
+
   setValidateLanguage('en-US')
+})
+
+test('validator template renders empty string for missing values', async () => {
+  hasError(
+    await validate('', { required: true, message: '{{missing}}-{{title}}' }, { context: { title: '字段标题' } }),
+    '-字段标题'
+  )
 })
 
 test('validator template', async () => {

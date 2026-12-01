@@ -123,7 +123,7 @@ Built-in <code v-pre>{{path}}</code> placeholders resolve against the rule objec
 
 <<< @/snippets/validator/message-template.ts#scope
 
-<code v-pre>{{title}}</code> reads the current field's `title` and renders as `undefined` when the field has no title. To share one message between titled and untitled fields — `Email is required` versus `This field is required` — or to support `${...}` syntax, install a template engine that gives `title` a localized fallback:
+<code v-pre>{{title}}</code> reads `title` from the rule first, falls back to the current field's `title`, and renders as an empty string when neither is set. To share one message between titled and untitled fields — `Email is required` versus `This field is required` — or to support `${...}` syntax, install a template engine that gives `title` a localized fallback:
 
 <<< @/snippets/validator/message-template.ts#title
 

@@ -178,6 +178,14 @@ test('表单级 validateMessages 与当前语言 locale 合并', async () => {
       value: '123',
     })!
   )
+  // 规则上的 title 覆盖 field.title
+  const ruleTitle = attach(
+    form.createField({
+      name: 'ruleTitle',
+      title: '字段标题',
+      validator: [{ required: true, title: '规则标题' }],
+    })!
+  )
 
   await expect(form.validate()).rejects.toBeTruthy()
 
@@ -185,6 +193,7 @@ test('表单级 validateMessages 与当前语言 locale 合并', async () => {
   expect(name.selfErrors).toEqual(['姓名为必填项'])
   // 未覆盖的规则 key 回退到当前语言的全局 locale
   expect(age.selfErrors).toEqual(['长度或条目数不能大于2'])
+  expect(ruleTitle.selfErrors).toEqual(['规则标题为必填项'])
 
   setValidateLanguage('en')
 })

@@ -63,8 +63,9 @@ export function parseValidatorRules(
   }
   function getContext(context: any, value: any) {
     return {
-      ...rules,
+      // 规则对象优先于上下文：规则上的 title 会覆盖上下文注入的 field.title
       ...context,
+      ...rules,
       value,
     }
   }
