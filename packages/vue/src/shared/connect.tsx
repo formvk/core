@@ -61,6 +61,45 @@ export function mapReadPretty(component: VueComponent, readPrettyProps?: Record<
   }
 }
 
+/**
+ * 把组件的双向绑定协议从 `modelValue` 转换为指定 prop。
+ * 适用于只支持 `v-model:value`（`value` / `update:value`）等写法的组件库：
+ *
+ * ```ts
+ * const ValueInput = connect(SomeInput, mapModelValue('value'))
+ * ```
+ *
+ * - 表单内优先使用内核注入的 `modelValue`，未提供时回退到调用方的同名 prop；
+ * - 值变更时同时派发 `update:<prop>` 与 `update:modelValue`，脱离表单时仍可按原协议使用。
+ */
+export function mapModelValue(prop = 'value') {
+  const updateProp = `onUpdate:${prop}`
+  return function <T extends VueComponent>(target: T): T {
+    return defineComponent({
+      name: target.name ? `ModelValue${target.name}` : 'ModelValueComponent',
+      inheritAttrs: false,
+      setup(_, { attrs, slots }) {
+        return () => {
+          const { modelValue, 'onUpdate:modelValue': onUpdateModelValue, ...rest } = attrs as Record<string, any>
+          const onUpdate = (value: any) => {
+            if (isFn(onUpdateModelValue)) onUpdateModelValue(value)
+            if (isFn(rest[updateProp])) rest[updateProp](value)
+          }
+          return h(
+            target,
+            {
+              ...rest,
+              [prop]: modelValue !== undefined ? modelValue : rest[prop],
+              [updateProp]: onUpdate,
+            },
+            slots
+          )
+        }
+      },
+    }) as unknown as T
+  }
+}
+
 export function connect<T extends VueComponent>(target: T, ...args: IComponentMapper[]): T {
   const Component = args.reduce((current: VueComponent, mapper) => mapper(current), target as VueComponent)
   return markRaw(

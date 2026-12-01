@@ -8,6 +8,7 @@ import {
   SchemaField,
   connect,
   createForm,
+  mapModelValue,
   mapProps,
   mapReadPretty,
   useField,
@@ -32,6 +33,21 @@ const ReadPretty = defineComponent({
   name: 'ReadPretty',
   setup() {
     return () => <span class="read-pretty">readPretty</span>
+  },
+})
+
+const ValueInput = defineComponent({
+  name: 'ValueInput',
+  props: ['value'],
+  emits: ['update:value'],
+  setup(props, { emit }) {
+    return () => (
+      <input
+        class="value-input"
+        value={props.value ?? ''}
+        onInput={(event: Event) => emit('update:value', (event.target as HTMLInputElement).value)}
+      />
+    )
   },
 })
 
@@ -644,6 +660,40 @@ describe('schema 驱动的字段渲染', () => {
     const valueMapped = wrapper.findAll('.text').at(-1)!
     expect(valueMapped.attributes('data-text')).toBeUndefined()
     expect(valueMapped.attributes('data-value')).toBeUndefined()
+  })
+
+  test('mapModelValue 把 modelValue 协议转换为 v-model:value', async () => {
+    const ValueMapped = connect(ValueInput, mapModelValue('value'))
+    const form = createForm({ values: { name: 'init' } })
+    const wrapper = mountWithForm(form, () => (
+      <SchemaField
+        components={{ ValueMapped }}
+        schema={{
+          type: 'object',
+          properties: {
+            name: { type: 'string', component: 'ValueMapped' },
+          },
+        }}
+      />
+    ))
+
+    const input = wrapper.find('input.value-input')
+    expect((input.element as HTMLInputElement).value).toBe('init')
+    // 组件 emit update:value，经 HOC 转成 update:modelValue 写回字段
+    await input.setValue('changed')
+    expect(form.values.name).toBe('changed')
+
+    // 表单外仍按原协议使用，未注入 modelValue 时回退到 value
+    const onUpdate = vi.fn()
+    const withModel = mount(ValueMapped, {
+      props: { modelValue: 'mv', 'onUpdate:modelValue': onUpdate },
+    })
+    expect((withModel.find('input').element as HTMLInputElement).value).toBe('mv')
+    await withModel.find('input').setValue('next')
+    expect(onUpdate).toHaveBeenCalledWith('next')
+
+    const withFallback = mount(ValueMapped, { props: { value: 'fallback' } })
+    expect((withFallback.find('input').element as HTMLInputElement).value).toBe('fallback')
   })
 
   test('schema 变化后创建新字段并卸载旧字段', async () => {

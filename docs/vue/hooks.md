@@ -1,6 +1,6 @@
 # Hooks 与组件工具
 
-Hooks 用于在 `SchemaField` / `RecursionField` 渲染的组件中读取当前表单与字段。组件工具（`mapProps`、`mapReadPretty`、`connect`）把普通 Vue 组件适配到字段模型，适合封装既有组件库。
+Hooks 用于在 `SchemaField` / `RecursionField` 渲染的组件中读取当前表单与字段。组件工具（`mapProps`、`mapModelValue`、`mapReadPretty`、`connect`）把普通 Vue 组件适配到字段模型，适合封装既有组件库。
 
 ## Hooks
 
@@ -46,6 +46,12 @@ Hooks 用于在 `SchemaField` / `RecursionField` 渲染的组件中读取当前�
 <<< @/snippets/vue/component-helpers.ts#map-props
 
 对象的键是字段上的读取路径，字符串值是目标 prop；值为 `true` 时保持同名。
+
+### `mapModelValue`
+
+把 `modelValue` 双向绑定转换为 `value`（或指定 prop），适配只支持 `v-model:value` 的组件库：
+
+<<< @/snippets/vue/component-helpers.ts#model-value
 
 ### `mapReadPretty`
 

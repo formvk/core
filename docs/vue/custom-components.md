@@ -72,13 +72,21 @@ const { OptionsProvider, fragment: f } = createSchemaOptions({
 
 ## 适配现有组件库
 
-大多数 UI 库的组件并不认识字段模型。三个辅助函数可以在不改动组件的前提下完成桥接：
+大多数 UI 库的组件并不认识字段模型。四个辅助函数可以在不改动组件的前提下完成桥接：
 
 ### `mapProps(...mappers)`
 
 把字段状态映射到组件 props。对象形式的映射器以字段路径为键，写出目标 prop（值为 `true` 时保持同名）。函数形式的映射器接收 `(props, field)` 并返回新的 props。
 
 <<< @/snippets/vue/component-helpers.ts#map-props
+
+### `mapModelValue(prop = 'value')`
+
+把组件的双向绑定协议从 `modelValue` 转换为指定 prop。只支持 `v-model:value`（或 `v-model:checked`）的组件库用它即可接入字段：
+
+<<< @/snippets/vue/component-helpers.ts#model-value
+
+表单内优先使用内核注入的 `modelValue`，未提供时回退到调用方传入的 `value`；值变更会同时派发 `update:value` 与 `update:modelValue`，脱离表单时仍可按原协议使用。
 
 ### `mapReadPretty(component, props?)`
 

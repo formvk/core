@@ -1,14 +1,19 @@
-import { connect, mapProps, mapReadPretty } from '@formvk/vue'
+import { connect, mapModelValue, mapProps, mapReadPretty } from '@formvk/vue'
 import { defineComponent } from 'vue'
 
 const BaseInput = defineComponent({ props: { modelValue: String } })
 const BaseSelect = defineComponent({
   props: { modelValue: String, options: Array, disabled: Boolean },
 })
+const BaseValueInput = defineComponent({ props: { value: String }, emits: ['update:value'] })
 const PreviewText = defineComponent({ props: { modelValue: String } })
 
 // #region map-props
 export const ConnectedInput = mapProps({ visible: 'v-show' }, { readOnly: 'readonly' })(BaseInput)
+// #endregion
+
+// #region model-value
+export const ValueInput = connect(BaseValueInput, mapModelValue('value'))
 // #endregion
 
 // #region read-pretty

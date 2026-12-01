@@ -62,7 +62,7 @@ const schema = createSchema({
 
 - **Components** — `FormProvider`, `SchemaField`, `OptionsProvider`, `createSchemaOptions`, `RecursionField`, `ExpressionScope`, `FormConsumer`.
 - **Hooks** — `useForm`, `useField`, `useFieldSchema`, `useAttach`, `useFormEffects`, `useInjectionCleaner`, `useParentForm`.
-- **Helpers** — `createForm`, `connect`, `mapProps`, `mapReadPretty`.
+- **Helpers** — `createForm`, `connect`, `mapProps`, `mapModelValue`, `mapReadPretty`.
 - **Schema** — re-exports `@formvk/schema` (`createFragment`, `createSchema`, `ISchema`, expression types, ...).
 
 ## Documentation

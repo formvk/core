@@ -72,13 +72,21 @@ Inject `OptionsProvider` once at the app root; every `SchemaField` in the subtre
 
 ## Adapt an existing component library
 
-Most UI libraries ship components that do not know about field models. Three helpers bridge them without rewriting anything:
+Most UI libraries ship components that do not know about field models. Four helpers bridge them without rewriting anything:
 
 ### `mapProps(...mappers)`
 
 Maps field state onto component props. An object mapper reads field paths (keys) and writes target props (values; `true` keeps the same name). A function mapper receives `(props, field)` and returns new props.
 
 <<< @/snippets/vue/component-helpers.ts#map-props
+
+### `mapModelValue(prop = 'value')`
+
+Converts a component's two-way binding protocol from `modelValue` to the given prop. Use it for libraries that only support `v-model:value` (or `v-model:checked`):
+
+<<< @/snippets/vue/component-helpers.ts#model-value
+
+Inside a form the injected `modelValue` wins, falling back to a caller-provided `value`; value updates dispatch both `update:value` and `update:modelValue`, so the component still works outside a field subtree.
 
 ### `mapReadPretty(component, props?)`
 

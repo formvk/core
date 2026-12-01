@@ -1,6 +1,6 @@
 # Hooks & Component Helpers
 
-Hooks expose the current form and field to components rendered through `SchemaField` / `RecursionField`. Component helpers (`mapProps`, `mapReadPretty`, `connect`) adapt ordinary Vue components to the field model — useful when wrapping an existing UI library.
+Hooks expose the current form and field to components rendered through `SchemaField` / `RecursionField`. Component helpers (`mapProps`, `mapModelValue`, `mapReadPretty`, `connect`) adapt ordinary Vue components to the field model — useful when wrapping an existing UI library.
 
 ## Hooks
 
@@ -46,6 +46,12 @@ Maps field state onto component props:
 <<< @/snippets/vue/component-helpers.ts#map-props
 
 Object keys are read paths on the field, string values are the target props. A `true` value keeps the same prop name.
+
+### `mapModelValue`
+
+Converts `modelValue` two-way binding to `value` (or another prop) for libraries that only support `v-model:value`:
+
+<<< @/snippets/vue/component-helpers.ts#model-value
 
 ### `mapReadPretty`
 
