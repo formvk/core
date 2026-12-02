@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.12](https://github.com/formvk/core/compare/v1.2.0-beta.11...v1.2.0-beta.12) (2026-12-02)
+
+### Features
+
+- 新增 useExpressionScope 钩子及相关文档和测试 ([8416341](https://github.com/formvk/core/commit/841634175e6da337181a46b397348aa0fdae8207))
+
 # [1.2.0-beta.11](https://github.com/formvk/core/compare/v1.2.0-beta.10...v1.2.0-beta.11) (2026-12-01)
 
 **Note:** Version bump only for package @formvk/vue
