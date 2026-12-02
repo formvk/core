@@ -251,6 +251,30 @@ type ExpressionPropsWithDepth<P, Depth extends number> = Depth extends 0
 export type ExpressionProps<P> = ExpressionPropsWithDepth<P, 8>
 
 /**
+ * 递归去除类型中的 `SchemaExpression` 分支，用于 `get()` 的返回类型：
+ * - 表达式 → `undefined`（运行时该值会被过滤）
+ * - 数组 → 元素类型去掉表达式后组成普通数组（过滤会改变下标，元组形态不再保留）
+ * - 对象 → 同态映射保留可选/只读修饰符，每个 value 递归处理
+ * - 函数与内建对象按叶子处理
+ * 与 ExpressionProps 一致使用 8 层深度预算，避免自引用类型触发 TS2589。
+ */
+type StripExpressionWithDepth<T, Depth extends number> = Depth extends 0
+  ? T
+  : T extends SchemaExpression
+    ? undefined
+    : T extends (...args: any[]) => any
+      ? T
+      : T extends readonly unknown[]
+        ? StripExpressionWithDepth<T[number], PrevDepth[Depth]>[]
+        : T extends BuiltinObject
+          ? T
+          : T extends object
+            ? { [K in keyof T]: StripExpressionWithDepth<T[K], PrevDepth[Depth]> }
+            : T
+
+export type StripExpression<T> = StripExpressionWithDepth<T, 8>
+
+/**
  * 所有 schema 节点共享的基础字段。
  * 业务可通过 `interface MySchema extends ISchemaBase` 或声明合并扩展字段。
  */

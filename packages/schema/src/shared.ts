@@ -1,9 +1,55 @@
 import { isObservable, untracked } from '@formvk/reactive'
-import { each, isArr, isFn, isNum, isPlainObj, toArr } from '@formvk/shared'
+import { each, isArr, isFn, isNum, isPlainObj, isStr, toArr } from '@formvk/shared'
 
-import type { ISchema } from './types'
+import type { ISchema, SchemaExpression } from './types'
 
 const REVA_ACTIONS_KEY = Symbol.for('__REVA_ACTIONS')
+
+const ExpressionRE = /^\s*\{\{[\s\S]*\}\}\s*$/
+
+/** 判断 schema 中的值是否为尚未编译的整串 `{{...}}` 表达式 */
+export function isSchemaExpression(value: unknown): value is SchemaExpression {
+  return isStr(value) && ExpressionRE.test(value)
+}
+
+/** 递归过滤对象 / 数组中的表达式，WeakMap 兜底循环引用 */
+function filterSchemaValue(value: any, cache: WeakMap<object, any>): any {
+  if (isArr(value)) {
+    const cached = cache.get(value)
+    if (cached) return cached
+    const result: any[] = []
+    // 先写入缓存，自引用数组不会无限递归
+    cache.set(value, result)
+    value.forEach(item => {
+      if (isSchemaExpression(item)) return
+      result.push(filterSchemaValue(item, cache))
+    })
+    return result
+  }
+  if (!isPlainObj(value)) return value
+  const cached = cache.get(value)
+  if (cached) return cached
+  const result: Record<string, any> = {}
+  // 先写入缓存，循环引用会直接复用同一份结果
+  cache.set(value, result)
+  Object.keys(value).forEach(key => {
+    const item = (value as Record<string, any>)[key]
+    if (isSchemaExpression(item)) return
+    result[key] = filterSchemaValue(item, cache)
+  })
+  return result
+}
+
+/**
+ * 读取 schema 上的配置值（`title`、`description`、`componentProps` 等）。
+ * `{{...}}` 表达式需要字段挂载后由内核编译，直接读取只会拿到原始表达式字符串，
+ * 因此标量表达式返回 undefined；对象与数组会递归过滤表达式属性 / 元素，并兼容循环引用。
+ */
+export function getSchemaValue<T>(value: T): T | undefined {
+  if (isSchemaExpression(value)) return undefined
+  if (value === null || typeof value !== 'object') return value
+  return filterSchemaValue(value, new WeakMap())
+}
 
 /** 自定义扩展 key：xKey 形式（x + 大驼峰） */
 export function isExtensionKey(key: string) {

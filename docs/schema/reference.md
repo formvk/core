@@ -225,6 +225,21 @@ type B = ExpressionProps<{ visible: boolean }>
 - `reactions.state` / 字段更新请求是 merge 到字段状态上的 patch，根对象本身不是表达式，因此 `Stringify` 不在对象层放开整体表达式；它把所有 key 变可选，正好匹配 Partial 更新语义。
 - 两者都会保留叶子类型校验：数字字段上的 `'10'` 这类普通字符串仍会被拒绝。
 
+### 读取 schema 值：`schema.get`
+
+`Schema` 实例提供 `get(key)`，用于读取节点上的配置值（`title`、`description`、`componentProps` 等）。这些值在字段挂载前可能仍是未编译的 <code v-pre>{{...}}</code> 表达式，直接使用会拿到表达式字符串，因此 `schema.get` 会：
+
+- 整串表达式返回 `undefined`（只有整串匹配才算表达式，拼接字符串保持原样）；
+- 普通对象 / 数组递归过滤：表达式属性与元素会被移除；`Date`、`RegExp`、组件引用等非普通对象原样返回；
+- 支持循环引用，重复引用会复用同一份过滤结果。
+
+```ts
+const title = schema.get('title') // string | undefined
+const props = schema.get('componentProps') // 已过滤表达式
+```
+
+返回类型由 `StripExpression<T>` 递归推导：表达式分支变为 `undefined`，对象结构保留，数组坍缩为普通数组（过滤会改变下标），最深处理 8 层以避免自引用类型触发 TS2589。
+
 ## 联动
 
 reaction 是一个函数 `(field, scope) => void`，运行在字段的响应式上下文中。其中任何可观察值读取都会成为依赖。用 `createSchema<Values>` 注入值类型后 `field.record` 有类型，否则保持 `any`：
@@ -298,6 +313,7 @@ function createExpression<T extends object>(expression: string): Expression<T>
 | `addPatternProperty` / `setAdditionalProperties` / `setItems` / `setAdditionalItems` | 管理条件子节点与数组子节点。                      |
 | `mapProperties(cb)` / `reduceProperties(cb, init)`                                   | 按顺序遍历 properties。                           |
 | `compile(scope?)`                                                                    | 针对作用域编译所有表达式字符串，返回新的 schema。 |
+| `get(key)`                                                                           | 读取节点配置值，递归过滤未编译的表达式。          |
 | `fromJSON(json)`                                                                     | 用普通对象重新填充该实例。                        |
 | `Schema.isSchemaInstance(value)`                                                     | 静态实例检查。                                    |
 | `Schema.compile` / `Schema.shallowCompile`                                           | 静态表达式编译辅助方法。                          |

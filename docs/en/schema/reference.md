@@ -225,6 +225,21 @@ The difference follows runtime semantics:
 - `reactions.state` and field update requests are patches merged into field state; the root object itself is not an expression, so `Stringify` does not allow a whole expression at the object level. Making every key optional matches the Partial-update semantics.
 - Both utilities keep leaf type checking: an ordinary mistyped string such as `'10'` on a numeric field is still rejected.
 
+### Reading schema values: `schema.get`
+
+A `Schema` instance exposes `get(key)` for reading configuration values on the node (`title`, `description`, `componentProps`, ...). Before the field is mounted these values may still be uncompiled <code v-pre>{{...}}</code> expressions; reading them directly yields the expression string, so `schema.get`:
+
+- returns `undefined` for a whole-string expression (a string merely containing <code v-pre>{{...}}</code> is left untouched);
+- recursively filters plain objects / arrays: expression-valued properties and items are removed; non-plain objects such as `Date`, `RegExp` or component references are returned as-is;
+- handles cyclic references by reusing the same filtered result.
+
+```ts
+const title = schema.get('title') // string | undefined
+const props = schema.get('componentProps') // expressions already filtered
+```
+
+The return type is derived recursively by `StripExpression<T>`: expression branches become `undefined`, object shapes are preserved, arrays collapse to plain arrays (filtering shifts indices), and recursion stops after 8 levels to avoid TS2589 on self-referential types.
+
 ## Reactions
 
 A reaction is a function `(field, scope) => void` that runs inside the field's reactive context. Any observable read inside it becomes a dependency. `field.record` is typed when the value type is injected with `createSchema<Values>`; otherwise it stays `any`:
@@ -292,16 +307,17 @@ The scope also provides three helpers with `deps` support (built on `autorun.mem
 
 `new Schema(json, parent?)` parses a plain `ISchema` into a linked tree (children become `Schema` instances).
 
-| Member                                                                               | Description                                                       |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `addProperty` / `removeProperty` / `setProperties`                                   | Manage `properties` entries.                                      |
-| `addPatternProperty` / `setAdditionalProperties` / `setItems` / `setAdditionalItems` | Manage conditional and array children.                            |
-| `mapProperties(cb)` / `reduceProperties(cb, init)`                                   | Iterate ordered properties.                                       |
-| `compile(scope?)`                                                                    | Compile all expression strings against a scope into a new schema. |
-| `fromJSON(json)`                                                                     | Re-populate the instance from a plain object.                     |
-| `Schema.isSchemaInstance(value)`                                                     | Static instance check.                                            |
-| `Schema.compile` / `Schema.shallowCompile`                                           | Static expression compilation helpers.                            |
-| `Schema.registerCompiler` / `Schema.registerPatches` / `Schema.silent`               | Extension points for custom compilers and patches.                |
+| Member                                                                               | Description                                                               |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `addProperty` / `removeProperty` / `setProperties`                                   | Manage `properties` entries.                                              |
+| `addPatternProperty` / `setAdditionalProperties` / `setItems` / `setAdditionalItems` | Manage conditional and array children.                                    |
+| `mapProperties(cb)` / `reduceProperties(cb, init)`                                   | Iterate ordered properties.                                               |
+| `compile(scope?)`                                                                    | Compile all expression strings against a scope into a new schema.         |
+| `get(key)`                                                                           | Read a configuration value, recursively filtering uncompiled expressions. |
+| `fromJSON(json)`                                                                     | Re-populate the instance from a plain object.                             |
+| `Schema.isSchemaInstance(value)`                                                     | Static instance check.                                                    |
+| `Schema.compile` / `Schema.shallowCompile`                                           | Static expression compilation helpers.                                    |
+| `Schema.registerCompiler` / `Schema.registerPatches` / `Schema.silent`               | Extension points for custom compilers and patches.                        |
 
 ## Next steps
 

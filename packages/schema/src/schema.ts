@@ -3,7 +3,7 @@ import { each, FormPath, isFn, isStr, map } from '@formvk/shared'
 
 import { compile, registerCompiler, shallowCompile, silent } from './compiler'
 import { reducePatches, registerPatches } from './patches'
-import { isFunctionKey, SchemaNestedMap } from './shared'
+import { getSchemaValue, isFunctionKey, SchemaNestedMap } from './shared'
 import { transformFieldProps } from './transformer'
 import type {
   ISchema,
@@ -14,6 +14,7 @@ import type {
   SchemaReactions,
   SchemaTypes,
   Slot,
+  StripExpression,
 } from './types'
 
 export class Schema implements ISchema {
@@ -101,6 +102,17 @@ export class Schema implements ISchema {
       this.root = this
     }
     return this.fromJSON(json) as this
+  }
+
+  /**
+   * 读取节点上的配置值（`title`、`description`、`componentProps` 等）。
+   *
+   * `{{...}}` 表达式需要字段挂载后由内核编译，直接读取只会拿到原始表达式字符串，
+   * 因此标量表达式返回 undefined；对象与数组会递归过滤表达式属性 / 元素，并兼容循环引用。
+   * 返回类型通过 `StripExpression` 递归去掉表达式分支。
+   */
+  get = <K extends keyof ISchema>(key: K): StripExpression<ISchema[K]> => {
+    return getSchemaValue((this as any)[key]) as StripExpression<ISchema[K]>
   }
 
   addProperty = (key: SchemaKey, schema: ISchema) => {
