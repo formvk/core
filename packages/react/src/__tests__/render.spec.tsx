@@ -349,6 +349,39 @@ describe('schema 驱动的字段渲染', () => {
     expect(probe.querySelector('.default')!.textContent).toBe('DEF')
   })
 
+  test('无默认插槽时不覆盖 componentProps.children，有默认插槽时仍透传插槽', () => {
+    const form = createForm()
+    const view = mountWithForm(
+      form,
+      <SchemaField
+        components={components}
+        schema={{
+          type: 'object',
+          properties: {
+            fromProps: {
+              type: 'string',
+              component: 'SlotViewer',
+              componentProps: { children: <span className="cp-child">CP</span> },
+            },
+            fromSlot: {
+              type: 'string',
+              component: 'SlotViewer',
+              content: 'SLOT',
+              componentProps: { children: <span className="cp-child">CP</span> },
+            },
+          },
+        }}
+      />
+    )
+
+    const viewers = view.container.querySelectorAll('.slot-viewer')
+    // 无 default 插槽：componentProps.children 必须保留，不能被 undefined 覆盖
+    expect(viewers[0].querySelector('.cp-child')!.textContent).toBe('CP')
+    // 有 default 插槽：插槽作为 children 通道，优先于 componentProps.children
+    expect(viewers[1].querySelector('.default')!.textContent).toBe('SLOT')
+    expect(viewers[1].querySelector('.cp-child')).toBeNull()
+  })
+
   test('connect + mapProps（含 value 删除分支）与 mapReadPretty', async () => {
     const Connected = connect(Text, mapProps({ value: 'value', title: 'title' }), mapReadPretty(ReadPretty))
     const ValueMapped = connect(Text, mapProps({ value: 'text' }))

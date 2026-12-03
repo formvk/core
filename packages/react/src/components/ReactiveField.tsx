@@ -184,7 +184,13 @@ export const ReactiveField = observer((props: IReactiveFieldProps) => {
       // React 组件：具名插槽拍平为同名 props，default 作为 children 透传，不再注入 slots prop。
       // componentProps 为显式声明通道，与插槽同名时优先于插槽。
       const { default: defaultSlot, ...namedSlots } = mergedSlots
-      return createElement(Component, { ...namedSlots, ...componentProps }, defaultSlot)
+      // 无默认插槽时不传第三参：createElement 仅凭 arguments.length 就会写入 props.children，
+      // 显式传 undefined 会覆盖 componentProps.children，故仅在 default 存在时才占位。
+      return createElement(
+        Component,
+        { ...namedSlots, ...componentProps },
+        ...(defaultSlot === undefined ? [] : [defaultSlot])
+      )
     }
 
     content = renderDecorator(renderComponent())
