@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.13](https://github.com/formvk/core/compare/v1.2.0-beta.12...v1.2.0-beta.13) (2026-12-03)
+
+### Features
+
+- **chrome-extension:** 新增侧边栏面板支持，适配 Chrome 侧边栏 API ([d1777ba](https://github.com/formvk/core/commit/d1777ba2bacfd903b74eb9bdd1bb53662d05449a))
+- **devtools:** 新增 Formvk Chrome 开发者工具扩展 ([3b45d02](https://github.com/formvk/core/commit/3b45d02e3ff4c3ad1f34f7d721d81197c4c40ad4))
+
 # [1.2.0-beta.12](https://github.com/formvk/core/compare/v1.2.0-beta.11...v1.2.0-beta.12) (2026-12-02)
 
 ### Features

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.13](https://github.com/formvk/core/compare/v1.2.0-beta.12...v1.2.0-beta.13) (2026-12-03)
+
+### Features
+
+- **devtools:** 新增 Formvk Chrome 开发者工具扩展 ([3b45d02](https://github.com/formvk/core/commit/3b45d02e3ff4c3ad1f34f7d721d81197c4c40ad4))
+
 # [1.2.0-beta.12](https://github.com/formvk/core/compare/v1.2.0-beta.11...v1.2.0-beta.12) (2026-12-02)
 
 **Note:** Version bump only for package @formvk/core
