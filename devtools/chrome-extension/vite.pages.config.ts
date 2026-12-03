@@ -15,11 +15,12 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: new URL('./dist', import.meta.url).pathname,
-    rollupOptions: {
+    rolldownOptions: {
       input: {
         popup: new URL('./src/extension/popup.html', import.meta.url).pathname,
         devtools: new URL('./src/extension/devtools.html', import.meta.url).pathname,
         devpanel: new URL('./src/extension/devpanel.html', import.meta.url).pathname,
+        sidepanel: new URL('./src/extension/sidepanel.html', import.meta.url).pathname,
         background: new URL('./src/extension/background.ts', import.meta.url).pathname,
       },
       output: {

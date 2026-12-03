@@ -4,7 +4,7 @@
  */
 
 /** 主世界挂到全局的调试钩子名，与 @formvk/core 中 Form.onMount/onUnmount 读取的键保持一致 */
-export const HOOK_NAME = '__FORMVK_DEV_TOOLS_HOOK__'
+export const HOOK_NAME = '__FORMVK_DEV_TOOLS_HOOK__' as const
 
 /** window.postMessage 的来源标记，content script 只转发该来源的消息 */
 export const INJECT_SOURCE = '@formvk-devtools-inject-script'
@@ -21,4 +21,24 @@ export interface DevtoolsMessage {
   id?: string
   /** JSON.stringify 后的 form graph，避免跨上下文传递响应式代理 */
   graph?: string
+}
+
+/**
+ * 主世界调试钩子挂到 window 后的对外形状。
+ * popup / sidepanel 的注入脚本只消费这几个成员，表单实例的内部结构留在 backend 内。
+ */
+export interface FormvkHook {
+  hasFormvkInstance: boolean
+  store: Record<string, unknown>
+  openDevtools: () => void
+  update: () => void
+  setVm: (fieldPath: string, formId: string) => void
+}
+
+declare global {
+  interface Window {
+    [HOOK_NAME]?: FormvkHook
+    /** backend 暴露到控制台的当前选中字段/表单实例，供开发者手动检视 */
+    $vm?: unknown
+  }
 }

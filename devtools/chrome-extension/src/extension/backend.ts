@@ -80,9 +80,9 @@ const HOOK = {
   },
   setVm(fieldId: string, formId: string) {
     if (fieldId) {
-      ;(globalThis as any).$vm = this.store[formId].fields[fieldId]
+      window.$vm = this.store[formId].fields[fieldId]
     } else {
-      ;(globalThis as any).$vm = this.store[formId]
+      window.$vm = this.store[formId]
     }
   },
   inject(id: string, form: any) {
@@ -118,4 +118,4 @@ const HOOK = {
   },
 }
 
-;(globalThis as any)[HOOK_NAME] = HOOK
+window[HOOK_NAME] = HOOK

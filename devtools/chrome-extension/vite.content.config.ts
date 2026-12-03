@@ -9,7 +9,7 @@ export default defineConfig({
   build: {
     outDir: new URL('./dist', import.meta.url).pathname,
     emptyOutDir: false,
-    rollupOptions: {
+    rolldownOptions: {
       input: new URL('./src/extension/content.ts', import.meta.url).pathname,
       output: {
         format: 'iife',

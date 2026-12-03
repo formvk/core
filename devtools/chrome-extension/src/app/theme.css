@@ -1,0 +1,60 @@
+/**
+ * 主题变量：默认浅色，系统处于暗色模式时由 prefers-color-scheme 覆盖。
+ * 纯 CSS 媒体查询方案，无需 JS，系统外观切换时面板与 popup 实时跟随。
+ * 扩展页面（popup / devtools panel）的 prefers-color-scheme 跟随操作系统外观。
+ */
+:root {
+  color-scheme: light;
+
+  --fv-bg: #ffffff;
+  --fv-bg-subtle: #f2f3f5;
+  --fv-bg-hover: #f5f6f8;
+  --fv-bg-active: #e8f0fe;
+  --fv-border: #e5e6eb;
+
+  --fv-text: #1d2129;
+  --fv-text-secondary: #4e5969;
+  --fv-text-muted: #86909c;
+  --fv-accent: #2563eb;
+
+  --fv-scrollbar: #c9cdd4;
+  --fv-scrollbar-hover: #a9aeb8;
+
+  --fv-success: #16a34a;
+  --fv-danger: #d92d20;
+
+  --fv-syntax-string: #1a7f37;
+  --fv-syntax-number: #9a6700;
+  --fv-syntax-boolean: #0b6f8c;
+  --fv-syntax-null: #8250df;
+  --fv-syntax-bracket: #57606a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --fv-bg: #282c34;
+    --fv-bg-subtle: #1d1f25;
+    --fv-bg-hover: #303640;
+    --fv-bg-active: #353c48;
+    --fv-border: #3d424a;
+
+    --fv-text: #e5e7eb;
+    --fv-text-secondary: #9da5ab;
+    --fv-text-muted: #6b7280;
+    --fv-accent: #60a5fa;
+
+    --fv-scrollbar: #101114;
+    --fv-scrollbar-hover: #494e5f;
+
+    --fv-success: #98c379;
+    --fv-danger: #f87171;
+
+    --fv-syntax-string: #98c379;
+    --fv-syntax-number: #d19a66;
+    --fv-syntax-boolean: #56b6c2;
+    --fv-syntax-null: #c678dd;
+    --fv-syntax-bracket: #abb2bf;
+  }
+}

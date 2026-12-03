@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { App } from '../app'
+import type { PanelBridge } from '../app/bridge'
 import type { FormGraph } from '../app/types'
 import { HOOK_NAME, PANEL_CONNECTION } from '../shared/messages'
 import type { DevtoolsMessage } from '../shared/messages'
@@ -42,7 +43,16 @@ const Devpanel = () => {
     return () => backgroundPageConnection.onMessage.removeListener(listener)
   }, [])
 
-  return <App dataSource={dataSource} />
+  // DevTools 面板宿主：通过 inspectedWindow.eval 在被检查页面主世界执行钩子
+  const bridge: PanelBridge = {
+    setVm: (fieldPath, formId) => {
+      chrome.devtools.inspectedWindow.eval(
+        `window.${HOOK_NAME}.setVm(${JSON.stringify(fieldPath)}, ${JSON.stringify(formId)})`
+      )
+    },
+  }
+
+  return <App dataSource={dataSource} bridge={bridge} />
 }
 
 createRoot(document.getElementById('root')!).render(<Devpanel />)

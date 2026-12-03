@@ -7,8 +7,11 @@ body {
   min-width: 280px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 13px;
-  color: #d1d5db;
-  background: #282c34;
+  color: var(--fv-text);
+  background: var(--fv-bg);
+  transition:
+    background-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
 }
 
 .fv-popup {
@@ -20,7 +23,7 @@ body {
   align-items: center;
   gap: 10px;
   font-weight: 600;
-  color: #e5e7eb;
+  color: var(--fv-text);
   margin-bottom: 12px;
 }
 
@@ -33,9 +36,42 @@ body {
 .fv-popup__text {
   margin: 0;
   line-height: 1.6;
-  color: #9da5ab;
+  color: var(--fv-text-secondary);
 }
 
 .fv-popup__text--ok {
-  color: #98c379;
+  color: var(--fv-success);
+}
+
+.fv-popup__text--error {
+  color: var(--fv-danger);
+}
+
+.fv-popup__action {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--fv-accent);
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: filter 0.15s ease-in-out;
+}
+
+.fv-popup__action:hover {
+  filter: brightness(1.08);
+}
+
+.fv-popup__action:active {
+  filter: brightness(0.95);
+}
+
+.fv-popup__tip {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--fv-text-muted);
 }

@@ -35,7 +35,10 @@
     }
   ],
   "devtools_page": "devtools.html",
-  "permissions": ["scripting"],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "permissions": ["scripting", "sidePanel"],
   "host_permissions": ["file://*/*", "http://*/*", "https://*/*"],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
