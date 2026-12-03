@@ -1,5 +1,6 @@
 packages:
   - 'packages/**'
+  - 'devtools/**'
 allowBuilds:
   '@swc/core': true
   esbuild: true

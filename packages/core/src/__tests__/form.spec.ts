@@ -567,7 +567,7 @@ test('queryFeedbacks 按地址与类型过滤', () => {
 test('devtools 钩子在挂载与卸载时调用', () => {
   const inject = vi.fn()
   const unmount = vi.fn()
-  ;(globalThis as any)['__FORMILY_DEV_TOOLS_HOOK__'] = { inject, unmount }
+  ;(globalThis as any)['__FORMVK_DEV_TOOLS_HOOK__'] = { inject, unmount }
 
   const form = createForm()
   form.onMount()
@@ -575,7 +575,7 @@ test('devtools 钩子在挂载与卸载时调用', () => {
   form.onUnmount()
   expect(unmount).toHaveBeenCalledWith(form.id)
 
-  delete (globalThis as any)['__FORMILY_DEV_TOOLS_HOOK__']
+  delete (globalThis as any)['__FORMVK_DEV_TOOLS_HOOK__']
 })
 
 test('designable 表单允许重复创建同名字段', () => {

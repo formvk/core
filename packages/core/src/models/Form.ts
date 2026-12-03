@@ -50,7 +50,7 @@ import { ObjectField } from './ObjectField'
 import { Query } from './Query'
 import { VoidField } from './VoidField'
 
-const DEV_TOOLS_HOOK = '__FORMILY_DEV_TOOLS_HOOK__'
+const DEV_TOOLS_HOOK = '__FORMVK_DEV_TOOLS_HOOK__'
 
 export class Form<ValueType extends object = any> {
   displayName = 'Form'
