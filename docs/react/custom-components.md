@@ -41,6 +41,85 @@ const { OptionsProvider, fragment: f } = createSchemaOptions({
 
 `defaultDecorator` 只会为未指定 `decorator` 的 `string` 字段补充装饰器。void、object 与 array 节点本身就是布局节点，需要显式开启（`f.Array(items, { decorator: 'FormItem' })`）。
 
+## 插槽内容：`content` 与 `children`
+
+字段组件不会直接读取 `field.content`。schema 上的 `content` 与子节点会先经过一层插槽归一化，再以 React 熟悉的方式注入组件：
+
+- **默认插槽映射到 `props.children`**；
+- **具名插槽映射到同名 prop** —— 例如 `slot: 'header'` 的内容以 `props.header` 传入，而不是收进一个 `slots` 对象。
+
+### 默认插槽
+
+`content` 传字符串、React 元素或组件时统一进入 default 插槽，组件只需从 `children` 读取：
+
+<<< @/snippets/react/slots-content.tsx#slot-card
+
+<<< @/snippets/react/slots-content.tsx#content-default
+
+### 具名插槽
+
+把 `content` 写成普通对象，每个键就是一个具名插槽；其中 `default` 键仍然映射到 `children`：
+
+<<< @/snippets/react/slots-content.tsx#content-named
+
+### 子属性也是插槽
+
+schema 的子 `properties` 默认进入 default 插槽；给子节点声明 `slot: 'header'`，它就进入具名插槽。容器类组件（卡片、折叠面板）因此可以用一份 schema 同时组织标题与正文，无需手写 props：
+
+```ts
+{
+  type: 'void',
+  component: 'Card',
+  properties: {
+    title: { type: 'void', slot: 'header', content: '卡片标题' },
+    body: { type: 'string', content: '卡片正文' },
+  },
+}
+```
+
+### 与 `componentProps.children` 的关系
+
+`componentProps` 与插槽是两条注入通道，规则如下：
+
+1. **具名 prop 冲突时 `componentProps` 优先** —— 它是显式声明通道，同名时覆盖具名插槽。
+2. **`children` 单独处理**：
+   - 存在 default 插槽（`content` 或默认子节点）时，它作为 `children` 传入，会取代 `componentProps.children`；
+   - 不存在 default 插槽时，内核不会注入 `children`，`componentProps.children` 被原样保留。
+
+<<< @/snippets/react/slots-content.tsx#content-props
+
+因此建议：子内容统一用 `content`（或子 `properties`）表达，`componentProps` 只放控件自身的配置项，不要用 `componentProps.children`，避免两条通道语义重叠。
+
+原生标签（`component: 'div'` 这类字符串）不接收具名 prop，所有插槽都会被拍平进 `children`，差异见文末「常见问题」。
+
+### `content` 与 `componentProps` 的区别
+
+两者都最终变成组件的 props，但职责、在内核中的建模方式完全不同：
+
+| 维度                | `content`                                                         | `componentProps`                                                                              |
+| ------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 回答的问题          | 组件里**放什么**（UI 结构 / 子内容）                              | 组件**怎么工作**（行为与外观配置）                                                            |
+| schema 字段         | `content`（`ISchemaBase` 基础字段）                               | `componentProps`（对应 Formily 的 `x-component-props`）                                       |
+| 内核字段            | `field.content`                                                   | `field.componentProps`                                                                        |
+| 响应式建模          | `@shallowRef`，只追踪整体引用替换                                 | `@reactive`，深度响应，可逐属性联动                                                           |
+| `{{ }}` 表达式      | 不递归编译，类型为裸 `any`                                        | 任意层级叶子都会被编译，类型由组件 props 推导（`ExpressionProps`）                            |
+| 渲染期处理          | `mergeSlots` 归一化为插槽：default → `children`，具名 → 同名 prop | `normalizeProps` 拆成普通 props 与事件，再合并内核注入的 `value` / `onChange` / `disabled` 等 |
+| 类型约束            | 无（渲染节点形态太多：字符串、元素、组件、插槽对象）              | 严格，从注册组件的 props 自动提取                                                             |
+| 没有 `component` 时 | default 插槽仍可直接渲染                                          | 无组件可挂，不产生任何输出                                                                    |
+| 同名冲突            | 具名插槽会被 `componentProps` 覆盖；default 插槽提供 `children`   | 显式声明，具名 prop 优先                                                                      |
+
+### 为什么拆成两条通道
+
+1. **内容与配置关注点分离**。`content` 对应 React 的 `children` / Vue 的 slots，描述「放什么」；`componentProps` 对应普通 props，描述「怎么配」。混在一个对象里会让「结构」淹没在「配置」中，也无法表达具名插槽。
+
+2. **一份 schema 跨端同构**。内核与 schema 层是框架无关的，`content` 统一抽象成「default + 具名」插槽模型：React 端拍平成 `children` 与同名 prop，Vue 端直接落到 `slots` 对象。`componentProps` 则是两端通用的普通 props，无需额外翻译。
+
+3. **响应式粒度匹配数据形态**。`componentProps` 是结构化配置，`reactions` / 表达式经常只改其中某一个属性（如动态切换 `disabled`），因此用深度 `@reactive` 精确追踪；`content` 装的是 React 元素、组件这类**不可变渲染节点**，对它们做深度代理既无意义又会破坏节点身份，故用 `@shallowRef` 只保引用透传。
+
+4. **让 schema 能声明 UI 结构**。子 `properties` 通过 `slot` 字段归类成具名插槽，容器组件（卡片、折叠面板）就能用纯声明式 schema 组织标题与正文，并被 schema 递归管理；若把渲染节点塞进 `componentProps`，它们既无法跨端，也脱离了 schema 的树状结构。
+
+**选择建议**：凡是「子内容 / 插槽」一律用 `content`（或子 `properties`）；凡是控件自身的配置项（占位符、选项、事件、样式等）一律用 `componentProps`。不要用 `componentProps.children` 传递子内容。
+
 ## 标注 `componentProps` 类型
 
 不传组件 map 时，`componentProps` 没有类型。把组件 map 传给 `createFragment` —— 前三个类型参数是相互独立的组件 map：field 组件、void / 布局组件与 array 组件。每个组件的 props 会被自动提取：
@@ -107,6 +186,7 @@ schema 用 `enum` 声明字段的选项列表。运行时它存放在 `field.dat
 - 向 `onInput` 传入原始值时**取值不会更新**；请改用 `field.setValue(value)`，或以原始值调用注入的 `onChange(value)`。
 - **组件读取了状态却不重新渲染** —— 缺少来自 `@formvk/reactive-react` 的 `observer` 包裹。
 - **具名插槽 props 落到原生元素上** —— 带 `slot: 'header'` 的子节点会以普通 `header` prop（一个 React 节点）传入，而不是放在 `slots` 映射里。应显式解构插槽 props，不要把整个 props 对象展开到原生标签上。
+- **`componentProps.children` 没有生效** —— 当字段存在 default 插槽（`content` 或默认子节点）时，`children` 由插槽提供，会覆盖 `componentProps.children`。请改用 `content` 表达子内容；只有在完全没有 default 插槽时，`componentProps.children` 才会被保留。
 - 不传组件 map 时 **props 没有类型**；`f.Input` 这类动态构造器也不再作为有类型的符号存在。
 - **pattern 标记**（`disabled`、`readOnly`、`readPretty`）会从表单与父字段继承，因此组件应从字段模型读取，而不是硬编码。
 
