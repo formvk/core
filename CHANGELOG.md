@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.14](https://github.com/formvk/core/compare/v1.2.0-beta.13...v1.2.0-beta.14) (2026-12-03)
+
+### Bug Fixes
+
+- **react:** 修复无默认插槽时覆盖 componentProps.children 的问题 ([7ca1beb](https://github.com/formvk/core/commit/7ca1beb8af2c2c643f992bffcc5a5ef7775f14ea))
+
 # [1.2.0-beta.13](https://github.com/formvk/core/compare/v1.2.0-beta.12...v1.2.0-beta.13) (2026-12-03)
 
 ### Features
