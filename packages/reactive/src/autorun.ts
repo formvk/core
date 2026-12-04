@@ -11,6 +11,8 @@ interface IMemoEntry {
 interface IEffectEntry {
   deps: any[]
   dispose?: Dispose
+  /** 被后续重跑取代时置 true：尚在微任务队列中的回调据此 no-op，不再产生重复副作用 */
+  cancelled?: boolean
 }
 
 interface IAutorunScope {
@@ -103,14 +105,22 @@ autorunImpl.effect = (callback: () => void | Dispose, dependencies?: any[]) => {
   const id = scope.effectCursor++
   const old = scope.effects[id]
   if (old && !hasDepsChange(deps, old.deps)) return
-  old?.dispose?.()
+  if (old) {
+    // 上一轮已执行则同步回收其副作用；仍在微任务队列中的标记取消，令其回调 no-op
+    old.cancelled = true
+    old.dispose?.()
+  }
   const entry: IEffectEntry = { deps }
   scope.effects[id] = entry
   Promise.resolve().then(() => {
-    if (scope.disposed) return
+    if (scope.disposed || entry.cancelled) return
     const dispose = callback()
-    if (typeof dispose === 'function' && scope.effects[id]) {
-      scope.effects[id].dispose = dispose
+    if (typeof dispose !== 'function') return
+    if (entry.cancelled || scope.effects[id] !== entry) {
+      // 回调执行期间被新一轮同步重跑取消：立即回收刚产生的副作用，避免泄漏
+      dispose()
+    } else {
+      entry.dispose = dispose
     }
   })
 }

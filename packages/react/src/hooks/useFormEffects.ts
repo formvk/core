@@ -1,19 +1,23 @@
 import type { Form } from '@formvk/core'
 import { uid } from '@formvk/shared'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useForm } from './useForm'
 
 export function useFormEffects(effects?: (form: Form) => void): void {
   const form = useForm()
+  // effects 是挂载期工厂：用 ref 持有最新引用，
+  // 内联箭头函数不再导致每次渲染都 removeEffects + addEffects
+  const effectsRef = useRef(effects)
+  effectsRef.current = effects
 
   useEffect(() => {
-    if (!form || !effects) return
+    if (!form || !effectsRef.current) return
     const id = uid()
-    form.addEffects(id, effects)
+    form.addEffects(id, target => effectsRef.current?.(target))
     return () => {
       // 捕获注册时的 form，避免 form 替换后清理到了新实例上
       form.removeEffects(id)
     }
-  }, [form, effects])
+  }, [form])
 }

@@ -66,7 +66,9 @@ interface TreeRowProps {
 function TreeRow(props: TreeRowProps) {
   const { node, depth, activePath, collapsed, keyword, onToggle, onSelect } = props
   const hasChildren = Boolean(node.children && node.children.length)
-  const isCollapsed = collapsed.has(node.path)
+  // 搜索模式下展开态由过滤结果的 node.toggled 决定（命中路径一律展开）；
+  // 浏览模式下才读取用户手动维护的 collapsed 集合
+  const isCollapsed = keyword ? !node.toggled : collapsed.has(node.path)
   const isActive = activePath === node.path
 
   return (
@@ -88,7 +90,7 @@ function TreeRow(props: TreeRowProps) {
         <span className="fv-tree__name">{node.name}</span>
         <span className="fv-tree__title">{getTitle(node.data)}</span>
       </div>
-      {hasChildren && !isCollapsed && !keyword && (
+      {hasChildren && !isCollapsed && (
         <div>
           {node.children!.map(child => (
             <TreeRow
@@ -121,10 +123,17 @@ export function FieldTree(props: FieldTreeProps) {
 
   const fullTree = useMemo(() => createTree(props.dataSource), [props.dataSource])
 
+  // 同一表单的 graph 推送（每次字段变更都会产生新对象）不应清空折叠态与选中高亮，
+  // 仅在切换到另一个表单实例（根节点 id 变化）时重置
+  const formId = props.dataSource?.['']?.id
+  const prevFormIdRef = useRef(formId)
   useEffect(() => {
-    setActivePath('')
-    setCollapsed(new Set())
-  }, [props.dataSource])
+    if (prevFormIdRef.current !== formId) {
+      prevFormIdRef.current = formId
+      setActivePath('')
+      setCollapsed(new Set())
+    }
+  }, [formId])
 
   const viewTree = useMemo(() => {
     if (!fullTree) return null

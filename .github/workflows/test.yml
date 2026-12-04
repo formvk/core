@@ -62,3 +62,18 @@ jobs:
         run: pnpm exec vitest run
         env:
           LC_ALL: en_US.UTF-8
+
+      - name: Lint
+        run: pnpm exec oxlint
+
+      - name: Type check workspace packages
+        run: pnpm --filter './packages/**' exec tsc --noEmit
+
+      - name: Type check docs and demos
+        run: pnpm exec tsc -p docs/tsconfig.json --noEmit
+
+      - name: Type check chrome extension
+        run: pnpm --filter @formvk/chrome-extension typecheck
+
+      - name: Build docs site
+        run: pnpm docs:build

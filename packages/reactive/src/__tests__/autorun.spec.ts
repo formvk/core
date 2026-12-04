@@ -279,8 +279,40 @@ test('autorun.effect 不传 deps 时每次重跑都执行', async () => {
   expect(callback).toHaveBeenCalledTimes(1)
 
   state.count = 1
+  await Promise.resolve()
+  expect(callback).toHaveBeenCalledTimes(2)
+
   state.count = 2
   await Promise.resolve()
   expect(callback).toHaveBeenCalledTimes(3)
   expect(values).toEqual([0, 1, 2])
+})
+
+test('autorun.effect 同步连续重跑只保留最后一轮，不重复触发也不泄漏中间轮次的 dispose', async () => {
+  const state = reactive({ dep: 0 })
+  const runs: number[] = []
+  const disposers: number[] = []
+  const dispose = autorun(() => {
+    autorun.effect(() => {
+      const dep = state.dep
+      runs.push(dep)
+      return () => disposers.push(dep)
+    }, [state.dep])
+  })
+
+  await Promise.resolve()
+  expect(runs).toEqual([0])
+
+  // 同一同步栈内连续变更：中间轮次（dep=1）的微任务回调必须被取消，
+  // 已执行的首轮（dep=0）则同步回收其 dispose
+  state.dep = 1
+  state.dep = 2
+  expect(runs).toEqual([0])
+  await Promise.resolve()
+  expect(runs).toEqual([0, 2])
+  expect(disposers).toEqual([0])
+
+  // 从未执行的中间轮次不产生 dispose；只有最后一轮在销毁时回收
+  dispose()
+  expect(disposers).toEqual([0, 2])
 })

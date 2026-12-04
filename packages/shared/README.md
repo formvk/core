@@ -28,10 +28,10 @@ const id = uid()
 - **类型判断** — `isFn`、`isArr`、`isObj`、`isPlainObj`、`isStr`、`isNum`、`isBool`、`isMap`、`isSet`、`isWeakMap`、`isWeakSet`、`isRegExp`、`isNumberLike`、`isReactElement`、`isHTMLElement`、`getType`。
 - **空值判断** — `isUndef`、`isValid`、`isEmpty`。
 - **集合** — `toArr`、`each`、`map`、`reduce`、`every`、`some`、`find`、`findIndex`、`includes`、`move`。
-- **对象** — `clone`、`shallowClone`、`merge`、`lazyMerge`、`defaults`、`instOf`。
+- **对象** — `clone`、`merge`、`lazyMerge`、`defaults`、`instOf`。
 - **字符串** — `stringLength`、`lowerCase`、`pascalCase`。
 - **路径** — `FormPath`（`@formvk/path` 中 `Path` 的别名）与 `FormPathPattern` 类型。
-- **基础设施** — `Subscribable`、`applyMiddleware`、`deprecate`、`uid`、`globalThisPolyfill`、`isEqual`。
+- **基础设施** — `Subscribable`、`uid`、`globalThisPolyfill`、`isEqual`。
 
 ## 文档
 

@@ -28,10 +28,10 @@ const id = uid()
 - **Checkers** — `isFn`, `isArr`, `isObj`, `isPlainObj`, `isStr`, `isNum`, `isBool`, `isMap`, `isSet`, `isWeakMap`, `isWeakSet`, `isRegExp`, `isNumberLike`, `isReactElement`, `isHTMLElement`, `getType`.
 - **Emptiness** — `isUndef`, `isValid`, `isEmpty`.
 - **Collections** — `toArr`, `each`, `map`, `reduce`, `every`, `some`, `find`, `findIndex`, `includes`, `move`.
-- **Objects** — `clone`, `shallowClone`, `merge`, `lazyMerge`, `defaults`, `instOf`.
+- **Objects** — `clone`, `merge`, `lazyMerge`, `defaults`, `instOf`.
 - **Strings** — `stringLength`, `lowerCase`, `pascalCase`.
 - **Path** — `FormPath` (alias of `Path` from `@formvk/path`) and the `FormPathPattern` type.
-- **Infrastructure** — `Subscribable`, `applyMiddleware`, `deprecate`, `uid`, `globalThisPolyfill`, `isEqual`.
+- **Infrastructure** — `Subscribable`, `uid`, `globalThisPolyfill`, `isEqual`.
 
 ## Documentation
 

@@ -16,11 +16,11 @@ pnpm add @formvk/models
 
 下面的示例把 `TableModel` 绑定到原生表格：搜索、分页、新增、编辑、删除都由模型完成，组件只负责渲染。
 
-<demo vue="../demos/models-table.vue" stackblitz="true" />
+<demo vue="../demos/zh/models-table.vue" stackblitz="true" />
 
 React 侧使用同一份模型，只需要用 `observer` 包裹组件，让渲染追踪模型的响应式访问器：
 
-<demo react="../demos/react/models-table.tsx" stackblitz="true" />
+<demo react="../demos/react/zh/models-table.tsx" stackblitz="true" />
 
 ## 模型组成
 
