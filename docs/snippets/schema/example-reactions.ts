@@ -1,8 +1,8 @@
 import { createFragment, createSchema } from '@formvk/schema'
 
 interface FieldComponents {
-  Input: (props: Record<string, unknown>) => any
-  Checkbox: (props: Record<string, unknown>) => any
+  Input: (props: Record<string, unknown>) => unknown
+  Checkbox: (props: Record<string, unknown>) => unknown
 }
 
 interface SubscribeValues {

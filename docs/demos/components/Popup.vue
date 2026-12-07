@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="IValues extends object">
 import type { PopupModel } from '@formvk/models'
 import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@formvk/vue'
 
@@ -6,7 +6,7 @@ import { ArrayItems, components, FormItem } from './index'
 
 const props = withDefaults(
   defineProps<{
-    model: PopupModel<any>
+    model: PopupModel<IValues>
     schema: ISchema
     title?: string
     okText?: string

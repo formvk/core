@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ArrayField } from '@formvk/core'
 import { isDataField, onFieldMount } from '@formvk/core'
-import type { ISchema } from '@formvk/schema'
+import type { ISchema, SchemaCreator } from '@formvk/schema'
 import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField } from '@formvk/vue'
 import { nextTick, reactive, ref, shallowRef } from 'vue'
 
@@ -37,7 +37,7 @@ let seed = 0
 function buildValues() {
   return {
     users: Array.from({ length: ROWS }, (_, row) => {
-      const item: Record<string, any> = { id: `user-${++seed}` }
+      const item: Record<string, unknown> = { id: `user-${++seed}` }
       for (let col = 0; col < COLS; col++) {
         if (col !== SELECT_COL) {
           item[`field${col}`] = `r${row}c${col}`
@@ -51,7 +51,8 @@ function buildValues() {
 }
 
 function buildSchema(mode: Mode): ISchema {
-  const properties: Record<string, any> = {
+  // 动态拼装的字段集合：元素统一为 schema creator，保留 f.Object 的值推断与 recordKey 字符串收窄
+  const properties: Record<string, SchemaCreator> = {
     // recordKey 必须是 items schema 里声明过的字段；hidden 只影响渲染，不影响取值
     id: f.Input({ hidden: true }),
   }

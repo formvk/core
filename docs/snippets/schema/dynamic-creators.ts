@@ -2,13 +2,13 @@ import { createFragment } from '@formvk/schema'
 
 // #region maps
 interface FieldComponents {
-  Input: (props: { placeholder?: string }) => any
+  Input: (props: { placeholder?: string }) => unknown
 }
 interface VoidComponents {
-  Card: (props: { title?: string }) => any
+  Card: (props: { title?: string }) => unknown
 }
 interface ArrayComponents {
-  ArrayItems: (props: { maxItems?: number }) => any
+  ArrayItems: (props: { maxItems?: number }) => unknown
 }
 // #endregion
 

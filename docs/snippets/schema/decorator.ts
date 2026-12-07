@@ -1,10 +1,10 @@
 import { createFragment } from '@formvk/schema'
 
 interface FieldComponents {
-  Input: (props: Record<string, never>) => any
+  Input: (props: Record<string, never>) => unknown
 }
 interface VoidComponents {
-  FormItem: (props: { label?: string }) => any
+  FormItem: (props: { label?: string }) => unknown
 }
 type ArrayComponents = {}
 

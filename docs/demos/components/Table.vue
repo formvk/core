@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="TRecord">
 import { computed } from 'vue'
 
 interface TableColumn {
@@ -9,7 +9,7 @@ interface TableColumn {
 interface TableAction {
   label: string
   danger?: boolean
-  onClick: (record: any) => void
+  onClick: (record: TRecord) => void
 }
 
 interface TablePagination {
@@ -21,7 +21,7 @@ interface TablePagination {
 const props = withDefaults(
   defineProps<{
     columns: TableColumn[]
-    records: Record<string, any>[]
+    records: TRecord[]
     actions?: TableAction[]
     pagination?: TablePagination
     empty?: string
@@ -38,6 +38,15 @@ const emit = defineEmits<{
 const pageCount = computed(() =>
   props.pagination ? Math.max(1, Math.ceil(props.pagination.total / props.pagination.pageSize)) : 1
 )
+
+// 动态列按字典读取单元格；表格不依赖具体记录结构，读取边界统一收窄
+function cell(record: TRecord, key: string): unknown {
+  return (record as Record<string, unknown>)[key]
+}
+
+function rowKey(record: TRecord, index: number): unknown {
+  return (record as Record<string, unknown>).id ?? index
+}
 </script>
 
 <template>
@@ -54,8 +63,8 @@ const pageCount = computed(() =>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(record, index) in records" :key="record.id ?? index">
-          <td v-for="column in columns" :key="column.key">{{ record[column.key] }}</td>
+        <tr v-for="(record, index) in records" :key="rowKey(record, index)">
+          <td v-for="column in columns" :key="column.key">{{ cell(record, column.key) }}</td>
           <td v-if="actions?.length" class="dv-table__actions">
             <button
               v-for="action in actions"

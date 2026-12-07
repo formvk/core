@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { Field } from '@formvk/core'
 import { useField } from '@formvk/vue'
 import { computed } from 'vue'
 
 interface Option {
   label: string
-  value: any
+  value: unknown
 }
 
 const props = defineProps<{
@@ -20,17 +21,18 @@ const emit = defineEmits<{
 }>()
 
 // defineModel 展开为 modelValue prop + update:modelValue emit，与适配层的 v-model 契约一致
-const modelRef = defineModel<any>()
+const modelRef = defineModel<unknown>()
 
-const field = useField()
+const field = useField<Field>()
 
-function normalize(source: any): Option[] {
+function normalize(source: unknown): Option[] {
   if (!Array.isArray(source)) return []
-  return source.map((item: any) => {
+  return source.map(item => {
     if (item && typeof item === 'object') {
+      const option = item as Record<string, unknown>
       return {
-        label: String(item.label ?? item.title ?? item.value ?? item.key ?? ''),
-        value: item.value ?? item.key,
+        label: String(option.label ?? option.title ?? option.value ?? option.key ?? ''),
+        value: option.value ?? option.key,
       }
     }
     return { label: String(item), value: item }
@@ -39,7 +41,7 @@ function normalize(source: any): Option[] {
 
 const resolvedOptions = computed<Option[]>(() => {
   if (props.options?.length) return props.options
-  return normalize((field.value as any)?.dataSource)
+  return normalize(field.value?.dataSource)
 })
 </script>
 

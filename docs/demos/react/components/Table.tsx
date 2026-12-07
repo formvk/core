@@ -7,10 +7,10 @@ export interface TableColumn {
   title: string
 }
 
-export interface TableAction {
+export interface TableAction<TRecord> {
   label: string
   danger?: boolean
-  onClick: (record: any) => void
+  onClick: (record: TRecord) => void
 }
 
 export interface TablePagination {
@@ -19,10 +19,10 @@ export interface TablePagination {
   total: number
 }
 
-export interface TableProps {
+export interface TableProps<TRecord> {
   columns: TableColumn[]
-  records: Record<string, any>[]
-  actions?: TableAction[]
+  records: TRecord[]
+  actions?: TableAction<TRecord>[]
   pagination?: TablePagination
   empty?: string
   createText?: string
@@ -31,7 +31,7 @@ export interface TableProps {
   onCreate?: () => void
 }
 
-export function Table({
+export function Table<TRecord>({
   columns,
   records,
   actions,
@@ -41,7 +41,7 @@ export function Table({
   toolbar,
   onPageChange,
   onCreate,
-}: TableProps) {
+}: TableProps<TRecord>) {
   const pageCount = pagination ? Math.max(1, Math.ceil(pagination.total / pagination.pageSize)) : 1
 
   return (
@@ -58,29 +58,33 @@ export function Table({
           </tr>
         </thead>
         <tbody>
-          {records.map((record, index) => (
-            <tr key={record.id ?? index}>
-              {columns.map(column => (
-                <td key={column.key}>{record[column.key]}</td>
-              ))}
-              {actions?.length ? (
-                <td className="dr-table__actions">
-                  {actions.map(action => (
-                    <button
-                      key={action.label}
-                      type="button"
-                      className={
-                        action.danger ? 'dr-table__btn dr-table__btn--danger' : 'dr-table__btn dr-table__btn--ghost'
-                      }
-                      onClick={() => action.onClick(record)}
-                    >
-                      {action.label}
-                    </button>
-                  ))}
-                </td>
-              ) : null}
-            </tr>
-          ))}
+          {records.map((record, index) => {
+            // 动态列按字典读取单元格；表格不依赖具体记录结构，读取边界统一收窄
+            const row = record as Record<string, unknown>
+            return (
+              <tr key={String(row.id ?? index)}>
+                {columns.map(column => (
+                  <td key={column.key}>{String(row[column.key] ?? '')}</td>
+                ))}
+                {actions?.length ? (
+                  <td className="dr-table__actions">
+                    {actions.map(action => (
+                      <button
+                        key={action.label}
+                        type="button"
+                        className={
+                          action.danger ? 'dr-table__btn dr-table__btn--danger' : 'dr-table__btn dr-table__btn--ghost'
+                        }
+                        onClick={() => action.onClick(record)}
+                      >
+                        {action.label}
+                      </button>
+                    ))}
+                  </td>
+                ) : null}
+              </tr>
+            )
+          })}
           {records.length === 0 ? (
             <tr>
               <td className="dr-table__empty" colSpan={columns.length + (actions?.length ? 1 : 0)}>

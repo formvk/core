@@ -6,7 +6,7 @@ export interface ArrayItemsProps {
   addText?: string
   removeText?: string
   /** 新增数组项；配合 schema 的 recordKey 生成稳定键 */
-  createItem?: () => any
+  createItem?: () => unknown
 }
 
 export const ArrayItems = observer((props: ArrayItemsProps) => {

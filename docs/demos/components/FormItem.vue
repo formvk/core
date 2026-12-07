@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Field } from '@formvk/core'
 import { useField } from '@formvk/vue'
 import { computed } from 'vue'
 
@@ -13,12 +14,12 @@ const props = withDefaults(
   { required: undefined }
 )
 
-const field = useField()
+const field = useField<Field>()
 
-const fieldTitle = computed(() => (field.value as any)?.title as string | undefined)
-const fieldDescription = computed(() => (field.value as any)?.description as string | undefined)
-const fieldRequired = computed(() => !!(field.value as any)?.required)
-const fieldErrors = computed(() => ((field.value as any)?.selfErrors ?? []) as string[])
+const fieldTitle = computed(() => field.value?.title as string | undefined)
+const fieldDescription = computed(() => field.value?.description as string | undefined)
+const fieldRequired = computed(() => !!field.value?.required)
+const fieldErrors = computed(() => (field.value?.selfErrors ?? []) as string[])
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 import { createFragment } from '@formvk/schema'
 
 interface FieldComponents {
-  Input: (props: Record<string, unknown>) => any
+  Input: (props: Record<string, unknown>) => unknown
 }
 
 const f = createFragment<FieldComponents>()

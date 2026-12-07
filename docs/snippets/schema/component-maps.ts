@@ -1,15 +1,16 @@
 import { createFragment } from '@formvk/schema'
 
 // Framework-agnostic component types: props are the first parameter of the function.
+// 返回值用 unknown：fragment 只从首参提取 props，组件渲染产物跨框架无需在此约束
 interface MyFieldComponents {
-  Input: (props: { placeholder?: string; maxLength?: number }) => any
-  NumberPicker: (props: { min?: number; max?: number }) => any
+  Input: (props: { placeholder?: string; maxLength?: number }) => unknown
+  NumberPicker: (props: { min?: number; max?: number }) => unknown
 }
 interface MyVoidComponents {
-  Card: (props: { title?: string }) => any
+  Card: (props: { title?: string }) => unknown
 }
 interface MyArrayComponents {
-  ArrayTable: (props: { columns?: string[] }) => any
+  ArrayTable: (props: { columns?: string[] }) => unknown
 }
 
 // #region creators

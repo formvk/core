@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 // defineModel 展开为 modelValue prop + update:modelValue emit，与适配层的 v-model 契约一致
-const modelRef = defineModel<any>()
+const modelRef = defineModel<unknown>()
 
 const props = defineProps<{
   type?: string

@@ -1,10 +1,10 @@
 import { createFragment } from '@formvk/schema'
 
 interface MyFieldComponents {
-  Input: (props: { placeholder?: string }) => any
+  Input: (props: { placeholder?: string }) => unknown
 }
 interface MyVoidComponents {
-  FormLayout: (props: Record<string, never>) => any
+  FormLayout: (props: Record<string, never>) => unknown
 }
 type MyArrayComponents = {}
 

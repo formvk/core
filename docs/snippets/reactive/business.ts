@@ -10,7 +10,7 @@ const form = createForm({
 
 // #region derived
 // A derivation over form values: recomputes only when a value it read changes.
-const readyInvites = computed(() => form.values.members.filter((member: any) => member.email).length)
+const readyInvites = computed(() => form.values.members.filter((member: { email?: string }) => member.email).length)
 
 console.log(readyInvites.value) // 1
 // #endregion

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { ArrayField } from '@formvk/core'
 import { RecursionField, useField, useFieldSchema } from '@formvk/vue'
 
-const field = useField<any>()
+const field = useField<ArrayField>()
 const schema = useFieldSchema()
 </script>
 

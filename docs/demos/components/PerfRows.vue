@@ -8,12 +8,12 @@ import RowMemo from './RowMemo.vue'
 const field = useField<ArrayField>()
 const schema = useFieldSchema()
 
-const items = computed<any[]>(() => {
+const items = computed<Record<string, unknown>[]>(() => {
   const value = field.value?.value
   return Array.isArray(value) ? value : []
 })
 
-const itemSchema = computed(() => (schema.value as any)?.items)
+const itemSchema = computed(() => schema.value?.items)
 
 // 优先使用 recordKey 生成的稳定键；未配置 recordKey 时退回下标
 function getItemKey(index: number): string | number {

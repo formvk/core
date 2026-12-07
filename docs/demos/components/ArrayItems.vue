@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ArrayField } from '@formvk/core'
 import { RecursionField, useField, useFieldSchema } from '@formvk/vue'
 import { computed } from 'vue'
 
@@ -6,18 +7,18 @@ const props = defineProps<{
   addText?: string
   removeText?: string
   /** 新增数组项；配合 schema 的 recordKey 生成稳定键 */
-  createItem?: () => any
+  createItem?: () => unknown
 }>()
 
-const field = useField<any>()
+const field = useField<ArrayField>()
 const schema = useFieldSchema()
 
-const items = computed<any[]>(() => {
+const items = computed<unknown[]>(() => {
   const value = field.value?.value
   return Array.isArray(value) ? value : []
 })
 
-const itemSchema = computed(() => (schema.value as any)?.items)
+const itemSchema = computed(() => schema.value?.items)
 
 // 优先使用 recordKey 生成的稳定键，删除/重排时保留行组件实例
 function getItemKey(index: number): string | number {
