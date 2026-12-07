@@ -46,10 +46,20 @@ jobs:
           cache: pnpm
 
       # @formvk/reactive 自身声明了 @vue/reactivity ^3.5.0，
-      # 只改根依赖会留下另一份 3.5.x；用 overrides 把整张依赖图固定到矩阵版本
+      # 只改根依赖会留下另一份 3.5.x；用 overrides 把整张依赖图固定到矩阵版本。
+      # pnpm-workspace.yaml 已有一个 overrides 块（vite/vitest 指向 catalog），
+      # 再追加第二个 overrides key 会因 YAML 重复键导致 pnpm 解析失败，这里插入到现有块内
       - name: Pin Vue version
         run: |
-          printf '\noverrides:\n  vue: "%s"\n  "@vue/reactivity": "%s"\n' '${{ matrix.vue.version }}' '${{ matrix.vue.version }}' >> pnpm-workspace.yaml
+          awk -v v="${{ matrix.vue.version }}" '
+            { print }
+            /^overrides:/ {
+              print "  vue: \"" v "\""
+              print "  \"@vue/reactivity\": \"" v "\""
+            }
+          ' pnpm-workspace.yaml > pnpm-workspace.yaml.tmp
+          mv pnpm-workspace.yaml.tmp pnpm-workspace.yaml
+          cat pnpm-workspace.yaml
 
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
