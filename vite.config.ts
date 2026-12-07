@@ -29,14 +29,14 @@ export default defineConfig({
     arrowParens: 'avoid',
     sortImports: true,
     sortPackageJson: true,
-    ignorePatterns: ['**/dist/**', '**/vendor/**'],
+    ignorePatterns: ['**/dist/**'],
   },
   lint: {
     plugins: ['eslint', 'typescript', 'import'],
     env: {
       browser: true,
     },
-    ignorePatterns: ['**/dist/**', '**/vendor/**'],
+    ignorePatterns: ['**/dist/**'],
     rules: {
       'typescript/consistent-type-imports': 'warn',
       'typescript/no-explicit-any': 'warn',
@@ -69,7 +69,7 @@ export default defineConfig({
     '*.{json,jsonc,md,mdx,css,less,scss,html,yml,yaml}': ['vp fmt'],
   },
   test: {
-    exclude: ['**/node_modules/**', '**/dist/**', '**/vendor/**'],
+    exclude: ['**/node_modules/**', '**/dist/**'],
     projects: ['packages/*'],
     // Node 的默认 locale 取自 LC_ALL/LANG，中文环境下 validator 会默认加载 zh-CN；
     // 这里把测试 worker 固定为英文环境，保证本地结果与 CI / 英文机器一致

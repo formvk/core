@@ -1,6 +1,6 @@
 # Hooks 与组件工具
 
-React hooks 返回的是**裸值**，不是 Vue 风格的 ref，不需要 `.value` 解包。组件工具（`mapProps`、`mapReadPretty`、`connect`）把普通 React 组件适配到字段模型，返回结果会自动包裹 `observer`。
+React hooks 返回的是**裸值**，不是 Vue 风格的 ref，不需要 `.value` 解包。读取响应式数据时，组件必须配合 `observer` 使用，否则状态变化不会触发重渲染。组件工具（`mapProps`、`mapReadPretty`、`connect`）把普通 React 组件适配到字段模型，返回结果会自动包裹 `observer`。
 
 ## Hooks
 
@@ -30,7 +30,7 @@ const field = useField<ArrayField>() // 泛型收窄为具体字段类型
 const maybeField = useField<ArrayField>(true) // 泛型收窄 + 安全读取
 ```
 
-非安全模式在读取不到 Provider 时会抛错，避免未注入状态被当成合法空值继续向下传；需要容错时显式传 `true`。
+非安全模式在读取不到 Provider 时会抛错，避免未注入状态被当成合法空值继续向下传；需要容错时显式传 `true`。React 版返回裸值、不建立订阅，读取响应式数据时需要配合 `observer` 使用。
 
 ### `createGetterHook`
 
@@ -57,20 +57,18 @@ Provider 的 `value` 就是注入的状态；不传或传 `undefined` 等同于�
 </ToolbarProvider>
 ```
 
+读取组件需要配合 `observer` 使用，否则 `submitting` 的变化不会触发重渲染：
+
 ```tsx
-function Toolbar() {
-  const toolbar = useToolbar()
+const Toolbar = observer(function Toolbar() {
   const submitting = useToolbar('submitting')
   const submit = useToolbar(state => state.submit)
   return (
-    <div>
-      <span>{toolbar.submitting ? 'Submitting…' : 'Ready'}</span>
-      <button onClick={submit} disabled={submitting}>
-        Submit
-      </button>
-    </div>
+    <button onClick={submit} disabled={submitting}>
+      {submitting ? 'Submitting…' : 'Submit'}
+    </button>
   )
-}
+})
 ```
 
 读取方式与内置 hook 相同：

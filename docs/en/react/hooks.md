@@ -1,6 +1,6 @@
 # Hooks & Component Helpers
 
-React hooks return **bare values**, not Vue-style refs — there is no `.value` to unwrap. Component helpers (`mapProps`, `mapReadPretty`, `connect`) adapt ordinary React components to the field model and wrap the result with `observer` automatically.
+React hooks return **bare values**, not Vue-style refs — there is no `.value` to unwrap. Wrap components with `observer` when they read reactive state, otherwise updates will not trigger a re-render. Component helpers (`mapProps`, `mapReadPretty`, `connect`) adapt ordinary React components to the field model and wrap the result with `observer` automatically.
 
 ## Hooks
 
@@ -30,7 +30,7 @@ const field = useField<ArrayField>() // narrow to a concrete field type
 const maybeField = useField<ArrayField>(true) // narrowing + safe read
 ```
 
-Unsafe reads throw when no provider is present, so missing injections cannot be mistaken for valid empty values; pass `true` when absence is expected.
+Unsafe reads throw when no provider is present, so missing injections cannot be mistaken for valid empty values; pass `true` when absence is expected. React getters return bare values without subscriptions — wrap the reading component with `observer`, otherwise reactive changes will not re-render it.
 
 ### `createGetterHook`
 
@@ -57,20 +57,18 @@ The provider's `value` is the injected state; omitting it (or passing `undefined
 </ToolbarProvider>
 ```
 
+Wrap the reading component with `observer`, otherwise changes to `submitting` will not trigger a re-render:
+
 ```tsx
-function Toolbar() {
-  const toolbar = useToolbar()
+const Toolbar = observer(function Toolbar() {
   const submitting = useToolbar('submitting')
   const submit = useToolbar(state => state.submit)
   return (
-    <div>
-      <span>{toolbar.submitting ? 'Submitting…' : 'Ready'}</span>
-      <button onClick={submit} disabled={submitting}>
-        Submit
-      </button>
-    </div>
+    <button onClick={submit} disabled={submitting}>
+      {submitting ? 'Submitting…' : 'Submit'}
+    </button>
   )
-}
+})
 ```
 
 Read styles match the built-in hooks:
@@ -109,7 +107,7 @@ A footer toolbar is the typical `useForm()` case — it sits below the fields an
 
 <<< @/snippets/react/use-form-toolbar.tsx
 
-Every hook returns a bare value. The component that reads it must be wrapped with `observer`, otherwise the toolbar button will not reflect `form.submitting`.
+Every hook returns a bare value. The component reading it must be wrapped with `observer`, otherwise the toolbar button will not reflect `form.submitting`.
 
 A custom input that reads the field directly. Note the `observer` wrapper and the explicit prop destructuring:
 
