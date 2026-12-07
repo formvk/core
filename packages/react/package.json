@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@formvk/core": "workspace:~",
+    "@formvk/models": "workspace:~",
     "@formvk/reactive": "workspace:~",
     "@formvk/reactive-react": "workspace:~",
     "@formvk/schema": "workspace:~",

@@ -1,4 +1,5 @@
 import type { Form, GeneralField } from '@formvk/core'
+import type { PopupModel, TableModel } from '@formvk/models'
 import type { Schema } from '@formvk/schema'
 
 import type { ISchemaFieldRuntimeOptions, SchemaScope } from '../types'
@@ -23,3 +24,9 @@ export const [SchemaOptionsContextProvider, useSchemaOptions] =
 /** createSchemaOptions 返回的 OptionsProvider 注入的选项，SchemaField 读取后与自身 props 合并。 */
 export const [ProvidedSchemaOptionsProvider, useProvidedSchemaOptions] =
   createGetterHook<ISchemaFieldRuntimeOptions>('SchemaOptionsProvider')
+
+/** 表格模型上下文 */
+export const [TableContextProvider, useTable] = createGetterHook<TableModel>('Table')
+
+/** 弹窗模型上下文 */
+export const [PopupContextProvider, usePopup] = createGetterHook<PopupModel>('Popup')

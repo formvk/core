@@ -47,6 +47,33 @@ table.onMount()
 - When `remove` returns `true`, the table refreshes; pass a second argument to replace the built-in `search` with a custom callback.
 - `onMount` triggers one search by default. Set `auto: false` to load manually once routing or permissions are ready.
 
+#### Incremental mode
+
+For mobile infinite scroll, enable `incremental` and call `loadMore()` to append the next page; pull-to-refresh still calls `onSearch()` to return to page one:
+
+```ts
+const table = new TableModel<UserRecord>({
+  incremental: true,
+  pagination: { pageSize: 20 },
+  search: async (values, pagination) => ({
+    records: page.records,
+    pagination: { ...pagination, total: page.total },
+  }),
+})
+
+await table.search()
+await table.loadMore() // appends the next page to records
+await table.onSearch() // pull-to-refresh: replaces records with page one
+```
+
+Renderers can use `loading` / `loadingMore` / `hasMore` for spinners and the “no more data” state.
+
+The demo below simulates mobile interactions with a native list: pull-to-refresh returns to page one, while “Load more” calls `loadMore()` to append the next page:
+
+<demo vue="../../demos/models-table-incremental.vue" stackblitz="true" />
+
+<demo react="../../demos/react/models-table-incremental.tsx" stackblitz="true" />
+
 ### `PopupModel`
 
 Add/edit dialogs are backed by `PopupModel`. `TableModel` already creates `addPopup` and `editPopup`, and the model can also be used standalone:

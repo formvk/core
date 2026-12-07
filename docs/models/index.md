@@ -47,6 +47,33 @@ table.onMount()
 - `remove` 返回 `true` 时刷新；传入第二个参数可以用自定义回调替代内置的 `search`。
 - `onMount` 默认触发一次搜索，`auto: false` 时跳过，便于在路由或权限就绪后手动加载。
 
+#### 递增模式
+
+移动端上拉加载更多时开启 `incremental`，用 `loadMore()` 追加下一页；下拉刷新仍调用 `onSearch()` 回到第一页：
+
+```ts
+const table = new TableModel<UserRecord>({
+  incremental: true,
+  pagination: { pageSize: 20 },
+  search: async (values, pagination) => ({
+    records: page.records,
+    pagination: { ...pagination, total: page.total },
+  }),
+})
+
+await table.search()
+await table.loadMore() // records 末尾追加下一页
+await table.onSearch() // 下拉刷新：替换为第一页
+```
+
+渲染层可按 `loading` / `loadingMore` / `hasMore` 显示加载态与“没有更多了”。
+
+下面的示例用原生列表模拟移动端交互：下拉刷新回到第一页，点击“加载更多”调用 `loadMore()` 追加下一页：
+
+<demo vue="../demos/zh/models-table-incremental.vue" stackblitz="true" />
+
+<demo react="../demos/react/zh/models-table-incremental.tsx" stackblitz="true" />
+
 ### `PopupModel`
 
 新增/编辑弹窗由 `PopupModel` 承载。`TableModel` 已经创建了 `addPopup` 与 `editPopup`，也可以单独使用：

@@ -13,6 +13,8 @@ React hooks return **bare values**, not Vue-style refs — there is no `.value` 
 | `useFormEffects(fn)`   | `void`                             | Registers `fn(form)` for the lifetime of the component, cleaned up on unmount                                   |
 | `useParentForm()`      | `Form \| ObjectField \| undefined` | The form attached to the nearest field, walking up object-field parents                                         |
 | `useAttach(target)`    | `T \| undefined`                   | Calls `onMount` / `onUnmount` of a model target with the component lifecycle                                    |
+| `useTable()`           | `TableModel`                       | The table model from `TableContextProvider`; read safely with `useTable(true)`                                  |
+| `usePopup()`           | `PopupModel`                       | The popup model from `PopupContextProvider`; read safely with `usePopup(true)`                                  |
 
 There is no `useInjectionCleaner` hook: context isolation is built into `FormProvider`.
 
@@ -34,7 +36,7 @@ Unsafe reads throw when no provider is present, so missing injections cannot be 
 
 ### `createGetterHook`
 
-The built-in `useForm`, `useField`, `useFieldSchema` and `useExpressionScope` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
+The built-in `useForm`, `useField`, `useFieldSchema`, `useExpressionScope`, `useTable` and `usePopup` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
 
 The signature is `createGetterHook<State>(name, deep?)`: `name` is used for the provider's display name and error messages; `deep` controls how the provider combines with an outer provider of the same context — `true` merges lazily with the outer context (inner keys win), while omitting it replaces the outer value. The returned provider accepts `value?: State`, and `useXxx` is typed as `GetterHook<State>`.
 
@@ -106,6 +108,43 @@ useToolbar<ExtendedToolbarState>() // ExtendedToolbarState
 ```
 
 > Type note: when `S` is supplied explicitly, TypeScript falls back to the defaults for the omitted `T` / `Key`, so “narrowing + key / selector” does not give a precise type. Read a base `State` key directly, or narrow first and access the property yourself.
+
+### Table and popup model contexts
+
+`@formvk/react` ships contexts for `TableModel` / `PopupModel` from `@formvk/models`, created with the same `createGetterHook` factory:
+
+| Provider               | Hook         | State type   |
+| ---------------------- | ------------ | ------------ |
+| `TableContextProvider` | `useTable()` | `TableModel` |
+| `PopupContextProvider` | `usePopup()` | `PopupModel` |
+
+```tsx
+import { PopupModel, TableModel } from '@formvk/models'
+import { PopupContextProvider, TableContextProvider, useTable } from '@formvk/react'
+
+const table = new TableModel({ search: values => api.list(values) })
+const popup = new PopupModel(async values => {
+  await api.save(values)
+  return true
+})
+
+const TableToolbar = observer(function TableToolbar() {
+  const table = useTable()
+  return <button onClick={() => table.onSearch()}>Refresh</button>
+})
+
+export function Page() {
+  return (
+    <TableContextProvider value={table}>
+      <PopupContextProvider value={popup}>
+        <TableToolbar />
+      </PopupContextProvider>
+    </TableContextProvider>
+  )
+}
+```
+
+`useTable` / `usePopup` support the same getter overloads as other hooks (by key, selector, safe reads) and generic narrowing: `useTable<TableModel<UserRecord>>()`.
 
 ## Which hook for which job
 

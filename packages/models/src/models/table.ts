@@ -52,11 +52,18 @@ export interface TableOptions<
   editOptions?: PopupOptions<IEditValues>
   searchOptions?: IFormProps<ISearchValues>
   pagination?: Partial<IPagination>
+  /**
+   * 递增模式：开启后可用 `loadMore()` 加载下一页并追加记录，适合移动端上拉加载更多；
+   * 下拉刷新仍通过 `onSearch()` / `search()` 回到第一页并替换记录。
+   * @default false
+   */
+  incremental?: boolean
 }
 
 /**
  * 表格模型：聚合搜索表单、分页、记录、新增/编辑弹窗与删除动作。
- * 只负责数据流转，渲染交给 React / Vue 的表格容器。
+ * 只负责数据流转，渲染交给 React / Vue 的表格容器；
+ * 开启 `incremental` 后支持分页追加（上拉加载更多）。
  */
 export class TableModel<
   IRecord extends object = any,
@@ -81,6 +88,19 @@ export class TableModel<
 
   @shallowRef accessor records: IRecord[] = []
 
+  /** 首屏 / 下拉刷新加载中 */
+  @shallowRef accessor loading = false
+
+  /** 上拉加载更多进行中 */
+  @shallowRef accessor loadingMore = false
+
+  /** 是否还有下一页，仅在 incremental 模式下用于控制 loadMore */
+  @shallowRef accessor hasMore = true
+
+  private loaded = false
+
+  private loadId = 0
+
   @shallowRef accessor addPopup: PopupModel<IAddValues>
 
   @shallowRef accessor editPopup: PopupModel<IEditValues>
@@ -100,21 +120,54 @@ export class TableModel<
   }
 
   /**
-   * 调用 search 并写入结果：数组按条数计算 total，对象合并其分页信息
+   * 调用 search 并写入结果：数组按条数计算 total，对象合并其分页信息。
+   * append 为 true 时把本页记录追加到现有列表，并推进分页。
    */
-  private async load(values: ISearchValues) {
-    const result = await this.options.search?.(values, this.pagination)
-    if (!result) {
-      return result
+  private async load(values: ISearchValues, append = false) {
+    const loadId = ++this.loadId
+    const nextPagination = {
+      ...this.pagination,
+      current: this.pagination.current + 1,
     }
-    if (Array.isArray(result)) {
-      this.records = result
-      this.setPagination({ total: result.length })
+    const pagination = append ? nextPagination : this.pagination
+    if (append) {
+      this.loadingMore = true
     } else {
-      this.records = result.records || []
-      this.setPagination(result.pagination)
+      this.loading = true
     }
-    return result
+    try {
+      const result = await this.options.search?.(values, pagination)
+      // 已有更新的加载（如下拉刷新）发起时，丢弃过期结果
+      if (loadId !== this.loadId || !result) {
+        return result
+      }
+      if (Array.isArray(result)) {
+        const records = append ? this.records.concat(result) : result
+        this.records = records
+        this.setPagination({
+          ...(append ? { current: nextPagination.current } : {}),
+          total: records.length,
+        })
+        // 数组结果没有 total，按本页条数是否达到 pageSize 推断下一页
+        this.hasMore = result.length >= this.pagination.pageSize
+      } else {
+        const pageRecords = result.records || []
+        this.records = append ? this.records.concat(pageRecords) : pageRecords
+        this.setPagination(result.pagination || (append ? { current: nextPagination.current } : undefined))
+        this.hasMore =
+          result.pagination?.total !== undefined
+            ? this.records.length < result.pagination.total
+            : pageRecords.length >= this.pagination.pageSize
+      }
+      this.loaded = true
+      return result
+    } finally {
+      if (append) {
+        this.loadingMore = false
+      } else {
+        this.loading = false
+      }
+    }
   }
 
   /**
@@ -158,6 +211,17 @@ export class TableModel<
    */
   async search() {
     return this.form.submit(values => this.load(values))
+  }
+
+  /**
+   * 追加加载下一页（仅 incremental 模式生效）。
+   * 首次加载完成前、正在加载或没有更多数据时不会发起请求；适合上拉加载更多。
+   */
+  async loadMore() {
+    if (this.options.incremental !== true || !this.loaded || this.loading || this.loadingMore || !this.hasMore) {
+      return
+    }
+    return this.load(clone(this.form.values), true)
   }
 
   onMount() {

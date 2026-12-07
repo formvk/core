@@ -34,6 +34,7 @@ Every `TableOptions` field is optional:
 | `editOptions`   | `PopupOptions<IEditValues>`            | Form options for the edit popup                             |
 | `searchOptions` | `IFormProps<ISearchValues>`            | Search form options such as `values` and `initialValues`    |
 | `pagination`    | `Partial<IPagination>`                 | Initial pagination merged over the defaults                 |
+| `incremental`   | `boolean`                              | Enables append mode (load more), defaults to `false`        |
 
 The `search` signature:
 
@@ -46,6 +47,27 @@ search?: (
 
 Returning an array derives `total` from its length; returning `false` or `void` keeps the current records untouched.
 
+### Incremental mode
+
+With `incremental: true`, `search` / `onSearch()` still replace records page by page (pull-to-refresh), while `loadMore()` appends the next page to `records` (infinite scroll):
+
+```ts
+const table = new TableModel<UserRecord, {}, { keyword?: string }>({
+  incremental: true,
+  pagination: { pageSize: 20 },
+  search: async (values, pagination) => {
+    const { records, total } = await api.list({ ...values, ...pagination })
+    return { records, pagination: { ...pagination, total } }
+  },
+})
+
+await table.search() // page 1
+await table.loadMore() // page 2, appended to records
+await table.onSearch() // pull-to-refresh: back to page 1, records replaced
+```
+
+`hasMore` is derived from the returned `pagination.total` when available, otherwise from whether the page length reaches `pageSize`. `loading` covers the first page / refresh, `loadingMore` covers appends. `loadMore()` makes no request when incremental mode is off, the first load has not finished, a load is in flight, or `hasMore === false`.
+
 ### State
 
 | Member                         | Type                      | Description                                           |
@@ -53,7 +75,10 @@ Returning an array derives `total` from its length; returning `false` or `void` 
 | `state`                        | `IState`                  | Observable extra state                                |
 | `form`                         | `Form<ISearchValues>`     | Search form instance                                  |
 | `pagination`                   | `IPagination`             | Current pagination; replacing the whole object reacts |
-| `records`                      | `IRecord[]`               | Records of the current page                           |
+| `records`                      | `IRecord[]`               | Loaded records                                        |
+| `loading`                      | `boolean`                 | First page / refresh in progress                      |
+| `loadingMore`                  | `boolean`                 | Append in progress                                    |
+| `hasMore`                      | `boolean`                 | Whether another page exists (incremental mode)        |
 | `addPopup`                     | `PopupModel<IAddValues>`  | Add popup model                                       |
 | `editPopup`                    | `PopupModel<IEditValues>` | Edit popup model                                      |
 | `TableModel.defaultPagination` | `IPagination`             | Static defaults: `1 / 20 / 0`                         |
@@ -66,6 +91,7 @@ Returning an array derives `total` from its length; returning `false` or `void` 
 | `resetSearch()`              | Loads from page one with the current form values (fields are kept) |
 | `onSearch(pagination?)`      | Loads the given page, or page one when omitted                     |
 | `search()`                   | Submits the search form, then loads data                           |
+| `loadMore()`                 | Appends the next page in incremental mode; skipped otherwise       |
 | `onMount()`                  | Runs `onSearch()` once unless `auto` is `false`                    |
 | `onAdd(values)`              | Calls `add`; on success returns to page one and refreshes          |
 | `onEdit(values)`             | Calls `edit`; on success returns to page one and refreshes         |

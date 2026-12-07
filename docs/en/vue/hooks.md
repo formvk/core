@@ -14,6 +14,8 @@ Hooks expose the current form and field to components rendered through `SchemaFi
 | `useParentForm()`              | `ComputedRef<Form \| ObjectField \| undefined>` | The nearest object-field parent, or the owning form when none is found                                                    |
 | `useAttach(ref)`               | `Ref<T>`                                        | Calls `onMount` / `onUnmount` of a model ref with the component lifecycle                                                 |
 | `useInjectionCleaner(symbols)` | `void`                                          | Clears provided injections from parent scopes                                                                             |
+| `useTable()`                   | `ComputedRef<TableModel>`                       | The table model from `TableContextProvider`; read safely with `useTable(true)`                                            |
+| `usePopup()`                   | `ComputedRef<PopupModel>`                       | The popup model from `PopupContextProvider`; read safely with `usePopup(true)`                                            |
 
 `useField()` returns a `ComputedRef`: read it through `.value` in `<script setup>`, while templates unwrap it automatically. Unsafe reads throw outside a field subtree; pass `true` explicitly to tolerate absence and get a `ComputedRef<T | undefined>`.
 
@@ -33,7 +35,7 @@ const maybeField = useField<ArrayField>(true) // narrowing + safe read
 
 ### `createGetterHook`
 
-The built-in `useForm`, `useField`, `useFieldSchema` and `useExpressionScope` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
+The built-in `useForm`, `useField`, `useFieldSchema`, `useExpressionScope`, `useTable` and `usePopup` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
 
 The signature is `createGetterHook<State>(name, deep?)`: `name` is used for the provider's display name and error messages; `deep` controls how the provider combines with an outer provider of the same context — `true` merges lazily with the outer context (inner keys win), while omitting it replaces the outer value. The returned provider accepts `value?: State`, and `useXxx` is typed as `GetterHook<State>`, returning `ComputedRef` values.
 
@@ -102,6 +104,38 @@ useToolbar<ExtendedToolbarState>() // ComputedRef<ExtendedToolbarState>
 ```
 
 > Type note: when `S` is supplied explicitly, TypeScript falls back to the defaults for the omitted `T` / `Key`, so “narrowing + key / selector” does not give a precise type. Read a base `State` key directly, or narrow first and access the property yourself.
+
+### Table and popup model contexts
+
+`@formvk/vue` ships contexts for `TableModel` / `PopupModel` from `@formvk/models`, created with the same `createGetterHook` factory:
+
+| Provider               | Hook         | State type                |
+| ---------------------- | ------------ | ------------------------- |
+| `TableContextProvider` | `useTable()` | `ComputedRef<TableModel>` |
+| `PopupContextProvider` | `usePopup()` | `ComputedRef<PopupModel>` |
+
+```vue
+<script setup lang="ts">
+import { PopupModel, TableModel } from '@formvk/models'
+import { PopupContextProvider, TableContextProvider } from '@formvk/vue'
+
+const table = new TableModel({ search: values => api.list(values) })
+const popup = new PopupModel(async values => {
+  await api.save(values)
+  return true
+})
+</script>
+
+<template>
+  <TableContextProvider :value="table">
+    <PopupContextProvider :value="popup">
+      <TableToolbar />
+    </PopupContextProvider>
+  </TableContextProvider>
+</template>
+```
+
+Child components read it with `const table = useTable()`, which returns `ComputedRef<TableModel>`; `useTable` / `usePopup` support the same getter overloads and generic narrowing as other hooks.
 
 ## Which hook for which job
 

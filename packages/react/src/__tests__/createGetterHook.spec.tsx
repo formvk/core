@@ -1,5 +1,7 @@
+import { PopupModel, TableModel } from '@formvk/models'
 import { cleanup, render } from '@testing-library/react'
 
+import { PopupContextProvider, TableContextProvider, usePopup, useTable } from '../shared/context'
 import { createGetterHook } from '../shared/createGetterHook'
 
 interface CounterState {
@@ -225,5 +227,48 @@ describe('createGetterHook types', () => {
     }
 
     expect(check).toBeTypeOf('function')
+  })
+})
+
+describe('内置模型上下文', () => {
+  test('useTable 读取 TableModel', () => {
+    const table = new TableModel({ auto: false })
+
+    function Probe() {
+      return <div className="probe">{useTable() === table ? 'same' : 'different'}</div>
+    }
+
+    const view = render(
+      <TableContextProvider value={table}>
+        <Probe />
+      </TableContextProvider>
+    )
+
+    expect(view.container.querySelector('.probe')?.textContent).toBe('same')
+  })
+
+  test('usePopup 读取 PopupModel', () => {
+    const popup = new PopupModel(async () => undefined)
+
+    function Probe() {
+      return <div className="probe">{usePopup() === popup ? 'same' : 'different'}</div>
+    }
+
+    const view = render(
+      <PopupContextProvider value={popup}>
+        <Probe />
+      </PopupContextProvider>
+    )
+
+    expect(view.container.querySelector('.probe')?.textContent).toBe('same')
+  })
+
+  test('缺少 Provider 时非安全读取抛错', () => {
+    function Probe() {
+      usePopup()
+      return null
+    }
+
+    expect(() => render(<Probe />)).toThrow('[formvk] Popup context is not available')
   })
 })

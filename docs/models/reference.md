@@ -34,6 +34,7 @@ new TableModel(options: TableOptions)
 | `editOptions`   | `PopupOptions<IEditValues>`            | 编辑弹窗的表单选项                                |
 | `searchOptions` | `IFormProps<ISearchValues>`            | 搜索表单的选项（如 `values`、`initialValues`）    |
 | `pagination`    | `Partial<IPagination>`                 | 初始分页，合并到默认分页之上                      |
+| `incremental`   | `boolean`                              | 开启分页追加模式（上拉加载更多），默认 `false`    |
 
 `search` 的签名：
 
@@ -46,6 +47,27 @@ search?: (
 
 返回数组时自动把 `total` 设为数组长度；返回 `false` 或 `void` 时保留当前记录不变。
 
+### 递增模式
+
+设置 `incremental: true` 后，`search` / `onSearch()` 仍按页替换记录（用于下拉刷新），`loadMore()` 则把下一页记录追加到 `records` 末尾（用于上拉加载更多）：
+
+```ts
+const table = new TableModel<UserRecord, {}, { keyword?: string }>({
+  incremental: true,
+  pagination: { pageSize: 20 },
+  search: async (values, pagination) => {
+    const { records, total } = await api.list({ ...values, ...pagination })
+    return { records, pagination: { ...pagination, total } }
+  },
+})
+
+await table.search() // 第 1 页
+await table.loadMore() // 第 2 页，追加到 records
+await table.onSearch() // 下拉刷新：回到第 1 页并替换记录
+```
+
+`hasMore` 优先根据返回的 `pagination.total` 判断；没有 `total` 时按本页条数是否达到 `pageSize` 推断。`loading` 表示首屏 / 刷新加载中，`loadingMore` 表示追加加载中。`loadMore()` 在未开启递增、首次加载未完成、正在加载或 `hasMore === false` 时不会发起请求。
+
 ### 状态
 
 | 成员                           | 类型                      | 说明                           |
@@ -53,7 +75,10 @@ search?: (
 | `state`                        | `IState`                  | 可观察的扩展状态               |
 | `form`                         | `Form<ISearchValues>`     | 搜索表单实例                   |
 | `pagination`                   | `IPagination`             | 当前分页，整体替换时才触发响应 |
-| `records`                      | `IRecord[]`               | 当前页记录                     |
+| `records`                      | `IRecord[]`               | 当前已加载的记录               |
+| `loading`                      | `boolean`                 | 首屏 / 刷新加载中              |
+| `loadingMore`                  | `boolean`                 | 追加加载中                     |
+| `hasMore`                      | `boolean`                 | 是否还有下一页（递增模式）     |
 | `addPopup`                     | `PopupModel<IAddValues>`  | 新增弹窗模型                   |
 | `editPopup`                    | `PopupModel<IEditValues>` | 编辑弹窗模型                   |
 | `TableModel.defaultPagination` | `IPagination`             | 静态默认分页：`1 / 20 / 0`     |
@@ -66,6 +91,7 @@ search?: (
 | `resetSearch()`              | 回到第一页，并用当前表单值重新加载（不会重置字段值）  |
 | `onSearch(pagination?)`      | 传入分页时按该页加载，不传时回到第一页                |
 | `search()`                   | 提交搜索表单后加载数据                                |
+| `loadMore()`                 | 递增模式下追加下一页；未开启或没有更多数据时跳过      |
 | `onMount()`                  | `auto` 不为 `false` 时执行一次 `onSearch()`           |
 | `onAdd(values)`              | 调用 `add`，成功后回到第一页并刷新                    |
 | `onEdit(values)`             | 调用 `edit`，成功后回到第一页并刷新                   |

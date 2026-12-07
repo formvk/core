@@ -1,0 +1,78 @@
+/* 移动端递增列表演示：上拉加载更多 + 下拉刷新 */
+
+.dr-incremental {
+  max-width: 380px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--dr-demo-bg);
+  border: 1px solid var(--dr-demo-divider);
+  border-radius: 12px;
+}
+
+.dr-incremental__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--dr-demo-divider);
+}
+
+.dr-incremental__refresh,
+.dr-incremental__more {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--dr-demo-text-1);
+  cursor: pointer;
+  background: var(--dr-demo-bg-soft);
+  border: 1px solid var(--dr-demo-divider);
+  border-radius: 999px;
+}
+
+.dr-incremental__refresh:disabled,
+.dr-incremental__more:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.dr-incremental__list {
+  max-height: 260px;
+  padding: 4px 16px;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.dr-incremental__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--dr-demo-text-1);
+  border-bottom: 1px dashed var(--dr-demo-divider);
+}
+
+.dr-incremental__item:last-child {
+  border-bottom: 0;
+}
+
+.dr-incremental__item small {
+  color: var(--dr-demo-text-3);
+}
+
+.dr-incremental__more {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 4px 16px 10px;
+  border-radius: 8px;
+}
+
+.dr-incremental__meta {
+  padding: 0 16px 14px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--dr-demo-text-2);
+  text-align: center;
+}

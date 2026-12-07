@@ -1,7 +1,9 @@
+import { PopupModel, TableModel } from '@formvk/models'
 import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick, shallowRef } from 'vue'
 import type { ComputedRef } from 'vue'
 
+import { PopupContextProvider, TableContextProvider, usePopup, useTable } from '../shared/context'
 import { createGetterHook } from '../shared/createGetterHook'
 
 interface CounterState {
@@ -324,5 +326,66 @@ describe('createGetterHook types', () => {
     }
 
     expect(check).toBeTypeOf('function')
+  })
+})
+
+describe('内置模型上下文', () => {
+  test('useTable 读取 TableModel', () => {
+    const table = new TableModel({ auto: false })
+    const Probe = defineComponent({
+      setup() {
+        const current = useTable()
+        return () => <div class="probe">{current.value === table ? 'same' : 'different'}</div>
+      },
+    })
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () => (
+            <TableContextProvider value={table}>
+              <Probe />
+            </TableContextProvider>
+          )
+        },
+      })
+    )
+
+    expect(wrapper.find('.probe').text()).toBe('same')
+  })
+
+  test('usePopup 读取 PopupModel', () => {
+    const popup = new PopupModel(async () => undefined)
+    const Probe = defineComponent({
+      setup() {
+        const current = usePopup()
+        return () => <div class="probe">{current.value === popup ? 'same' : 'different'}</div>
+      },
+    })
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () => (
+            <PopupContextProvider value={popup}>
+              <Probe />
+            </PopupContextProvider>
+          )
+        },
+      })
+    )
+
+    expect(wrapper.find('.probe').text()).toBe('same')
+  })
+
+  test('缺少 Provider 时非安全读取抛错', () => {
+    const Probe = defineComponent({
+      setup() {
+        const popup = usePopup()
+        return () => <div>{String(popup.value.visible)}</div>
+      },
+    })
+
+    expect(() => mount(Probe)).toThrow('[formvk] Popup context is not available')
   })
 })
