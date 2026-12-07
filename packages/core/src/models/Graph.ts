@@ -2,7 +2,7 @@ import { batch } from '@formvk/reactive'
 import { each, FormPath } from '@formvk/shared'
 
 import { isArrayFieldState, isFieldState, isFormState, isObjectFieldState } from '../shared/checkers'
-import type { IFormGraph } from '../types'
+import type { GeneralField, IFormGraph, IGeneralFieldState } from '../types'
 import type { Form } from './Form'
 
 export class Graph {
@@ -13,9 +13,9 @@ export class Graph {
   }
 
   getGraph = (): IFormGraph => {
-    const graph: Record<string, any> = {}
+    const graph: IFormGraph = {}
     graph[''] = this.form.getState()
-    each(this.form.fields, (field: any, identifier) => {
+    each(this.form.fields, (field: GeneralField, identifier) => {
       graph[identifier] = field.getState()
     })
     return graph
@@ -24,7 +24,7 @@ export class Graph {
   setGraph = (graph: IFormGraph) => {
     batch(() => {
       const form = this.form
-      const createField = (identifier: string, state: any) => {
+      const createField = (identifier: string, state: IGeneralFieldState) => {
         const address = FormPath.parse(identifier)
         const name = address.segments[address.segments.length - 1]
         const basePath = address.parent()

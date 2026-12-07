@@ -38,7 +38,7 @@ describe('Schema.get', () => {
   })
 
   test('循环引用复用同一份过滤结果', () => {
-    const props: Record<string, any> = { a: 1 }
+    const props: Record<string, unknown> = { a: 1 }
     props.self = props
     const schema = new Schema({ type: 'object', componentProps: props })
 

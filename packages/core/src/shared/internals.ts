@@ -20,6 +20,7 @@ import { parseValidatorDescriptions, validate } from '@formvk/validator'
 import type { ArrayField, Field, Form, ObjectField } from '../models'
 import type { BaseField } from '../models/BaseField'
 import type {
+  FeedbackMessage,
   FieldFeedbackTypes,
   FieldMatchPattern,
   FieldValidatorContext,
@@ -27,7 +28,12 @@ import type {
   IExchangeArrayStateProps,
   IFieldFeedback,
   IFieldResetOptions,
+  IFieldState,
+  IFieldStateGetter,
   IFormFeedback,
+  IGeneralFieldState,
+  IModelGetter,
+  IModelSetter,
   INodePatch,
   ISearchFeedback,
   ISpliceArrayStateProps,
@@ -43,8 +49,6 @@ import {
 } from './constants'
 import { isArrayField, isDataField, isForm, isGeneralField, isObjectField, isQuery, isVoidField } from './externals'
 
-const hasOwnProperty = Object.prototype.hasOwnProperty
-
 function notify(target: Form | Field, formType: LifeCycleTypes, fieldType: LifeCycleTypes) {
   if (isForm(target)) {
     target.notify(formType)
@@ -53,19 +57,23 @@ function notify(target: Form | Field, formType: LifeCycleTypes, fieldType: LifeC
   }
 }
 
-export function isHTMLInputEvent(event: any, stopPropagation = true) {
-  if (event?.target) {
-    if (typeof event.target === 'object' && ('value' in event.target || 'checked' in event.target)) return true
-    if (stopPropagation) event.stopPropagation?.()
+export function isHTMLInputEvent(event: unknown, stopPropagation = true) {
+  if (event && typeof event === 'object' && 'target' in event && event.target) {
+    const target = event.target
+    if (typeof target === 'object' && target !== null && ('value' in target || 'checked' in target)) return true
+    if (stopPropagation) (event as { stopPropagation?: () => void }).stopPropagation?.()
   }
   return false
 }
 
-export function getValuesFromEvent(args: any[]) {
+export function getValuesFromEvent(args: unknown[]) {
   return args.map(event => {
-    if (event?.target) {
-      if (isValid(event.target.value)) return event.target.value
-      if (isValid(event.target.checked)) return event.target.checked
+    if (event && typeof event === 'object' && 'target' in event && event.target) {
+      const target = event.target
+      if (typeof target === 'object' && target !== null) {
+        if ('value' in target && isValid(target.value)) return target.value
+        if ('checked' in target && isValid(target.checked)) return target.checked
+      }
       return
     }
     return event
@@ -150,8 +158,8 @@ export function destroy(target: Record<string, GeneralField>, address: string, f
   delete target[address]
 }
 
-export function patchFormValues(form: Form, path: Array<string | number>, source: any) {
-  function update(path: Array<string | number>, source: any) {
+export function patchFormValues(form: Form, path: Array<string | number>, source: unknown) {
+  function update(path: Array<string | number>, source: unknown) {
     if (path.length) {
       form.setValuesIn(path, clone(source))
     } else {
@@ -159,7 +167,7 @@ export function patchFormValues(form: Form, path: Array<string | number>, source
     }
   }
 
-  function patch(source: any, path: Array<string | number> = []) {
+  function patch(source: unknown, path: Array<string | number> = []) {
     const targetValue = form.getValuesIn(path)
     const targetField = form.query(path).take()
     const isUnVoidField = targetField && !isVoidField(targetField)
@@ -175,7 +183,7 @@ export function patchFormValues(form: Form, path: Array<string | number>, source
       if (isEmpty(source)) return
       if (GlobalState.initializing) return
       if (isPlainObj(targetValue) && isPlainObj(source)) {
-        each(source, (value, key) => {
+        each(source as Record<string, unknown>, (value, key) => {
           patch(value, path.concat(key))
         })
       } else {
@@ -219,7 +227,7 @@ export function queryFeedbacks(field: Field, search?: ISearchFeedback) {
 
 export function queryFeedbackMessages(field: Field, search: ISearchFeedback) {
   if (!field.feedbacks.length) return []
-  return queryFeedbacks(field, search).reduce<any[]>(
+  return queryFeedbacks(field, search).reduce<FeedbackMessage>(
     (buf, info) => (isEmpty(info.messages) ? buf : buf.concat(info.messages)),
     []
   )
@@ -277,7 +285,7 @@ export async function validateToFeedbacks(field: Field, triggerType: ValidatorTr
   return results
 }
 
-export function setValidatorRule(field: Field, name: string, value: any) {
+export function setValidatorRule(field: Field, name: string, value: unknown) {
   if (!isValid(value)) return
   const validators = parseValidatorDescriptions(field.validator)
   const hasRule = validators.some(desc => name in desc)
@@ -285,9 +293,9 @@ export function setValidatorRule(field: Field, name: string, value: any) {
     [name]: value,
   }
   if (hasRule) {
-    field.validator = validators.map((desc: any) => {
-      if (isPlainObj(desc) && hasOwnProperty.call(desc, name)) {
-        ;(desc as Record<string, any>)[name] = value
+    field.validator = validators.map(desc => {
+      if (isPlainObj(desc) && Object.prototype.hasOwnProperty.call(desc, name)) {
+        desc[name] = value
         return desc
       }
       return desc
@@ -301,7 +309,7 @@ export function setValidatorRule(field: Field, name: string, value: any) {
   }
 }
 
-export function spliceArrayState(field: ArrayField<any>, props?: ISpliceArrayStateProps) {
+export function spliceArrayState(field: Pick<ArrayField, 'address' | 'form'>, props?: ISpliceArrayStateProps) {
   const { startIndex, deleteCount, insertCount } = {
     startIndex: 0,
     deleteCount: 0,
@@ -374,7 +382,7 @@ export function spliceArrayState(field: ArrayField<any>, props?: ISpliceArraySta
   field.form.notify(LifeCycleTypes.ON_FORM_GRAPH_CHANGE)
 }
 
-export function exchangeArrayState(field: ArrayField<any>, props: IExchangeArrayStateProps) {
+export function exchangeArrayState(field: Pick<ArrayField, 'address' | 'form'>, props: IExchangeArrayStateProps) {
   const { fromIndex, toIndex } = {
     fromIndex: 0,
     toIndex: 0,
@@ -446,7 +454,7 @@ export function exchangeArrayState(field: ArrayField<any>, props: IExchangeArray
   field.form.notify(LifeCycleTypes.ON_FORM_GRAPH_CHANGE)
 }
 
-export function cleanupArrayChildren(field: ArrayField<any>, start: number) {
+export function cleanupArrayChildren(field: Pick<ArrayField, 'address' | 'form'>, start: number) {
   const address = field.address.toString()
   const fields = field.form.fields
 
@@ -471,7 +479,7 @@ export function cleanupArrayChildren(field: ArrayField<any>, start: number) {
   })
 }
 
-export function cleanupObjectChildren(field: ObjectField<any>, keys: string[]) {
+export function cleanupObjectChildren(field: Pick<ObjectField, 'address' | 'form'>, keys: string[]) {
   if (keys.length === 0) return
   const address = field.address.toString()
   const fields = field.form.fields
@@ -496,16 +504,21 @@ export function cleanupObjectChildren(field: ObjectField<any>, keys: string[]) {
   })
 }
 
+interface IFieldUpdateRecord {
+  pattern: FormPath
+  callbacks: unknown[]
+}
+
 export const initFieldUpdate = batch.scope.bound((field: GeneralField) => {
   const form = field.form
-  const updates = FormPath.ensureIn(form, 'requests.updates', [])
-  const indexes = FormPath.ensureIn(form, 'requests.updateIndexes', {})
+  const updates = FormPath.ensureIn(form, 'requests.updates', []) as IFieldUpdateRecord[]
+  const indexes = FormPath.ensureIn(form, 'requests.updateIndexes', {}) as Record<string, number>
   for (let index = 0; index < updates.length; index++) {
     const { pattern, callbacks } = updates[index]
     let removed = false
     if (field.match(pattern)) {
-      callbacks.forEach((callback: any) => {
-        field.setState(callback)
+      callbacks.forEach(callback => {
+        field.setState(callback as Partial<IGeneralFieldState>)
       })
       if (!pattern.isWildMatchPattern && !pattern.isMatchPattern) {
         updates.splice(index--, 1)
@@ -520,15 +533,15 @@ export const initFieldUpdate = batch.scope.bound((field: GeneralField) => {
   }
 })
 
-export function subscribeUpdate(form: Form, pattern: FormPath, callback: (...args: any[]) => void) {
-  const updates = FormPath.ensureIn(form, 'requests.updates', [])
-  const indexes = FormPath.ensureIn(form, 'requests.updateIndexes', {})
+export function subscribeUpdate(form: Form, pattern: FormPath, callback: unknown) {
+  const updates = FormPath.ensureIn(form, 'requests.updates', []) as IFieldUpdateRecord[]
+  const indexes = FormPath.ensureIn(form, 'requests.updateIndexes', {}) as Record<string, number>
   const id = pattern.toString()
   const current = indexes[id]
   if (isValid(current)) {
     if (
       updates[current] &&
-      !updates[current].callbacks.some((fn: any) => (fn.toString() === callback.toString() ? fn === callback : false))
+      !updates[current].callbacks.some(fn => (String(fn) === String(callback) ? fn === callback : false))
     ) {
       updates[current].callbacks.push(callback)
     }
@@ -541,31 +554,35 @@ export function subscribeUpdate(form: Form, pattern: FormPath, callback: (...arg
   }
 }
 
-export function deserialize(model: any, setter: any) {
+export function deserialize(
+  model: object | null | undefined,
+  setter: object | ((model: object) => void) | null | undefined
+) {
   if (!model) return
   if (isFn(setter)) {
     setter(model)
-  } else {
-    for (const key in setter) {
-      if (!hasOwnProperty.call(setter, key)) continue
+  } else if (setter) {
+    const setterRecord = setter as Record<string, unknown>
+    for (const key in setterRecord) {
+      if (!Object.prototype.hasOwnProperty.call(setterRecord, key)) continue
       if (ReadOnlyProperties[key] || ReservedProperties[key]) continue
       const MutuallyExclusiveKey = MutuallyExclusiveProperties[key]
       if (
         MutuallyExclusiveKey &&
-        hasOwnProperty.call(setter, MutuallyExclusiveKey) &&
-        !isValid(setter[MutuallyExclusiveKey])
+        Object.prototype.hasOwnProperty.call(setterRecord, MutuallyExclusiveKey) &&
+        !isValid(setterRecord[MutuallyExclusiveKey])
       )
         continue
-      const value = setter[key]
+      const value = setterRecord[key]
       if (isFn(value)) continue
-      model[key] = value
+      ;(model as Record<string, unknown>)[key] = value
     }
   }
   return model
 }
 
 /** 收集实例自身属性与原型链上的访问器属性（装饰器生成的 accessor 不在实例自身上） */
-function getSerializableKeys(model: any) {
+function getSerializableKeys(model: object) {
   const keys = Object.keys(model)
   for (
     let proto = Object.getPrototypeOf(model);
@@ -581,18 +598,21 @@ function getSerializableKeys(model: any) {
   return keys
 }
 
-export function serialize(model: any, getter?: any) {
+export function serialize<Result>(model: object, getter: (model: object) => Result): Result
+export function serialize(model: object): Record<string, unknown>
+export function serialize(model: object, getter?: (model: object) => unknown) {
   if (isFn(getter)) {
     return getter(model)
   } else {
-    const results: Record<string, any> = {}
+    const record = model as Record<string, unknown>
+    const results: Record<string, unknown> = {}
     for (const key of getSerializableKeys(model)) {
       if (ReservedProperties[key]) continue
       if (key === 'address' || key === 'path') {
-        results[key] = model[key].toString()
+        results[key] = (record[key] as { toString(): string }).toString()
         continue
       }
-      const value = model[key]
+      const value = record[key]
       if (isFn(value)) continue
       results[key] = toJS(value)
     }
@@ -608,27 +628,30 @@ export function createChildrenFeedbackFilter(field: Field) {
   }
 }
 
-export function createStateSetter(model: any) {
-  return batch.bound((setter?: any) => deserialize(model, setter))
+export function createStateSetter<State extends object>(model: object): IModelSetter<State> {
+  return batch.bound((setter?: Partial<State> | ((state: State) => void)) => {
+    deserialize(model, setter as object | ((model: object) => void) | undefined)
+  })
 }
 
-export function createStateGetter(model: any) {
-  return (getter?: any) => serialize(model, getter)
+export function createStateGetter<State extends object>(model: object): IModelGetter<State> {
+  return ((getter?: (state: State) => unknown) =>
+    getter ? serialize(model, getter as (model: object) => unknown) : serialize(model)) as IModelGetter<State>
 }
 
 export function createBatchStateSetter(form: Form) {
-  return batch.bound((pattern: FieldMatchPattern, payload?: any) => {
+  return batch.bound((pattern: FieldMatchPattern, payload?: unknown) => {
     if (isQuery(pattern)) {
       pattern.forEach(field => {
-        field.setState(payload)
+        field.setState(payload as Partial<IGeneralFieldState>)
       })
     } else if (isGeneralField(pattern)) {
-      pattern.setState(payload)
+      pattern.setState(payload as Partial<IGeneralFieldState>)
     } else {
       let matchCount = 0,
         path = FormPath.parse(pattern)
       form.query(path).forEach(field => {
-        field.setState(payload)
+        field.setState(payload as Partial<IGeneralFieldState>)
         matchCount++
       })
 
@@ -639,18 +662,18 @@ export function createBatchStateSetter(form: Form) {
   })
 }
 
-export function createBatchStateGetter(form: Form) {
-  return (pattern: FieldMatchPattern, payload?: any) => {
+export function createBatchStateGetter(form: Form): IFieldStateGetter {
+  return ((pattern: FieldMatchPattern, payload?: (state: IGeneralFieldState) => unknown) => {
     if (isQuery(pattern)) {
-      return pattern.take(payload)
+      return pattern.take(payload as (field: GeneralField, address: FormPath) => unknown)
     } else if (isGeneralField(pattern)) {
-      return (pattern as any).getState(payload)
+      return (pattern as Field).getState(payload as (state: IFieldState) => unknown)
     } else {
-      return form.query(pattern).take((field: any) => {
-        return field.getState(payload)
+      return form.query(pattern).take(field => {
+        return (field as Field).getState(payload as (state: IFieldState) => unknown)
       })
     }
-  }
+  }) as IFieldStateGetter
 }
 
 export function triggerFormInitialValuesChange(form: Form, change: DataChange) {
@@ -723,7 +746,10 @@ export function setLoading(target: Form | Field, loading?: boolean) {
   }
 }
 
-export async function batchSubmit<T>(target: Form | Field, onSubmit?: (values: any) => Promise<T> | void): Promise<T> {
+export async function batchSubmit<T, Values = unknown>(
+  target: Form | Field,
+  onSubmit?: (values: Values) => Promise<T> | void
+): Promise<T> {
   function getValues(target: Form | Field) {
     if (isForm(target)) {
       return toJS(target.values)
@@ -739,15 +765,15 @@ export async function batchSubmit<T>(target: Form | Field, onSubmit?: (values: a
     notify(target, LifeCycleTypes.ON_FORM_SUBMIT_VALIDATE_FAILED, LifeCycleTypes.ON_FIELD_SUBMIT_VALIDATE_FAILED)
   }
   notify(target, LifeCycleTypes.ON_FORM_SUBMIT_VALIDATE_END, LifeCycleTypes.ON_FIELD_SUBMIT_VALIDATE_END)
-  let results: any
+  let results: T
   try {
     if (target.invalid) {
       throw target.errors
     }
     if (isFn(onSubmit)) {
-      results = await onSubmit(getValues(target))
+      results = (await onSubmit(getValues(target) as Values)) as T
     } else {
-      results = getValues(target)
+      results = getValues(target) as T
     }
     notify(target, LifeCycleTypes.ON_FORM_SUBMIT_SUCCESS, LifeCycleTypes.ON_FIELD_SUBMIT_SUCCESS)
   } catch (e) {
@@ -776,7 +802,7 @@ export async function batchValidate(
   else {
     if (!shouldValidate(target)) return
   }
-  const tasks: any[] = []
+  const tasks: Promise<unknown>[] = []
   target.query(pattern).forEach(field => {
     if (!isVoidField(field)) {
       tasks.push(validateSelf(field, triggerType, field === target))
@@ -792,7 +818,7 @@ export async function batchValidate(
 }
 
 export async function batchReset(target: Form | Field, pattern: FormPathPattern, options?: IFieldResetOptions) {
-  const tasks: Promise<any>[] = []
+  const tasks: Promise<unknown>[] = []
   target.query(pattern).forEach(field => {
     if (!isVoidField(field)) {
       tasks.push(resetSelf(field, options, target === field))
@@ -826,7 +852,7 @@ export const validateSelf = batch.bound(async (target: Field, triggerType?: Vali
       (types, desc) => (types.includes(desc.triggerType) ? types : types.concat(desc.triggerType)),
       []
     )
-    const results: Record<string, any> = {}
+    const results: Record<string, FeedbackMessage> = {}
     for (let i = 0; i < allTriggerTypes.length; i++) {
       const payload = await validateToFeedbacks(target, allTriggerTypes[i])
       each(payload, (result, key) => {
@@ -882,17 +908,17 @@ export function modifySelf(target: Field) {
   target.form.modified = true
 }
 
-export function getValidFormValues(values: any) {
-  if (isObservable(values)) return values
-  return clone(values || {})
+export function getValidFormValues<Values>(values?: Values): Values {
+  if (isObservable(values)) return values as Values
+  return clone((values || {}) as Values) as Values
 }
 
-export function getValidFieldDefaultValue(value: any, initialValue: any) {
+export function getValidFieldDefaultValue<Value>(value: Value | undefined, initialValue: Value) {
   if (allowAssignDefaultValue(value, initialValue)) return clone(initialValue)
   return value
 }
 
-export function allowAssignDefaultValue(target: any, source: any) {
+export function allowAssignDefaultValue(target: unknown, source: unknown) {
   const isValidTarget = !isUndef(target)
   const isValidSource = !isUndef(source)
   if (!isValidTarget) {
@@ -947,20 +973,20 @@ export function initializeEnd() {
 export function getArrayParent(field: BaseField): ArrayField | undefined {
   const index = field.index
   if (index === -1) return
-  let parent: any = field.parent
+  let parent: GeneralField | Form | undefined = field.parent
   while (parent) {
     if (isArrayField(parent)) return parent
-    if (parent === field.form) return
-    parent = parent.parent
+    if ((parent as unknown) === (field.form as unknown)) return
+    parent = (parent as GeneralField).parent
   }
 }
 
 export function getObjectParent(field: BaseField): ObjectField | undefined {
-  let parent: any = field.parent
+  let parent: GeneralField | Form | undefined = field.parent
   while (parent) {
     if (isArrayField(parent)) return
     if (isObjectField(parent)) return parent
-    if (parent === field.form) return
-    parent = parent.parent
+    if ((parent as unknown) === (field.form as unknown)) return
+    parent = (parent as GeneralField).parent
   }
 }

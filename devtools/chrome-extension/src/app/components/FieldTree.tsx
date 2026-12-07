@@ -46,11 +46,15 @@ function createTree(dataSource: FormGraph | undefined): TreeNode | null {
   return root
 }
 
+function toText(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : ''
+}
+
 function getTitle(data: FieldState): string {
   const title = data.title
   if (!title) return ''
-  if (typeof title === 'object') return String((title as { title?: unknown }).title ?? '')
-  return String(title)
+  if (typeof title === 'object') return toText((title as { title?: unknown }).title)
+  return toText(title)
 }
 
 interface TreeRowProps {

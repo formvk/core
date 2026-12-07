@@ -5,6 +5,7 @@ import {
   setValidateLanguage,
   validate,
 } from '..'
+import type { IValidateResults } from '..'
 
 registerValidateRules({
   custom: value => (value === '123' ? 'custom error' : ''),
@@ -16,14 +17,14 @@ registerValidateFormats({
   custom: /^[\u4e00-\u9fa5]+$/,
 })
 
-function hasError(results: any, message?: string) {
+function hasError(results: IValidateResults, message?: string) {
   if (!message) {
     return expect(results?.error?.[0]).not.toBeUndefined()
   }
   return expect(results?.error?.[0]).toEqual(message)
 }
 
-function noError(results: any) {
+function noError(results: IValidateResults) {
   return expect(results?.error?.[0]).toBeUndefined()
 }
 

@@ -46,7 +46,7 @@ export type IExpressionStr<T, IsExp extends boolean> = IExpressionStrWithDepth<T
 type IExpressionFnWithDepth<T, Depth extends number> = Depth extends 0
   ? never
   : {
-      [K in keyof T]-?: T[K] extends (...args: any[]) => any
+      [K in keyof T]-?: T[K] extends (...args: never[]) => unknown
         ? (args?: Args, ..._args: Args[]) => SchemaExpression
         : T[K] extends object
           ? IExpressionFnWithDepth<T[K], PrevExpressionDepth[Depth]>
@@ -101,8 +101,8 @@ class ExpressionStr<
    * objExp.exp.a.b.c.eq('1') // obj.a.b.c === "1"
    * objExp.exp.a.b.c.eq('$values.d', true) // obj.a.b.c === $values.d
    */
-  eq(str: any, exp?: boolean) {
-    return `${this.expression} === ${exp ? str : JSON.stringify(str)}` as Result
+  eq(str: unknown, exp?: boolean) {
+    return `${this.expression} === ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -111,8 +111,8 @@ class ExpressionStr<
    * objExp.exp.a.neq(1) // obj.a !== 1
    * objExp.exp.a.neq('$values.b', true) // obj.a !== $values.b
    */
-  neq(str: any, exp?: boolean) {
-    return `${this.expression} !== ${exp ? str : JSON.stringify(str)}` as Result
+  neq(str: unknown, exp?: boolean) {
+    return `${this.expression} !== ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -121,8 +121,8 @@ class ExpressionStr<
    * objExp.exp.a.gt('1') // obj.a > 1
    * objExp.exp.a.b.c.gt('1') // obj.a.b.c > 1
    */
-  gt(str: any, exp?: boolean) {
-    return `${this.expression} > ${exp ? str : JSON.stringify(str)}` as Result
+  gt(str: unknown, exp?: boolean) {
+    return `${this.expression} > ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -130,8 +130,8 @@ class ExpressionStr<
    * objExp.exp.a.gte('1') // obj.a >= 1
    * objExp.exp.a.b.c.gte('1') // obj.a.b.c >= 1
    */
-  gte(str: any, exp?: boolean) {
-    return `${this.expression} >= ${exp ? str : JSON.stringify(str)}` as Result
+  gte(str: unknown, exp?: boolean) {
+    return `${this.expression} >= ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -140,8 +140,8 @@ class ExpressionStr<
    * objExp.exp.a.lt('1') // obj.a < 1
    * objExp.exp.a.b.c.lt('1') // obj.a.b.c < 1
    */
-  lt(str: any, exp?: boolean) {
-    return `${this.expression} < ${exp ? str : JSON.stringify(str)}` as Result
+  lt(str: unknown, exp?: boolean) {
+    return `${this.expression} < ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -150,8 +150,8 @@ class ExpressionStr<
    * objExp.exp.a.lte(1) // obj.a <= 1
    * objExp.exp.a.b.c.lte('$values.d', true) // obj.a.b.c <= $values.d
    */
-  lte(str: any, exp?: boolean) {
-    return `${this.expression} <= ${exp ? str : JSON.stringify(str)}` as Result
+  lte(str: unknown, exp?: boolean) {
+    return `${this.expression} <= ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -159,8 +159,8 @@ class ExpressionStr<
    * @example
    * objExp.exp.a.and('1') // obj.a && 1
    */
-  and(str: any, exp?: boolean) {
-    return `${this.expression} && ${exp ? str : JSON.stringify(str)}` as Result
+  and(str: unknown, exp?: boolean) {
+    return `${this.expression} && ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -171,8 +171,8 @@ class ExpressionStr<
    * objExp.exp.a.or('1 || 2', true) // obj.a || 1 || 2
    * objExp.exp.a.or({b: 1}) // obj.a || {"b": 1}
    */
-  or(str: any, exp?: boolean) {
-    return `${this.expression} || ${exp ? str : JSON.stringify(str)}` as Result
+  or(str: unknown, exp?: boolean) {
+    return `${this.expression} || ${exp ? (str as string) : (JSON.stringify(str) as string)}` as Result
   }
 
   /**
@@ -201,8 +201,10 @@ class ExpressionStr<
    * objExp.exp.a.b.c.ter('1', '2') // obj.a.b.c ? "1" : "2"
    * objExp.exp.a.ter("obj.a", "abj.b", true) // obj.a ? obj.a : abj.b
    */
-  ter(a: any, b: any, exp?: boolean) {
-    return `${this.expression} ? ${exp ? a : JSON.stringify(a)} : ${exp ? b : JSON.stringify(b)}` as Result
+  ter(a: unknown, b: unknown, exp?: boolean) {
+    return `${this.expression} ? ${exp ? (a as string) : (JSON.stringify(a) as string)} : ${
+      exp ? (b as string) : (JSON.stringify(b) as string)
+    }` as Result
   }
 }
 
@@ -220,7 +222,7 @@ function getLastArg(args: unknown[]): ExpressionFnOptions {
   return {}
 }
 
-function getExpressionFn(expression: string, key: string): (...args: any[]) => any {
+function getExpressionFn(expression: string, key: string): (...args: unknown[]) => string {
   const isVariableName = variableName.test(key)
   const funcName = isVariableName ? `__${key}` : '__IS_NOT_VARIABLE_NAME__'
   const expStr = getExpression(expression, key)
@@ -321,7 +323,7 @@ function createExpressionStr(expression: string, isExp = false) {
 
       if (typeof expressionStr[key as keyof ExpressionStr<false>] === 'function') {
         return function (...args: unknown[]) {
-          const result = (expressionStr[key as keyof ExpressionStr<false>] as (...args: any[]) => any)(...args)
+          const result = (expressionStr[key as keyof ExpressionStr<false>] as (...args: unknown[]) => string)(...args)
           return expressionStr.getExpression(result)
         }
       }

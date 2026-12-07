@@ -7,7 +7,7 @@ import { useField } from '../hooks/useField'
 import type { IComponentMapper, IStateMapper, VueComponent } from '../types'
 
 export function mapProps<T extends VueComponent = VueComponent>(...args: IStateMapper[]) {
-  function transform(input: Record<string, any>, field: GeneralField) {
+  function transform(input: Record<string, unknown>, field: GeneralField) {
     return args.reduce((props, mapper) => {
       if (isFn(mapper)) {
         props = Object.assign(props, mapper(props, field))
@@ -44,7 +44,7 @@ export function mapProps<T extends VueComponent = VueComponent>(...args: IStateM
   }
 }
 
-export function mapReadPretty(component: VueComponent, readPrettyProps?: Record<string, any>) {
+export function mapReadPretty(component: VueComponent, readPrettyProps?: Record<string, unknown>) {
   return function <T extends VueComponent>(target: T): T {
     return defineComponent({
       name: target.name ? `Read${target.name}` : 'ReadComponent',
@@ -80,8 +80,8 @@ export function mapModelValue(prop = 'value') {
       inheritAttrs: false,
       setup(_, { attrs, slots }) {
         return () => {
-          const { modelValue, 'onUpdate:modelValue': onUpdateModelValue, ...rest } = attrs as Record<string, any>
-          const onUpdate = (value: any) => {
+          const { modelValue, 'onUpdate:modelValue': onUpdateModelValue, ...rest } = attrs
+          const onUpdate = (value: unknown) => {
             if (isFn(onUpdateModelValue)) onUpdateModelValue(value)
             if (isFn(rest[updateProp])) rest[updateProp](value)
           }

@@ -1,9 +1,8 @@
-const toString = Object.prototype.toString
-function isType<T>(type: string | string[]) {
+function isType<T>(type: string) {
   return (obj: unknown): obj is T => getType(obj) === `[object ${type}]`
 }
 export function getType(obj: unknown) {
-  return toString.call(obj)
+  return Object.prototype.toString.call(obj)
 }
 export function isFn(val: unknown): val is Function {
   return typeof val === 'function'

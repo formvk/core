@@ -1,22 +1,23 @@
 import type { GeneralField } from '@formvk/core'
 import { Schema } from '@formvk/schema'
+import type { ISchema } from '@formvk/schema'
 import { isFn, isValid, lazyMerge } from '@formvk/shared'
 import { computed, defineComponent, h, inject, markRaw, provide, ref, shallowRef, watch } from 'vue'
-import type { Ref } from 'vue'
+import type { Ref, VNode } from 'vue'
 
 import { useField } from '../hooks/useField'
 import { SchemaExpressionScopeSymbol, SchemaOptionsSymbol, SchemaSymbol } from '../shared/context'
 import type { ISchemaFieldRuntimeOptions, ISchemaFilter, ISchemaMapper } from '../types'
 import { ReactiveField } from './ReactiveField'
 
-type SlotFn = (props?: any) => any
+type SlotFn = (props?: Record<string, unknown>) => VNode[]
 
 function resolveEmptySlot(slots: Record<string, SlotFn>) {
   const names = Object.keys(slots)
   if (!names.length) return null
-  const children = names.reduce<any[]>((result, name) => {
-    const value = slots[name]()
-    return result.concat(Array.isArray(value) ? value : [value])
+  const children = names.reduce<VNode[]>((result, name) => {
+    const value = slots[name]?.() ?? []
+    return result.concat(value)
   }, [])
   return h('div', { style: { display: 'contents' } }, children)
 }
@@ -48,7 +49,7 @@ export const RecursionField = defineComponent({
 
     const fieldSchemaRef = computed(() => {
       const schema = props.schema
-      return markRaw(Schema.isSchemaInstance(schema) ? schema : new Schema(schema as any))
+      return markRaw(Schema.isSchemaInstance(schema) ? schema : new Schema(schema as ISchema))
     })
 
     function getPropsFromSchema(schema: Schema) {
@@ -56,7 +57,7 @@ export const RecursionField = defineComponent({
       return schema.toFieldProps({
         ...options,
         get scope() {
-          return lazyMerge(options.scope as any, scopeRef.value)
+          return lazyMerge(options.scope ?? {}, scopeRef.value)
         },
       })
     }
@@ -68,8 +69,9 @@ export const RecursionField = defineComponent({
 
     // basePath 统一归一化为字符串：数组迁移会替换字段地址的 FormPath 实例（locateNode），
     // 引用变化会击穿下游 fieldProps 的稳定性，而地址字符串本身没有变化。
-    function normalizeBasePath(value: any): string | undefined {
-      return value === undefined || value === null ? undefined : String(value)
+    function normalizeBasePath(value: unknown): string | undefined {
+      if (value === undefined || value === null) return undefined
+      return String(value as { toString(): string })
     }
 
     function getBasePath(): string | undefined {
@@ -104,8 +106,8 @@ export const RecursionField = defineComponent({
         const properties = Schema.getOrderProperties(schema)
         if (!properties.length) return {}
 
-        const renderMap: Record<string, ((field?: GeneralField) => any)[]> = {}
-        function setRender(key: string, value: (field?: GeneralField) => any) {
+        const renderMap: Record<string, ((field?: GeneralField) => VNode)[]> = {}
+        function setRender(key: string, value: (field?: GeneralField) => VNode) {
           if (!renderMap[key]) renderMap[key] = []
           renderMap[key].push(value)
         }
@@ -117,7 +119,7 @@ export const RecursionField = defineComponent({
           let itemSchema = item
           if (isFn(mapProperties)) {
             const mapped = mapProperties(item, name)
-            if (mapped) itemSchema = mapped
+            if (mapped) itemSchema = mapped as Schema
           }
           if (isFn(filterProperties)) {
             if (filterProperties(itemSchema, name) === false) return

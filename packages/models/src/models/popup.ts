@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- PopupModel 的公开泛型默认值需保持 any：未指定表单值类型时允许任意对象结构，收窄为 Record<string, unknown> 会破坏现有调用方 */
 import type { Form, IFormProps } from '@formvk/core'
 import { createForm } from '@formvk/core'
 import { shallowRef } from '@formvk/reactive'

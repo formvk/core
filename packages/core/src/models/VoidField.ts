@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 虚拟字段公开泛型默认值（ComponentProps/DecoratorProps/IRecord）需保持 any：未显式指定时允许任意组件 props 与记录类型，收窄会破坏公开 API */
 import type { FormPathPattern } from '@formvk/shared'
 import { toArr } from '@formvk/shared'
 
@@ -58,7 +59,7 @@ export class VoidField<ComponentProps = any, DecoratorProps = any, IRecord exten
     createReactions(this)
   }
 
-  setState: IModelSetter<IVoidFieldState> = createStateSetter(this)
+  setState: IModelSetter<IVoidFieldState> = createStateSetter<IVoidFieldState>(this)
 
-  getState: IModelGetter<IVoidFieldState> = createStateGetter(this)
+  getState: IModelGetter<IVoidFieldState> = createStateGetter<IVoidFieldState>(this)
 }

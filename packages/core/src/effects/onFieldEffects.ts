@@ -71,7 +71,7 @@ export function onFieldChange(
 ): void
 export function onFieldChange(
   pattern: FormPathPattern,
-  watches: any,
+  watches?: keyof IFieldState | (keyof IFieldState)[] | ((field: GeneralField, form: Form) => void),
   callback?: (field: GeneralField, form: Form) => void
 ): void {
   if (isFn(watches)) {
@@ -85,7 +85,7 @@ export function onFieldChange(
     const dispose = reaction(
       () => {
         return toArr(watches).map((key: keyof IFieldState) => {
-          return (field as unknown as Record<string, any>)[key]
+          return (field as unknown as Record<string, unknown>)[key]
         })
       },
       () => {

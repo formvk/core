@@ -204,7 +204,7 @@ test('recordKey 函数形式接收数组项与索引', () => {
 })
 
 test('recordKey 缺失或取值非法时回退到索引', () => {
-  type Row = { id?: any }
+  type Row = { id?: unknown }
   const rows: Row[] = [{ id: { nested: true } }]
   const form = attach(createForm())
 

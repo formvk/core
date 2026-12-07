@@ -279,7 +279,7 @@ test('设置与读取字段状态', () => {
   })
   expect(field.value).toEqual('123')
 
-  const state: any = field.getState()
+  const state = field.getState() as unknown as { address: string; path: string; value: string }
   expect(state.address).toEqual('aa')
   expect(state.path).toEqual('aa')
   expect(state.value).toEqual('123')

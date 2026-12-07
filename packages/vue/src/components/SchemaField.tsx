@@ -20,6 +20,7 @@ import type {
   ISchemaMapper,
   ISchemaOptionsFactoryOptions,
   SchemaOptionsFactoryResult,
+  SchemaScope,
   SchemaVueComponents,
 } from '../types'
 import { RecursionField } from './RecursionField'
@@ -33,7 +34,7 @@ const schemaFieldProps = {
     type: Object as PropType<SchemaVueComponents>,
   },
   scope: {
-    type: Object as PropType<Record<string, any>>,
+    type: Object as PropType<SchemaScope>,
   },
   name: [String, Number] as PropType<SchemaKey>,
   basePath: [String, Number, Array, Object, Function] as PropType<FormPathPattern>,
@@ -57,7 +58,7 @@ const schemaFieldProps = {
   },
 }
 
-function joinPath(prefix: string, segment: SchemaKey | '*') {
+function joinPath(prefix: string, segment: SchemaKey) {
   return prefix ? `${prefix}.${segment}` : String(segment)
 }
 
@@ -204,7 +205,7 @@ export function createSchemaOptions<
   F extends SchemaVueComponents = SchemaVueComponents,
   V extends SchemaVueComponents = {},
   A extends SchemaVueComponents = {},
-  Scope extends object = Record<string, any>,
+  Scope extends object = SchemaScope,
   Decorator extends AnyComponent<InferVoidComponents<V, A>> = AnyComponent<InferVoidComponents<V, A>>,
 >(
   options: ISchemaOptionsFactoryOptions<F, V, A, Scope, Decorator> = {}

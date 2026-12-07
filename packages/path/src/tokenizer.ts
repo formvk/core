@@ -45,7 +45,7 @@ function isRewordCode(code: number) {
   )
 }
 
-function getError(message?: string, props?: any) {
+function getError(message?: string, props?: Record<string, unknown>) {
   const err = new Error(message)
   Object.assign(err, props)
   return err
@@ -68,7 +68,7 @@ export class Tokenizer {
     context: Context[]
     type?: Token
     pos: number
-    value?: any
+    value: string
   }
   public type_?: Token
   constructor(input: string) {
@@ -76,6 +76,7 @@ export class Tokenizer {
     this.state = {
       context: [],
       pos: 0,
+      value: '',
     }
   }
 
@@ -236,7 +237,7 @@ export class Tokenizer {
     this.finishToken(bracketDRTok)
   }
 
-  finishToken(type: Token, value?: any) {
+  finishToken(type: Token, value?: string) {
     const preType = this.state.type
     this.state.type = type
     if (value !== undefined) this.state.value = value

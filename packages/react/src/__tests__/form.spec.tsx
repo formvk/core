@@ -1,3 +1,4 @@
+import type { Field } from '@formvk/core'
 import { act, cleanup, render } from '@testing-library/react'
 
 import { FormConsumer, FormProvider, SchemaField, createForm, useField, useParentForm } from '..'
@@ -31,7 +32,7 @@ describe('FormProvider 与表单上下文', () => {
     const form = createForm()
     const view = mountWithForm(form, <SchemaField components={{ Input }} schema={simpleSchema('a')} />)
 
-    const field = form.fields['a'] as any
+    const field = form.fields['a'] as Field
     expect(form.mounted).toBe(true)
     expect(field.mounted).toBe(true)
 
@@ -143,7 +144,7 @@ describe('FormProvider 与表单上下文', () => {
     const form = createForm()
     const view = mountWithForm(form, <SchemaField components={{ Input }} schema={simpleSchema('a')} />)
 
-    const field = form.fields['a'] as any
+    const field = form.fields['a'] as Field
     const spy = vi.spyOn(field, 'onUnmount')
     view.unmount()
 

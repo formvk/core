@@ -6,7 +6,7 @@ import { ExpressionScope, SchemaField, createForm, useExpressionScope } from '..
 import { Input, mountWithForm } from './shared'
 
 /** 与 Vue 侧一致：value 在组件闭包中捕获，组件本身只负责把 scope 注入上下文并透传子节点 */
-function createScopeWrapper(value: any) {
+function createScopeWrapper(value: Record<string, unknown>) {
   function ScopeWrapper(props: { children?: ReactNode }) {
     return <ExpressionScope value={value}>{props.children}</ExpressionScope>
   }

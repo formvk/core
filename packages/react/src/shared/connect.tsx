@@ -13,7 +13,7 @@ function getComponentName(component: ReactComponent): string | undefined {
 }
 
 export function mapProps<T extends ReactComponent = ReactComponent>(...args: IStateMapper[]) {
-  function transform(input: Record<string, any>, field: GeneralField) {
+  function transform(input: Record<string, unknown>, field: GeneralField) {
     return args.reduce((props, mapper) => {
       if (isFn(mapper)) {
         props = Object.assign(props, mapper(props, field))
@@ -49,7 +49,7 @@ export function mapProps<T extends ReactComponent = ReactComponent>(...args: ISt
   }
 }
 
-export function mapReadPretty(component: ReactComponent, readPrettyProps?: Record<string, any>) {
+export function mapReadPretty(component: ReactComponent, readPrettyProps?: Record<string, unknown>) {
   return function <T extends ReactComponent>(target: T): T {
     const Read: ReactComponent = observer(props => {
       const field = useField()

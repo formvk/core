@@ -37,7 +37,7 @@ export class Matcher {
 
   private path: Segments = []
 
-  constructor(tree: Node, record?: any) {
+  constructor(tree: Node, record?: IRecord) {
     this.tree = tree
     this.stack = []
     this.excluding = false
@@ -210,11 +210,11 @@ export class Matcher {
     return { matched: this.matchNode(this.tree), record: this.record }
   }
 
-  static matchSegments(source: Segments, target: Segments, record?: any): { matched: boolean; record?: IRecord } {
+  static matchSegments(source: Segments, target: Segments, record?: IRecord): { matched: boolean; record?: IRecord } {
     if (source.length !== target.length) return { matched: false, record }
     function match(pos = 0): boolean {
       const current = isSegmentEqual(source[pos], target[pos])
-      if (record?.score >= 0) {
+      if (record && record.score >= 0) {
         record.score++
       }
       return current && (pos < source.length - 1 ? match(pos + 1) : true)

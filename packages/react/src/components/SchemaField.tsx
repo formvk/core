@@ -17,10 +17,11 @@ import type {
   ISchemaOptionsFactoryOptions,
   SchemaOptionsFactoryResult,
   SchemaReactComponents,
+  SchemaScope,
 } from '../types'
 import { RecursionField } from './RecursionField'
 
-function joinPath(prefix: string, segment: SchemaKey | '*') {
+function joinPath(prefix: string, segment: SchemaKey) {
   return prefix ? `${prefix}.${segment}` : String(segment)
 }
 
@@ -160,7 +161,7 @@ export function createSchemaOptions<
   F extends SchemaReactComponents = SchemaReactComponents,
   V extends SchemaReactComponents = {},
   A extends SchemaReactComponents = {},
-  Scope extends object = Record<string, any>,
+  Scope extends object = SchemaScope,
   Decorator extends AnyComponent<InferVoidComponents<V, A>> = AnyComponent<InferVoidComponents<V, A>>,
 >(
   factoryOptions: ISchemaOptionsFactoryOptions<F, V, A, Scope, Decorator> = {}

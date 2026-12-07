@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- createForm 的泛型默认值需保持 any：未显式传入表单值类型时，Form 的 values 必须保持任意结构以兼容既有调用方的动态读写 */
 import { FormPath } from '@formvk/shared'
 import {
   getLocaleByPath,

@@ -1,12 +1,16 @@
+import type { ArrayField, Field, ObjectField, VoidField } from '@formvk/core'
+import type { ISchema } from '@formvk/schema'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { memo } from 'react'
+import type { ReactNode } from 'react'
 
 import { FormProvider, ReactiveField, SchemaField, connect, createForm, mapProps, mapReadPretty } from '..'
+import type { IReactiveFieldProps } from '..'
 import { Container, Decorator, Input, mountWithForm } from './shared'
 
 afterEach(cleanup)
 
-function Text(props: any) {
+function Text(props: { value?: string; text?: string; title?: string }) {
   return (
     <span className="text" data-value={props.value} data-text={props.text}>
       {props.title ?? props.value}
@@ -19,7 +23,7 @@ function ReadPretty() {
   return <span className="read-pretty">readPretty</span>
 }
 
-function SlotViewer(props: any) {
+function SlotViewer(props: { label?: ReactNode; children?: ReactNode }) {
   return (
     <div className="slot-viewer">
       <div className="named">{props.label}</div>
@@ -135,7 +139,7 @@ describe('schema 驱动的字段渲染', () => {
     expect(containers).toHaveLength(3)
     expect(containers[0].querySelector('input')).toBeTruthy()
     expect(containers[2].querySelector('input')).toBeTruthy()
-    expect((form.fields['list'] as any).displayName).toBe('ArrayField')
+    expect((form.fields['list'] as ArrayField).displayName).toBe('ArrayField')
   })
 
   test('value 受控：字段值与输入事件双向同步', async () => {
@@ -216,7 +220,7 @@ describe('schema 驱动的字段渲染', () => {
       />
     )
 
-    const field = form.fields['username'] as any
+    const field = form.fields['username'] as Field
     const input = view.container.querySelector('input')!
     fireEvent.focus(input)
     expect(field.active).toBe(true)
@@ -317,7 +321,7 @@ describe('schema 驱动的字段渲染', () => {
   })
 
   test('具名插槽以同名 props 传递，且不再注入 slots prop', () => {
-    const SlotProbe = (props: any) => (
+    const SlotProbe = (props: { label?: ReactNode; children?: ReactNode }) => (
       <div className="slot-probe">
         <div className="has-slots">{String('slots' in props)}</div>
         <div className="named">{props.label}</div>
@@ -426,7 +430,7 @@ describe('schema 驱动的字段渲染', () => {
 
   test('schema 变化后创建新字段并卸载旧字段', async () => {
     const form = createForm()
-    let schema: any = {
+    let schema: ISchema = {
       type: 'object',
       properties: {
         a: { type: 'string', component: 'Input' },
@@ -434,7 +438,7 @@ describe('schema 驱动的字段渲染', () => {
     }
     const view = mountWithForm(form, <SchemaField components={components} schema={schema} />)
 
-    const first = form.fields['a'] as any
+    const first = form.fields['a'] as Field
     expect(first.mounted).toBe(true)
 
     schema = {
@@ -450,7 +454,7 @@ describe('schema 驱动的字段渲染', () => {
     )
 
     expect(first.unmounted).toBe(true)
-    expect((form.fields['b'] as any)?.displayName).toBe('Field')
+    expect((form.fields['b'] as Field)?.displayName).toBe('Field')
     expect(view.container.querySelector('input')!.getAttribute('data-testid')).toBe('b')
   })
 })
@@ -468,9 +472,9 @@ describe('边界与降级渲染', () => {
             partial: {
               type: 'string',
               component: 'SlotViewer',
-              content: { label: null, default: 5 } as any,
+              content: { label: null, default: 5 },
             },
-            numeric: { type: 'string', component: 'SlotViewer', content: 123 as any },
+            numeric: { type: 'string', component: 'SlotViewer', content: 123 },
           },
         }}
       />
@@ -485,7 +489,7 @@ describe('边界与降级渲染', () => {
   test('ReactiveField content 支持函数组件与对象组件', async () => {
     const FnContent = () => <span className="direct-fn">fn</span>
     const ObjectContent = memo(() => <span className="direct-object">object</span>)
-    const Viewer = (props: any) => <div className="direct-viewer">{props.children}</div>
+    const Viewer = (props: { children?: ReactNode }) => <div className="direct-viewer">{props.children}</div>
     const form = createForm()
     const view = render(
       <FormProvider form={form}>
@@ -493,7 +497,7 @@ describe('边界与降级渲染', () => {
       </FormProvider>
     )
 
-    const field = form.fields['directContent'] as any
+    const field = form.fields['directContent'] as unknown as { component: unknown; content: unknown }
     await act(async () => {
       field.component = Viewer
       field.content = FnContent
@@ -528,7 +532,7 @@ describe('边界与降级渲染', () => {
     )
 
     expect(view.container.querySelectorAll('input')).toHaveLength(2)
-    expect((form.fields['obj'] as any).displayName).toBe('ObjectField')
+    expect((form.fields['obj'] as ObjectField).displayName).toBe('ObjectField')
   })
 
   test('object 无子属性时不渲染内容', () => {
@@ -539,7 +543,7 @@ describe('边界与降级渲染', () => {
     )
 
     expect(view.container.querySelector('input')).toBeNull()
-    expect((form.fields['blank'] as any).displayName).toBe('ObjectField')
+    expect((form.fields['blank'] as ObjectField).displayName).toBe('ObjectField')
   })
 
   test('object 无子属性且 content 默认插槽为空时渲染为空', () => {
@@ -551,7 +555,7 @@ describe('边界与降级渲染', () => {
         schema={{
           type: 'object',
           properties: {
-            blank: { type: 'object', content: { default: [] } as any },
+            blank: { type: 'object', content: { default: [] } },
           },
         }}
       />
@@ -628,7 +632,7 @@ describe('边界与降级渲染', () => {
 
     expect(view.container.querySelector('input')!.getAttribute('placeholder')).toBe('P')
 
-    const field = form.fields['a'] as any
+    const field = form.fields['a'] as Field
     await act(async () => {
       field.decoratorProps = undefined
       field.componentProps = undefined
@@ -670,14 +674,14 @@ describe('边界与降级渲染', () => {
     expect(onFocus).toHaveBeenCalled()
     expect(onBlur).toHaveBeenCalled()
 
-    const field = form.fields['v'] as any
+    const field = form.fields['v'] as VoidField
     expect(field.displayName).toBe('VoidField')
-    expect(field.value).toBeUndefined()
+    expect((field as unknown as { value?: unknown }).value).toBeUndefined()
   })
 
   test('同名字段 schema 更新时触发字段重建逻辑', () => {
     const form = createForm()
-    let schema: any = {
+    let schema: ISchema = {
       type: 'object',
       properties: {
         a: { type: 'string', component: 'Input' },
@@ -716,20 +720,25 @@ describe('边界与降级渲染', () => {
     const form = createForm()
     render(
       <FormProvider form={form}>
-        <ReactiveField fieldType={null as any} fieldProps={null as any} />
+        <ReactiveField
+          fieldType={null as unknown as IReactiveFieldProps['fieldType']}
+          fieldProps={null as unknown as IReactiveFieldProps['fieldProps']}
+        />
       </FormProvider>
     )
     expect(Object.keys(form.fields)).toHaveLength(0)
   })
 
   test('connect / mapProps 支持函数映射、非字符串映射与匿名组件', () => {
-    const Anon = (props: any) => <span className="anon">{`${props.title ?? ''}|${props.placeholder ?? ''}`}</span>
+    const Anon = (props: { title?: string; placeholder?: string }) => (
+      <span className="anon">{`${props.title ?? ''}|${props.placeholder ?? ''}`}</span>
+    )
     const FnMapped = connect(
       Anon,
-      mapProps((props: any) => ({ ...props, title: 'fn-title' }))
+      mapProps((props: Record<string, unknown>) => ({ ...props, title: 'fn-title' }))
     )
     const SkipMapped = connect(Anon, mapProps({ placeholder: 'placeholder' }))
-    const BoolMapped = connect(Anon, mapProps({ title: false } as any))
+    const BoolMapped = connect(Anon, mapProps({ title: false }))
     // 匿名组件的 mapReadPretty 使用降级组件名
     connect(
       Anon,

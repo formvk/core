@@ -1,9 +1,9 @@
 import hoistNonReactStatics from 'hoist-non-react-statics'
 import { createElement, forwardRef, memo, Fragment } from 'react'
-import type { ForwardRefRenderFunction, MemoExoticComponent, PropsWithoutRef, RefAttributes } from 'react'
+import type { ForwardedRef, ForwardRefRenderFunction, MemoExoticComponent, PropsWithoutRef, RefAttributes } from 'react'
 
 import { useObserver } from './hooks/useObserver'
-import type { IObserverOptions, IObserverProps, ReactFC } from './types'
+import type { IObserverOptions, IObserverProps, ReactFC, ReactPropsWithChildren } from './types'
 
 /** observer 包裹后的组件类型：按 forwardRef 选项决定是否携带 ref */
 type ObserverComponent<P, Options extends IObserverOptions> = MemoExoticComponent<
@@ -26,13 +26,14 @@ export function observer<P, Options extends IObserverOptions = IObserverOptions>
   }
 
   const wrappedComponent = realOptions.forwardRef
-    ? forwardRef(
+    ? forwardRef<unknown, P>(
         // React 19 的 FC 返回类型含 Promise<ReactNode>，forwardRef 渲染函数不接受，此处为同步 observer 场景收窄
-        ((props: any, ref: any) => {
-          return useObserver(() => component({ ...props, ref }), realOptions)
-        }) as ForwardRefRenderFunction<any, any>
+        ((props: PropsWithoutRef<P>, ref: ForwardedRef<unknown>) => {
+          const propsWithRef = { ...props, ref } as unknown as ReactPropsWithChildren<P>
+          return useObserver(() => component(propsWithRef), realOptions)
+        }) as ForwardRefRenderFunction<unknown, PropsWithoutRef<P>>
       )
-    : (props: any) => {
+    : (props: ReactPropsWithChildren<P>) => {
         return useObserver(() => component(props), realOptions)
       }
 

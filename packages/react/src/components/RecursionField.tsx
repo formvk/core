@@ -28,7 +28,7 @@ export function RecursionField(props: IRecursionFieldProps) {
 
   // React 无响应式代理包裹，Schema 实例直接缓存即可（对应 Vue 侧去掉 markRaw）
   const fieldSchema = useMemo(
-    () => (Schema.isSchemaInstance(props.schema) ? props.schema : new Schema(props.schema as any)),
+    () => (Schema.isSchemaInstance(props.schema) ? props.schema : new Schema(props.schema)),
     [props.schema]
   )
 
@@ -37,7 +37,7 @@ export function RecursionField(props: IRecursionFieldProps) {
       fieldSchema.toFieldProps({
         ...options,
         get scope() {
-          return lazyMerge(options.scope as any, scope ?? {})
+          return lazyMerge(options.scope ?? {}, scope ?? {})
         },
       }),
     [fieldSchema, options, scope]
@@ -51,7 +51,7 @@ export function RecursionField(props: IRecursionFieldProps) {
       if (props.basePath !== undefined && props.basePath !== null) return String(props.basePath)
       if (isValid(props.name))
         return FormPath.parse(parentAddress ?? '')
-          .concat(props.name as any)
+          .concat(props.name)
           .toString()
       return parentAddress
     }

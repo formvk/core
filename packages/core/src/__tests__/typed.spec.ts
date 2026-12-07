@@ -12,19 +12,19 @@ test('Field 泛型：value / componentProps / decoratorProps', () => {
   expectTypeOf<Field<string, { placeholder?: string }>['componentProps']>().toEqualTypeOf<{
     placeholder?: string
   }>()
-  expectTypeOf<Field<string, any, { label?: string }>['decoratorProps']>().toEqualTypeOf<{
+  expectTypeOf<Field<string, unknown, { label?: string }>['decoratorProps']>().toEqualTypeOf<{
     label?: string
   }>()
 })
 
 test('ArrayField 泛型：value / record / records', () => {
   expectTypeOf<ArrayField<IUser[]>['value']>().toEqualTypeOf<IUser[] | undefined>()
-  expectTypeOf<ArrayField<IUser[], any, any, IUser>['record']>().toEqualTypeOf<IUser>()
-  expectTypeOf<ArrayField<IUser[], any, any, IUser>['records']>().toEqualTypeOf<IUser[]>()
+  expectTypeOf<ArrayField<IUser[], unknown, unknown, IUser>['record']>().toEqualTypeOf<IUser>()
+  expectTypeOf<ArrayField<IUser[], unknown, unknown, IUser>['records']>().toEqualTypeOf<IUser[]>()
 })
 
 test('ArrayField recordKey 按数组项类型收窄', () => {
-  expectTypeOf<ArrayField<IUser[], any, any, IUser>['recordKey']>().toEqualTypeOf<
+  expectTypeOf<ArrayField<IUser[], unknown, unknown, IUser>['recordKey']>().toEqualTypeOf<
     'name' | 'age' | ((record: IUser, index: number) => string | number) | undefined
   >()
 })

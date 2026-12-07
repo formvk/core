@@ -113,7 +113,7 @@ autorunImpl.effect = (callback: () => void | Dispose, dependencies?: unknown[]) 
   }
   const entry: IEffectEntry = { deps }
   scope.effects[id] = entry
-  Promise.resolve().then(() => {
+  void Promise.resolve().then(() => {
     if (scope.disposed || entry.cancelled) return
     const dispose = callback()
     if (typeof dispose !== 'function') return

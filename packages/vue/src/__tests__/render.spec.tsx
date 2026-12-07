@@ -1,3 +1,5 @@
+import type { ArrayField, Field, ObjectField, VoidField } from '@formvk/core'
+import type { ISchema } from '@formvk/schema'
 import { mount } from '@vue/test-utils'
 import { computed, defineComponent, h, nextTick } from 'vue'
 
@@ -164,7 +166,7 @@ describe('schema 驱动的字段渲染', () => {
     expect(containers).toHaveLength(3)
     expect(containers[0].find('input').exists()).toBe(true)
     expect(containers[2].find('input').exists()).toBe(true)
-    expect((form.fields['list'] as any).displayName).toBe('ArrayField')
+    expect((form.fields['list'] as ArrayField).displayName).toBe('ArrayField')
   })
 
   test('value 受控：字段值与输入事件双向同步', async () => {
@@ -230,14 +232,14 @@ describe('schema 驱动的字段渲染', () => {
   })
 
   test('组件通过 v-model 读写字段值', async () => {
-    let receivedProps: Record<string, any> = {}
-    let receivedAttrs: Record<string, any> = {}
+    let receivedProps: { modelValue?: string } = {}
+    let receivedAttrs: Record<string, unknown> = {}
     const ModelInput = defineComponent({
       name: 'ModelInput',
       props: { modelValue: String },
       emits: ['update:modelValue'],
       setup(props, { attrs, emit }) {
-        receivedProps = props as Record<string, any>
+        receivedProps = props
         receivedAttrs = attrs
         // 组件内直接用 JSX v-model：写值经 setter emit 回适配层
         const model = computed({
@@ -319,7 +321,7 @@ describe('schema 驱动的字段渲染', () => {
   })
 
   test('无冒号的 onUpdateModelValue 不属于 v-model 契约，不会写回字段', async () => {
-    let receivedProps: Record<string, any> = {}
+    let receivedProps: { modelValue?: unknown; onUpdateModelValue?: unknown } = {}
     const LegacyModelInput = defineComponent({
       name: 'LegacyModelInput',
       props: {
@@ -327,7 +329,7 @@ describe('schema 驱动的字段渲染', () => {
         onUpdateModelValue: Function,
       },
       setup(props) {
-        receivedProps = props as Record<string, any>
+        receivedProps = props
         return () => (
           <button type="button" class="legacy-model" onClick={() => props.onUpdateModelValue?.('legacy')}>
             {props.modelValue ?? ''}
@@ -476,7 +478,7 @@ describe('schema 驱动的字段渲染', () => {
     const custom = wrapper.find('my-input')
     expect(custom.attributes('value')).toBe('init')
 
-    const element = custom.element as any
+    const element = custom.element as HTMLInputElement
     // 自定义元素没有 value 反射，手动补一个属性以模拟控件行为
     element.value = 'changed'
     await custom.trigger('change')
@@ -531,7 +533,7 @@ describe('schema 驱动的字段渲染', () => {
       />
     ))
 
-    const field = form.fields['username'] as any
+    const field = form.fields['username'] as Field
     await wrapper.find('input').trigger('focus')
     expect(field.active).toBe(true)
 
@@ -697,7 +699,7 @@ describe('schema 驱动的字段渲染', () => {
 
   test('schema 变化后创建新字段并卸载旧字段', async () => {
     const form = createForm()
-    let schema: any = {
+    let schema: ISchema = {
       type: 'object',
       properties: {
         a: { type: 'string', component: 'Input' },
@@ -705,7 +707,7 @@ describe('schema 驱动的字段渲染', () => {
     }
     const wrapper = mountWithForm(form, () => <SchemaField components={components} schema={schema} />)
 
-    const first = form.fields['a'] as any
+    const first = form.fields['a'] as Field
     expect(first.mounted).toBe(true)
 
     schema = {
@@ -720,7 +722,7 @@ describe('schema 驱动的字段渲染', () => {
     await nextTick()
 
     expect(first.unmounted).toBe(true)
-    expect((form.fields['b'] as any)?.displayName).toBe('Field')
+    expect((form.fields['b'] as Field)?.displayName).toBe('Field')
     expect(wrapper.find('input').element.getAttribute('data-testid')).toBe('b')
   })
 })
@@ -737,9 +739,9 @@ describe('边界与降级渲染', () => {
             partial: {
               type: 'string',
               component: 'SlotViewer',
-              content: { label: null, default: 5 } as any,
+              content: { label: null, default: 5 },
             },
-            numeric: { type: 'string', component: 'SlotViewer', content: 123 as any },
+            numeric: { type: 'string', component: 'SlotViewer', content: 123 },
           },
         }}
       />
@@ -768,15 +770,19 @@ describe('边界与降级渲染', () => {
       setup() {
         return () =>
           h(FormProvider, { form }, () =>
-            h(ReactiveField as any, { fieldProps: { name: 'directContent' } }, {
-              default: undefined,
-            } as any)
+            h(
+              ReactiveField,
+              { fieldProps: { name: 'directContent' } },
+              {
+                default: () => undefined,
+              }
+            )
           )
       },
     })
     const wrapper = mount(Direct)
 
-    const field = form.fields['directContent'] as any
+    const field = form.fields['directContent'] as unknown as { component: unknown; content: unknown }
     field.component = Viewer
     field.content = FnContent
     await nextTick()
@@ -808,7 +814,7 @@ describe('边界与降级渲染', () => {
     ))
 
     expect(wrapper.findAll('input')).toHaveLength(2)
-    expect((form.fields['obj'] as any).displayName).toBe('ObjectField')
+    expect((form.fields['obj'] as ObjectField).displayName).toBe('ObjectField')
   })
 
   test('object 无子属性时不渲染内容', () => {
@@ -818,7 +824,7 @@ describe('边界与降级渲染', () => {
     ))
 
     expect(wrapper.find('input').exists()).toBe(false)
-    expect((form.fields['blank'] as any).displayName).toBe('ObjectField')
+    expect((form.fields['blank'] as ObjectField).displayName).toBe('ObjectField')
   })
 
   test('object 无子属性且 content 默认插槽为空时渲染为空', () => {
@@ -829,7 +835,7 @@ describe('边界与降级渲染', () => {
         schema={{
           type: 'object',
           properties: {
-            blank: { type: 'object', content: { default: [] } as any },
+            blank: { type: 'object', content: { default: [] } },
           },
         }}
       />
@@ -903,7 +909,7 @@ describe('边界与降级渲染', () => {
 
     expect(wrapper.find('input').attributes('placeholder')).toBe('P')
 
-    const field = form.fields['a'] as any
+    const field = form.fields['a'] as Field
     field.decoratorProps = undefined
     field.componentProps = undefined
     await nextTick()
@@ -943,14 +949,14 @@ describe('边界与降级渲染', () => {
     expect(onFocus).toHaveBeenCalled()
     expect(onBlur).toHaveBeenCalled()
 
-    const field = form.fields['v'] as any
+    const field = form.fields['v'] as VoidField
     expect(field.displayName).toBe('VoidField')
-    expect(field.value).toBeUndefined()
+    expect((field as unknown as { value?: unknown }).value).toBeUndefined()
   })
 
   test('同名字段 schema 更新时触发字段重建逻辑', async () => {
     const form = createForm()
-    let schema: any = {
+    let schema: ISchema = {
       type: 'object',
       properties: {
         a: { type: 'string', component: 'Input' },
@@ -987,9 +993,13 @@ describe('边界与降级渲染', () => {
       setup() {
         return () =>
           h(FormProvider, { form }, () =>
-            h(ReactiveField as any, { fieldType: null, fieldProps: null } as any, {
-              default: () => undefined,
-            })
+            h(
+              ReactiveField,
+              { fieldType: null as unknown as string, fieldProps: null as unknown as object },
+              {
+                default: () => undefined,
+              }
+            )
           )
       },
     })
@@ -1006,10 +1016,10 @@ describe('边界与降级渲染', () => {
     })
     const FnMapped = connect(
       Anon,
-      mapProps((props: any) => ({ ...props, title: 'fn-title' }))
+      mapProps((props: Record<string, unknown>) => ({ ...props, title: 'fn-title' }))
     )
     const SkipMapped = connect(Anon, mapProps({ placeholder: 'placeholder' }))
-    const BoolMapped = connect(Anon, mapProps({ title: false } as any))
+    const BoolMapped = connect(Anon, mapProps({ title: false }))
     // 匿名组件的 mapReadPretty 使用降级组件名
     connect(
       Anon,
@@ -1050,14 +1060,14 @@ describe('数组字段图变更后的字段重绑定', () => {
   const IndexArrayList = defineComponent({
     name: 'IndexArrayList',
     setup() {
-      const fieldRef = useField()
+      const fieldRef = useField<ArrayField>()
       const schemaRef = useFieldSchema()
       return () => {
-        const field = fieldRef.value as any
-        const items = (schemaRef.value as any)?.items
+        const field = fieldRef.value
+        const items = schemaRef.value?.items
         return (
           <div class="index-array">
-            {(field.value ?? []).map((_item: any, index: number) => (
+            {(field.value ?? []).map((_item, index: number) => (
               <div key={index}>
                 <RecursionField schema={items} name={index} basePath={field.address} />
               </div>
@@ -1091,24 +1101,24 @@ describe('数组字段图变更后的字段重绑定', () => {
       />
     ))
     const readValues = () => wrapper.findAll('input').map(input => (input.element as HTMLInputElement).value)
-    const arrayField = form.query('users').take() as any
+    const arrayField = form.query('users').take() as ArrayField
 
     expect(readValues()).toEqual(['a', 'b', 'c'])
 
-    arrayField.remove(0)
+    void arrayField.remove(0)
     await nextTick()
     expect(readValues()).toEqual(['b', 'c'])
 
     // 重绑定后的第一行应写入 users.0，而不是已销毁的旧字段
     await wrapper.findAll('input')[0].setValue('b2')
-    expect((form.values as any).users).toEqual([{ name: 'b2' }, { name: 'c' }])
+    expect(form.values.users).toEqual([{ name: 'b2' }, { name: 'c' }])
 
-    arrayField.unshift({ name: 'x' })
+    void arrayField.unshift({ name: 'x' })
     await nextTick()
     expect(readValues()).toEqual(['x', 'b2', 'c'])
 
     await wrapper.findAll('input')[1].setValue('b3')
-    expect((form.values as any).users).toEqual([{ name: 'x' }, { name: 'b3' }, { name: 'c' }])
+    expect(form.values.users).toEqual([{ name: 'x' }, { name: 'b3' }, { name: 'c' }])
     wrapper.unmount()
   })
 })

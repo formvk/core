@@ -60,8 +60,8 @@ const form = createForm({
   values: { plan: 'free', seats: 3, members: [] },
   effects() {
     onFieldValueChange('plan', (_field, form) => {
-      form.validate('seats')
-      form.validate('members')
+      void form.validate('seats')
+      void form.validate('members')
     })
   },
 })

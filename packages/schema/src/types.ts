@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- schema 公开类型定义：ISchema 的 data/default/value/content/component 等字段值由用户 schema 任意指定，SchemaEnum/SchemaReaction 的索引签名承载第三方扩展，IRecord/IValues 的泛型默认值 any 是 reactions 推断的占位；Stringify 等递归条件类型以任意函数签名为分支。收窄为 unknown 会改变 ISchema 的公开契约并让 reactions 值推断退化 */
 import type { FieldValidator, Form, FormPathPattern, GeneralField, IGeneralFieldState } from '@formvk/core'
 import type { IAutorun, ShallowRef } from '@formvk/reactive'
 
@@ -158,7 +159,7 @@ export type TScope<
 export interface IFieldStateSetterOptions {
   field: GeneralField
   target?: FormPathPattern
-  request: ISchemaFieldUpdateRequest
+  request?: ISchemaFieldUpdateRequest
   runner?: string
   scope?: Record<string, any>
 }

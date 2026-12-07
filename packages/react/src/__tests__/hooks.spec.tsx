@@ -24,7 +24,8 @@ describe('hooks', () => {
       const form = useForm()
       const field = useField()
       const schema = useFieldSchema()
-      return <div className="empty-probe">{`${String(form)}-${String(field)}-${String(schema)}`}</div>
+      const empty = form === undefined && field === undefined && schema === undefined
+      return <div className="empty-probe">{empty ? 'undefined-undefined-undefined' : 'defined'}</div>
     }
 
     const view = render(<EmptyProbe />)
@@ -133,7 +134,7 @@ describe('hooks', () => {
 
     const view = render(
       <FormContext.Provider value={form}>
-        <FieldContext.Provider value={objectField as any}>
+        <FieldContext.Provider value={objectField}>
           <ParentProbe />
         </FieldContext.Provider>
       </FormContext.Provider>
@@ -142,7 +143,7 @@ describe('hooks', () => {
 
     view.rerender(
       <FormContext.Provider value={form}>
-        <FieldContext.Provider value={plainField as any}>
+        <FieldContext.Provider value={plainField}>
           <ParentProbe />
         </FieldContext.Provider>
       </FormContext.Provider>

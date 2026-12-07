@@ -2,7 +2,7 @@ import { Heart, LifeCycle } from '../models'
 
 test('buildLifeCycles 忽略非 LifeCycle 项', () => {
   const heart = new Heart({
-    lifecycles: [{} as any, [{}], 123],
+    lifecycles: [{}, [{}], 123] as unknown as LifeCycle[],
   })
   expect(heart.lifecycles.length).toEqual(0)
 })

@@ -1,5 +1,6 @@
 import { compile, patchCompile, patchSchemaCompile, registerCompiler, shallowCompile, silent } from '../compiler'
 import { Schema } from '../schema'
+import type { ISchema } from '../types'
 
 test('compile', () => {
   expect(compile('{{123}}xx')).toEqual('{{123}}xx')
@@ -19,7 +20,7 @@ test('compile', () => {
   ).toEqual({
     array: [123],
   })
-  const date: any = new Date()
+  const date = new Date() as Date & { expression?: string }
   date['expression'] = '{{123}}'
   const compiledDate = compile(date)
   expect(compiledDate).toEqual(date)
@@ -79,10 +80,10 @@ test('compile', () => {
   expect(compiledToJSONable).toEqual(toJSONable)
   expect(compiledToJSONable['expression']).toEqual('{{123}}')
 
-  const circularRef: any = {
+  const circularRef: { expression: string; self?: unknown } = {
     expression: '{{123}}',
   }
-  circularRef['self'] = circularRef
+  circularRef.self = circularRef
 
   const compiledCircularRef = compile(circularRef)
   expect(compiledCircularRef['expression']).toEqual(123)
@@ -128,7 +129,7 @@ test('patchCompile', () => {
     dataSource: [22],
   }
   patchCompile(
-    targetState as any,
+    targetState,
     {
       title: '132',
       description: '{{"Hello world"}}',
@@ -146,7 +147,7 @@ test('patchCompile', () => {
 
 test('patchCompile keeps state keys containing path syntax characters', () => {
   const onChange = () => {}
-  const targetState: any = { componentProps: {} }
+  const targetState: { componentProps: Record<string, unknown> } = { componentProps: {} }
   patchCompile(targetState, { componentProps: { 'onUpdate:modelValue': onChange } }, {})
 
   expect(targetState.componentProps['onUpdate:modelValue']).toBe(onChange)
@@ -154,11 +155,11 @@ test('patchCompile keeps state keys containing path syntax characters', () => {
 })
 
 test('patchCompile writes nested componentProps state', () => {
-  const targetState: any = { componentProps: {} }
+  const targetState: { componentProps: { options?: Array<{ label?: string }> } } = { componentProps: {} }
   patchCompile(targetState, { componentProps: { options: [{ label: '{{"a"}}' }] } }, {})
 
   expect(Array.isArray(targetState.componentProps.options)).toBe(true)
-  expect(targetState.componentProps.options[0].label).toBe('a')
+  expect(targetState.componentProps.options?.[0].label).toBe('a')
 })
 
 test('patchSchemaCompile', () => {
@@ -168,7 +169,7 @@ test('patchSchemaCompile', () => {
     dataSource: [22],
   }
   patchSchemaCompile(
-    targetState as any,
+    targetState,
     {
       title: '132',
       description: '{{"Hello world"}}',
@@ -197,10 +198,10 @@ test('patchSchemaCompile', () => {
 })
 
 test('patchSchemaCompile demand un initialized', () => {
-  function setValidatorRule(name: string, value: any) {
+  function setValidatorRule(name: string, value: unknown) {
     targetState[name] = value
   }
-  const targetState: any = {
+  const targetState: Record<string, unknown> = {
     title: '',
     description: '',
     dataSource: [22],
@@ -223,7 +224,7 @@ test('patchSchemaCompile demand un initialized', () => {
         },
       },
       version: '1.2.3',
-    } as any,
+    } as unknown as ISchema,
     {},
     true
   )
@@ -243,7 +244,7 @@ test('patchSchemaCompile demand un initialized', () => {
 })
 
 test('patchSchemaCompile demand initialized keeps static keys', () => {
-  const targetState: any = {
+  const targetState: Record<string, unknown> = {
     initialized: true,
     title: '',
     description: '',
@@ -270,7 +271,7 @@ test('patchSchemaCompile demand initialized keeps static keys', () => {
 })
 
 test('patchSchemaCompile validator expression', () => {
-  const targetState: any = {
+  const targetState: Record<string, unknown> = {
     title: '',
     validator: [],
   }
@@ -296,7 +297,7 @@ test('patchSchemaCompile validator expression', () => {
     validator: [{ remoteCheckUniq: 888 }],
   })
 
-  const targetOmitState: any = {
+  const targetOmitState: Record<string, unknown> = {
     title: '',
     validator: [],
   }
@@ -345,5 +346,5 @@ test('registerCompiler', () => {
   ).toEqual({
     array: ['compiled'],
   })
-  registerCompiler(null as any)
+  registerCompiler(null as unknown as Parameters<typeof registerCompiler>[0])
 })

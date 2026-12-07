@@ -131,11 +131,11 @@ test('onFormInputChange', () => {
   expect(inputChange).not.toHaveBeenCalled()
   expect(valuesChange).toHaveBeenCalledTimes(1)
 
-  field.onInput('123')
+  void field.onInput('123')
   expect(inputChange).toHaveBeenCalled()
   expect(valuesChange).toHaveBeenCalledTimes(1)
 
-  field.onInput('321')
+  void field.onInput('321')
   expect(inputChange).toHaveBeenCalledTimes(2)
   expect(valuesChange).toHaveBeenCalledTimes(2)
 })
@@ -228,7 +228,7 @@ test('onFormSubmit', async () => {
   expect(submitValidateSuccess).not.toHaveBeenCalled()
   expect(submitValidateEnd).toHaveBeenCalledTimes(1)
 
-  field.onInput('123')
+  void field.onInput('123')
   try {
     await form.submit()
   } catch {}
@@ -268,7 +268,7 @@ test('onFormValidate', async () => {
   expect(validateFailed).toHaveBeenCalledTimes(1)
   expect(validateSuccess).not.toHaveBeenCalled()
 
-  field.onInput('123')
+  void field.onInput('123')
   try {
     await form.validate()
   } catch {}
@@ -330,7 +330,7 @@ test('onFieldChange', async () => {
   expect(fieldChange).toHaveBeenCalledTimes(1)
   field.setValue('123')
   expect(fieldChange).toHaveBeenCalledTimes(2)
-  field.onInput('321')
+  void field.onInput('321')
   expect(fieldChange).toHaveBeenCalledTimes(3)
   field.setLoading(true)
   await sleep(150)
@@ -373,7 +373,7 @@ test('onFieldInitialValueChange/onFieldValueChange/onFieldInputValueChange', () 
   expect(fieldInitialValueChange).toHaveBeenCalledTimes(1)
   expect(fieldInputValueChange).not.toHaveBeenCalled()
 
-  field.onInput('321')
+  void field.onInput('321')
   expect(fieldValueChange).toHaveBeenCalledTimes(3)
   expect(fieldInitialValueChange).toHaveBeenCalledTimes(1)
   expect(fieldInputValueChange).toHaveBeenCalledTimes(1)
@@ -545,9 +545,9 @@ test('effect context', async () => {
   const context = createEffectContext<number>()
   const context2 = createEffectContext<number>()
   const context3 = createEffectContext<number>(123)
-  let results: any
-  let error: any
-  let error2: any
+  let results: number | undefined
+  let error: unknown
+  let error2: unknown
   function consumer() {
     results = context.consume()
   }

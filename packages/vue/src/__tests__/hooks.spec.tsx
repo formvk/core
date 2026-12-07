@@ -1,6 +1,8 @@
+import type { GeneralField } from '@formvk/core'
 import { onFieldValueChange } from '@formvk/core'
 import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick, provide, shallowRef } from 'vue'
+import type { Ref } from 'vue'
 
 import {
   FormProvider,
@@ -24,9 +26,10 @@ describe('hooks', () => {
         const form = useForm()
         const field = useField()
         const schema = useFieldSchema()
-        return () => (
-          <div class="empty-probe">{`${String(form.value)}-${String(field.value)}-${String(schema.value)}`}</div>
-        )
+        return () => {
+          const empty = form.value === undefined && field.value === undefined && schema.value === undefined
+          return <div class="empty-probe">{empty ? 'undefined-undefined-undefined' : 'defined'}</div>
+        }
       },
     })
 
@@ -140,7 +143,7 @@ describe('hooks', () => {
 
   test('useParentForm 响应字段引用替换', async () => {
     const form = createForm()
-    const fieldRef = shallowRef<any>()
+    const fieldRef = shallowRef<GeneralField | undefined>()
 
     const ParentProbe = defineComponent({
       name: 'ParentProbe',
@@ -154,7 +157,7 @@ describe('hooks', () => {
       defineComponent({
         setup() {
           provide(FormSymbol, shallowRef(form))
-          provide(FieldSymbol, fieldRef)
+          provide(FieldSymbol, fieldRef as Ref<GeneralField>)
           return () => <ParentProbe />
         },
       })
@@ -197,11 +200,14 @@ describe('hooks', () => {
   })
 
   test('useAttach 目标置空时不报错', async () => {
-    const targetRef = shallowRef<any>({ onMount: vi.fn(), onUnmount: vi.fn() })
+    const targetRef = shallowRef<{ onMount: () => void; onUnmount: () => void } | undefined>({
+      onMount: vi.fn(),
+      onUnmount: vi.fn(),
+    })
     const DetachProbe = defineComponent({
       name: 'DetachProbe',
       setup() {
-        useAttach(targetRef)
+        useAttach(targetRef as Ref<{ onMount: () => void; onUnmount: () => void }>)
         return () => <div class="detach-probe" />
       },
     })

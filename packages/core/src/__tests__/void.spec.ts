@@ -11,7 +11,7 @@ test('创建虚拟字段', () => {
   expect(field.path.toString()).toEqual('void')
   expect(field.title).toEqual('虚拟字段')
   expect(field.initialized).toBeTruthy()
-  expect((field as any).value).toBeUndefined()
+  expect((field as unknown as { value?: unknown }).value).toBeUndefined()
   expect(form.createVoidField({ name: '' })).toBeUndefined()
 })
 
@@ -82,7 +82,7 @@ test('设置与读取虚拟字段状态', () => {
   expect(field.display).toEqual('none')
   expect(field.getState(state => state.title)).toEqual('标题')
 
-  const state: any = field.getState()
+  const state = field.getState() as unknown as { address: string; path: string; display: string }
   expect(state.address).toEqual('void')
   expect(state.path).toEqual('void')
   expect(state.display).toEqual('none')

@@ -1,7 +1,8 @@
 import { createFragment } from '../fragment'
+import type { SchemaPropertiesInput } from '../fragment-types'
 import type { ISchema } from '../types'
 
-type LooseMap = Record<string, any>
+type LooseMap = Record<string, unknown>
 
 describe('createFragment', () => {
   test('field', () => {
@@ -102,7 +103,7 @@ describe('createFragment', () => {
       plain: { type: 'number' },
       empty: null,
       missing: undefined,
-    } as any)()
+    } as unknown as SchemaPropertiesInput)()
     expect(schema.properties).toEqual({
       name: { type: 'string' },
       plain: { type: 'number' },
@@ -346,7 +347,7 @@ describe('createFragment', () => {
   test('proxy helpers', () => {
     const f = createFragment()
     expect(JSON.stringify(f)).toBe('{}')
-    expect((f as any).then).toBeUndefined()
+    expect((f as unknown as Record<string, unknown>).then).toBeUndefined()
     expect(typeof f.Field).toBe('function')
   })
 
@@ -383,7 +384,7 @@ describe('createFragment', () => {
     // base 构造器不走动态分发
     expect(f.Object({})()).toEqual({ type: 'object', properties: {} })
     // 非字符串 key 走 Reflect，不产生动态构造器
-    expect((f as any)[Symbol.iterator]).toBeUndefined()
+    expect((f as unknown as Record<symbol, unknown>)[Symbol.iterator]).toBeUndefined()
   })
 
   test('dev warning: same name in void and array lists, array wins', () => {

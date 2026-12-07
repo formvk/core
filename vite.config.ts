@@ -47,6 +47,22 @@ export default defineConfig({
     },
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     options: { typeAware: true, typeCheck: true },
+    overrides: [
+      {
+        // 测试与文档示例用 void 标记仅引用/类型探针表达式，这些位置并非真实副作用调用
+        files: ['**/__tests__/**', 'docs/snippets/**'],
+        rules: {
+          'typescript/no-meaningless-void-operator': 'off',
+        },
+      },
+      {
+        // 表达式对象重写了 toString，测试需要字符串化其返回值
+        files: ['packages/schema/src/__tests__/expression.spec.ts'],
+        rules: {
+          'typescript/no-base-to-string': 'off',
+        },
+      },
+    ],
   },
   staged: {
     '*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}': ['vp lint --fix', 'vp fmt'],

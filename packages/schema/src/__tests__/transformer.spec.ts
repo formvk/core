@@ -1,4 +1,4 @@
-import type { IFieldFactoryProps } from '@formvk/core'
+import type { Field, IFieldFactoryProps, JSXComponent } from '@formvk/core'
 import { createForm } from '@formvk/core'
 import { isReactive } from '@formvk/reactive'
 
@@ -15,15 +15,15 @@ function getFormAndFields(
   field2SchemaProps: Omit<ISchema, 'name'> = {},
   options: ISchemaTransformerOptions = {}
 ) {
-  const filed1Schema: IFieldFactoryProps<any, any> = new Schema({
+  const filed1Schema: IFieldFactoryProps<JSXComponent, JSXComponent> = new Schema({
     name: 'field1',
     ...field1SchemaProps,
-  } as any).toFieldProps(options)
+  } as unknown as ISchema).toFieldProps(options)
 
-  const filed2Schema: IFieldFactoryProps<any, any> = new Schema({
+  const filed2Schema: IFieldFactoryProps<JSXComponent, JSXComponent> = new Schema({
     name: 'field2',
     ...field2SchemaProps,
-  } as any).toFieldProps(options)
+  } as unknown as ISchema).toFieldProps(options)
 
   const form = createForm()
   const field1 = form.createField(filed1Schema)!
@@ -288,7 +288,7 @@ test('userReactions without target(runner)', () => {
   )
 
   expect(mockFn).toBeCalledTimes(1)
-  expect((field1 as any).__target__).toBe(null)
+  expect((field1 as unknown as { __target__?: unknown }).__target__).toBe(null)
 })
 
 test('userReactions with condition', () => {
@@ -328,7 +328,7 @@ test('userReactions with condition(wrong type)', () => {
     {
       value: field1Value,
       reactions: {
-        dependencies: 'value' as any,
+        dependencies: 'value' as unknown as string[],
         fulfill: {
           run: 'mockFn($deps, $dependencies)',
         },
@@ -364,7 +364,7 @@ test('userReactions with condition(array)', () => {
         dependencies: [
           'field2',
           {
-            name: 1 as any,
+            name: 1 as unknown as string,
             source: 'field1',
           },
           {
@@ -463,7 +463,7 @@ test('userReactions with function type', () => {
   const componentProps = {
     prop: 1,
   }
-  let reactiveValue: any = {}
+  let reactiveValue: unknown = {}
   const { field1 } = getFormAndFields({
     reactions: (field, baseScope) => {
       baseScope.$props(componentProps)
@@ -476,11 +476,11 @@ test('userReactions with function type', () => {
 })
 
 test('$reactive 不传 deps 时跨重跑复用实例', () => {
-  const instances: any[] = []
+  const instances: unknown[] = []
   const { field1 } = getFormAndFields({
     default: 'a',
     reactions: (field, baseScope) => {
-      const dep = (field as any).value
+      const dep = (field as Field).value
       instances.push(baseScope.$reactive({ dep }))
     },
   })
@@ -494,12 +494,12 @@ test('$reactive 不传 deps 时跨重跑复用实例', () => {
 })
 
 test('$shallow/$shallowRef 提供浅响应式对象与引用', () => {
-  const shallowInstances: any[] = []
-  const refs: any[] = []
+  const shallowInstances: unknown[] = []
+  const refs: Array<{ value: unknown }> = []
   const { field1 } = getFormAndFields({
     default: 'a',
     reactions: (field, baseScope) => {
-      const dep = (field as any).value
+      const dep = (field as Field).value
       shallowInstances.push(baseScope.$shallow({ dep }))
       refs.push(baseScope.$shallowRef(dep))
     },
@@ -515,14 +515,14 @@ test('$shallow/$shallowRef 提供浅响应式对象与引用', () => {
 })
 
 test('userReactions 的 $reactive/$memo/$effect 支持 deps', async () => {
-  const instances: any[] = []
+  const instances: unknown[] = []
   const memoValues: number[] = []
   const effectRuns: string[] = []
   let memoRuns = 0
   const { field1 } = getFormAndFields({
     default: 'a',
     reactions: (field, baseScope) => {
-      const dep = (field as any).value
+      const dep = (field as Field).value
       instances.push(baseScope.$reactive({ dep }, [dep]))
       memoValues.push(
         baseScope.$memo(() => {
@@ -577,22 +577,22 @@ test('userReactions with $lookup $record $records $index', () => {
   const field0aSchema = new Schema({
     name: 'array.0.a',
     reactions: `{{$self.title = $record.b}}`,
-  } as any).toFieldProps({})
+  } as unknown as ISchema).toFieldProps({})
 
   const field0bSchema = new Schema({
     name: 'array.0.b',
     reactions: '{{$self.title = $lookup.array[0].a}}',
-  } as any).toFieldProps({})
+  } as unknown as ISchema).toFieldProps({})
 
   const field1aSchema = new Schema({
     name: 'array.1.a',
     reactions: '{{$self.title = $records[$index].b}}',
-  } as any).toFieldProps({})
+  } as unknown as ISchema).toFieldProps({})
 
   const field1bSchema = new Schema({
     name: 'array.1.b',
     reactions: `{{$self.title = $record.$lookup.array[$record.$index].a}}`,
-  } as any).toFieldProps({})
+  } as unknown as ISchema).toFieldProps({})
 
   const field0a = attach(form.createField(field0aSchema))
   const field0b = attach(form.createField(field0bSchema))
@@ -619,12 +619,12 @@ test('userReactions with primary type record', () => {
   const field0Schema = new Schema({
     name: 'array.0',
     reactions: `{{$self.title = $record}}`,
-  } as any).toFieldProps({})
+  } as unknown as ISchema).toFieldProps({})
 
   const field1Schema = new Schema({
     name: 'array.1',
     reactions: '{{$self.title = $record}}',
-  } as any).toFieldProps({})
+  } as unknown as ISchema).toFieldProps({})
 
   form.createArrayField({
     name: 'array',

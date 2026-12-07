@@ -92,8 +92,8 @@ export type DestructorRules = DestructorRule[]
 export type Segments = Array<string | number>
 
 export function isType<T>(type: string) {
-  return (obj: any): obj is T => {
-    return obj && obj.type === type
+  return (obj: unknown): obj is T => {
+    return typeof obj === 'object' && obj !== null && (obj as { type?: string }).type === type
   }
 }
 
@@ -122,10 +122,10 @@ export const isArrayPattern = isType<ArrayPatternNode>('ArrayPattern')
 export type KeyType = string | number | symbol
 
 export type IAccessors = {
-  get?: (source: any, key: KeyType) => any
-  set?: (source: any, key: KeyType, value: any) => any
-  has?: (source: any, key: KeyType) => boolean
-  delete?: (source: any, key: KeyType) => any
+  get?: (source: unknown, key: KeyType) => unknown
+  set?: (source: unknown, key: KeyType, value: unknown) => unknown
+  has?: (source: unknown, key: KeyType) => boolean
+  delete?: (source: unknown, key: KeyType) => unknown
 }
 
 export type IRegistry = {

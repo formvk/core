@@ -11,7 +11,7 @@ test('create lifecycle', () => {
   expect(handler1).toHaveBeenCalledTimes(2)
   expect(handler1).toHaveBeenCalledWith({ type: 'event11', payload: 'payload1' }, undefined)
 
-  const context: any = {}
+  const context: Record<string, unknown> = {}
   lifecycle1.notify('event12', 'payload11', context)
   expect(handler1).toHaveBeenCalledTimes(3)
   expect(handler1).toHaveBeenCalledWith({ type: 'event12', payload: 'payload11' }, context)

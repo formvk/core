@@ -27,7 +27,7 @@ test('isObservable 不认可纯 Vue 响应式对象', () => {
 test('toJS 把 reactive 深拷贝为普通对象并断开 Vue 代理', () => {
   const state = reactive({ a: 1, nested: { b: 2 }, list: [1, { c: 3 }] })
 
-  const result: any = toJS(state)
+  const result = toJS(state)
 
   expect(result).not.toBe(state)
   expect(result).toEqual({ a: 1, nested: { b: 2 }, list: [1, { c: 3 }] })
@@ -42,7 +42,7 @@ test('toJS 把 reactive 深拷贝为普通对象并断开 Vue 代理', () => {
 test('toJS 对多层嵌套与 reactive 数组逐层脱代理', () => {
   const state = reactive({ l1: { l2: { l3: { value: 1 } } }, rows: [{ id: 1 }, { id: 2 }] })
 
-  const result: any = toJS(state)
+  const result = toJS(state)
 
   expect(result.l1.l2.l3).toEqual({ value: 1 })
   expect(isReactive(result.l1.l2.l3)).toBe(false)
@@ -52,11 +52,11 @@ test('toJS 对多层嵌套与 reactive 数组逐层脱代理', () => {
 })
 
 test('toJS 处理 reactive 循环引用时不抛错并断开代理', () => {
-  const raw: any = { a: 1 }
+  const raw: { a: number; self?: unknown } = { a: 1 }
   raw.self = raw
   const state = reactive(raw)
 
-  const result: any = toJS(state)
+  const result = toJS(state)
 
   expect(result.a).toBe(1)
   expect(result.self).toBe(raw)
@@ -77,7 +77,7 @@ test('toJS 对非对象与普通对象原样返回', () => {
 test('toJS 把 observable 深拷贝为不可观察的普通对象', () => {
   const state = observable({ a: 1, nested: { b: 2 }, list: [1, { c: 3 }] })
 
-  const result: any = toJS(state)
+  const result = toJS(state)
 
   expect(result).toEqual({ a: 1, nested: { b: 2 }, list: [1, { c: 3 }] })
   expect(isObservable(result)).toBe(false)
@@ -86,11 +86,11 @@ test('toJS 把 observable 深拷贝为不可观察的普通对象', () => {
 })
 
 test('toJS 处理循环引用时不抛错并断开代理', () => {
-  const raw: any = { a: 1 }
+  const raw: { a: number; self?: unknown } = { a: 1 }
   raw.self = raw
   const state = observable(raw)
 
-  const result: any = toJS(state)
+  const result = toJS(state)
 
   expect(result.a).toBe(1)
   expect(result.self).toBe(raw)
@@ -131,14 +131,14 @@ test('contains 对内层 Vue 代理与外层代理做归一化匹配', () => {
 
 test('contains 在菱形父子关系的 BFS 中跳过已访问节点', () => {
   const shared = { mark: 1 }
-  const middle: any = { a: {}, b: {} }
+  const middle: { a: { child?: unknown }; b: { child?: unknown } } = { a: {}, b: {} }
   middle.a.child = shared
   middle.b.child = shared
   const state = observable({ deep: middle })
 
   // 触发两条路径上的懒代理与父子登记，shared 拥有两个兄弟父节点
-  state.deep.a.child
-  state.deep.b.child
+  void state.deep.a.child
+  void state.deep.b.child
 
   expect(contains(state, state.deep.a.child)).toBe(true)
   expect(contains(state, state.deep.b.child)).toBe(true)

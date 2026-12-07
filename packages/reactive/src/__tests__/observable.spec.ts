@@ -54,7 +54,7 @@ test('不代理不可代理的值', () => {
 test('解包 ref 但不代理', () => {
   const count = ref(1)
   const double = computed(() => count.value * 2)
-  const state: any = observable({ count, double })
+  const state = observable({ count, double }) as unknown as Record<string, number>
 
   expect(state.count).toBe(1)
   expect(state.double).toBe(2)
@@ -103,7 +103,7 @@ test('registerSkip 可注册多个跳过判定并支持销毁', () => {
   const custom = { __custom: true, nested: { count: 1 } }
 
   const disposeWidget = registerSkip(value => value instanceof Widget)
-  const disposeCustom = registerSkip(value => (value as any).__custom === true)
+  const disposeCustom = registerSkip(value => (value as { __custom?: boolean }).__custom === true)
 
   const state = observable({ widget, custom })
 
@@ -125,7 +125,9 @@ test('observable 忽略不支持的装饰器类型', () => {
     return 1
   }
 
-  expect((observable as any)(getter, { kind: 'getter' })).toBe(getter)
+  const callObservable = observable as unknown as (value: unknown, context: { kind: string }) => unknown
+
+  expect(callObservable(getter, { kind: 'getter' })).toBe(getter)
 })
 
 test('observable 的读取与写入接入 Vue 响应式', () => {

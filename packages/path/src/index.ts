@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 路径读写需对任意用户数据动态下标访问、赋值与删除，公开 getIn/setIn/ensureIn 等签名必须保持 any 才能兼容既有调用方，无法用固定结构类型表达 */
 import {
   deleteInByDestructor,
   existInByDestructor,
@@ -14,11 +15,11 @@ const pathCache = new Map()
 
 const isMatcher = Symbol('PATH_MATCHER')
 
-function isMatcherFunction(val: any): val is MatcherFunction {
+function isMatcherFunction(val: unknown): val is MatcherFunction {
   return isFn(val) && (val as { [isMatcher]?: boolean })[isMatcher] === true
 }
 
-function isValid(val: any) {
+function isValid(val: unknown): boolean {
   return val !== undefined && val !== null
 }
 
@@ -46,14 +47,13 @@ function isSimplePath(val: string) {
   )
 }
 
-function isAssignable(val: any) {
+function isAssignable(val: unknown): boolean {
   return typeof val === 'object' || typeof val === 'function'
 }
 
-function isNumberIndex(val: any) {
+function isNumberIndex(val: unknown) {
   return isStr(val) ? /^\d+$/.test(val) : isNum(val)
 }
-
 function getIn(segments: Segments, source: any) {
   for (let i = 0; i < segments.length; i++) {
     const index = segments[i]
@@ -124,8 +124,6 @@ function deleteIn(segments: Segments, source: any) {
   }
 }
 
-const hasOwnProperty = Object.prototype.hasOwnProperty
-
 function existIn(segments: Segments, source: any, start: number | Path) {
   if (start instanceof Path) {
     start = start.length
@@ -135,7 +133,7 @@ function existIn(segments: Segments, source: any, start: number | Path) {
     const rules = getDestructor(index as string)
     if (!rules) {
       if (i === segments.length - 1) {
-        return hasOwnProperty.call(source, index)
+        return Object.prototype.hasOwnProperty.call(source, index)
       }
 
       if (!isValid(source) || !isAssignable(source)) return false
@@ -270,6 +268,13 @@ function parseString(source: any): any {
   return source
 }
 
+interface IMatchCacheRecord {
+  matched: boolean
+  record?: { score: number }
+}
+
+type MatchCacheValue = boolean | IMatchCacheRecord
+
 export class Path {
   public entire: string | RegExp
   public segments: Segments
@@ -280,8 +285,8 @@ export class Path {
   public haveExcludePattern: boolean
   public matchScore = 0
   public tree: Node
-  private matchCache: any
-  private includesCache: any
+  private matchCache: Map<string | RegExp, MatchCacheValue>
+  private includesCache: Map<string | RegExp, boolean>
 
   constructor(input: Pattern, base?: Pattern) {
     const {
@@ -359,14 +364,14 @@ export class Path {
     return new Path(segments_)
   }
 
-  forEach = (callback: (key: string | number) => any) => {
+  forEach = (callback: (key: string | number) => void) => {
     if (this.isMatchPattern || this.isRegExp) {
       throw new Error(`${this.entire} cannot be each`)
     }
     this.segments.forEach(callback)
   }
 
-  map = (callback: (key: string | number) => any) => {
+  map = <T>(callback: (key: string | number) => T) => {
     if (this.isMatchPattern || this.isRegExp) {
       throw new Error(`${this.entire} cannot be map`)
     }
@@ -425,12 +430,15 @@ export class Path {
     const path = Path.parse(pattern)
     const cache = this.matchCache.get(path.entire)
     if (cache !== undefined) {
-      if (cache.record && cache.record.score !== undefined) {
-        this.matchScore = cache.record.score
+      if (typeof cache !== 'boolean') {
+        if (cache.record && cache.record.score !== undefined) {
+          this.matchScore = cache.record.score
+        }
+        return cache.matched
       }
-      return cache.matched
+      return cache
     }
-    const cacheWith = (value: any) => {
+    const cacheWith = <T extends MatchCacheValue>(value: T): T => {
       this.matchCache.set(path.entire, value)
       return value
     }
@@ -527,7 +535,7 @@ export class Path {
     return !!(isStr(target) || isArr(target) || isRegExp(target) || isMatcherFunction(target))
   }
 
-  static transform<T>(pattern: Pattern, regexp: string | RegExp, callback: (...args: string[]) => T): any {
+  static transform<T>(pattern: Pattern, regexp: string | RegExp, callback: (...args: string[]) => T): T | string {
     return Path.parse(pattern).transform(regexp, callback)
   }
 
@@ -544,7 +552,7 @@ export class Path {
       return Path.parse(path.path)
     } else {
       const key_ = base ? Path.parse(base) : ''
-      const key = `${path}:${key_}`
+      const key = `${String(path)}:${String(key_)}`
       const found = pathCache.get(key)
       if (found) {
         return found

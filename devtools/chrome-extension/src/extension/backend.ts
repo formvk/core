@@ -7,30 +7,36 @@ import { HOOK_NAME, INJECT_SOURCE } from '../shared/messages'
  * 该入口会被打包成零 import 的 IIFE，因此不能依赖任何 npm 包。
  */
 
-const serializeObject = (obj: any) => {
-  const seens = new WeakMap()
-  const serialize = (value: any): any => {
+const serializeObject = (obj: unknown) => {
+  const seens = new WeakMap<object, boolean>()
+  const serialize = (value: unknown): unknown => {
     if (Array.isArray(value)) {
       return value.map(serialize)
     } else if (typeof value === 'function') {
-      return `f ${value.displayName || value.name}(){ }`
+      const fn = value as { displayName?: string; name?: string }
+      return `f ${fn.displayName || fn.name}(){ }`
     } else if (typeof value === 'object') {
-      if (seens.get(value)) return '#CircularReference'
+      const record = value as {
+        toJS?: () => unknown
+        toJSON?: () => unknown
+        [key: string]: unknown
+      }
       if (!value) return value
+      if (seens.get(value)) return '#CircularReference'
       if ('$$typeof' in value && '_owner' in value) {
         seens.set(value, true)
         return '#ReactNode'
-      } else if (value.toJS) {
+      } else if (record.toJS) {
         seens.set(value, true)
-        return value.toJS()
-      } else if (value.toJSON) {
+        return record.toJS()
+      } else if (record.toJSON) {
         seens.set(value, true)
-        return value.toJSON()
+        return record.toJSON()
       } else {
         seens.set(value, true)
-        const result: Record<string, any> = {}
-        for (const key in value) {
-          result[key] = serialize(value[key])
+        const result: Record<string, unknown> = {}
+        for (const key in record) {
+          result[key] = serialize(record[key])
         }
         seens.set(value, false)
         return result
@@ -41,7 +47,14 @@ const serializeObject = (obj: any) => {
   return serialize(obj)
 }
 
-const send = ({ type, id, form }: { type: string; id?: string; form?: any }) => {
+/** 主世界注入的 Form 实例：backend 打包为零依赖 IIFE，只能用最小结构描述实际用到的成员 */
+interface IFormLike {
+  fields: Record<string, unknown>
+  getFormGraph: () => unknown
+  subscribe: (listener: () => void) => void
+}
+
+const send = ({ type, id, form }: { type: string; id?: string; form?: IFormLike }) => {
   const graph = serializeObject(form?.getFormGraph())
   window.postMessage(
     {
@@ -71,7 +84,7 @@ interface IIdleDeadline {
 const HOOK = {
   hasFormvkInstance: false,
   hasOpenDevtools: false,
-  store: {} as Record<string, any>,
+  store: {} as Record<string, IFormLike>,
   openDevtools() {
     this.hasOpenDevtools = true
   },
@@ -85,7 +98,7 @@ const HOOK = {
       window.$vm = this.store[formId]
     }
   },
-  inject(id: string, form: any) {
+  inject(id: string, form: IFormLike) {
     this.hasFormvkInstance = true
     this.store[id] = form
     send({ type: 'install', id, form })

@@ -65,14 +65,15 @@ test('@computed 按实例缓存', () => {
 })
 
 test('computed 只支持 getter 装饰器', () => {
+  const callComputed = computed as unknown as (value: unknown, context: { kind: string }) => unknown
   expect(() => {
-    ;(computed as any)(() => 1, { kind: 'accessor' })
+    callComputed(() => 1, { kind: 'accessor' })
   }).toThrowError(ERROR_MESSAGE)
 })
 
 test('@computed 以装饰器语法修饰方法/赋值器/字段时抛错', () => {
   // computed 的类型签名只允许 getter，非法 kind 在运行时抛错；转 any 后用装饰器语法验证
-  const computedDecorator = computed as any
+  const computedDecorator = computed as unknown as (value: unknown, context: { kind: string }) => void
 
   // 装饰器在类定义期即抛错，用匿名类表达式箭头函数承载以便 expect 捕获
   function defineBadMethod() {

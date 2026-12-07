@@ -1,4 +1,5 @@
-import type { SchemaKey } from '@formvk/schema'
+import type { ArrayField, Field, VoidField } from '@formvk/core'
+import type { ISchema, SchemaKey } from '@formvk/schema'
 import { defineComponent, nextTick } from 'vue'
 
 import { RecursionField, Schema, SchemaField, createForm, createSchemaOptions, useField, useFieldSchema } from '..'
@@ -19,17 +20,17 @@ const SlotContainer = defineComponent({
 const ArrayList = defineComponent({
   name: 'ArrayList',
   setup() {
-    const fieldRef = useField()
+    const fieldRef = useField<ArrayField>()
     const schemaRef = useFieldSchema()
     return () => {
-      const field = fieldRef.value as any
-      const items = (schemaRef.value as any)?.items
+      const field = fieldRef.value
+      const items = schemaRef.value?.items as ISchema | undefined
       const list = Array.isArray(field?.value) ? field.value : []
       return (
         <div class="array-list">
-          {list.map((_: any, index: number) => (
-            <RecursionField key={index} schema={items} name={index} basePath={field.address} />
-          ))}
+          {list.map((_item, index: number) =>
+            items ? <RecursionField key={index} schema={items} name={index} basePath={field?.address} /> : null
+          )}
         </div>
       )
     }
@@ -56,7 +57,7 @@ describe('SchemaField / RecursionField', () => {
     const inputs = wrapper.findAll('input')
     expect(inputs.map(input => input.element.value)).toEqual(['text', 'true', '3'])
     expect(inputs.map(input => input.attributes('data-testid'))).toEqual(['s', 'b', 'n'])
-    expect((form.fields['b'] as any).displayName).toBe('Field')
+    expect((form.fields['b'] as Field).displayName).toBe('Field')
   })
 
   test('properties 的 index 控制渲染顺序', () => {
@@ -123,10 +124,10 @@ describe('SchemaField / RecursionField', () => {
     const wrapper = mountWithForm(form, () => (
       <SchemaField
         components={{ Input }}
-        mapProperties={(schema: any, name: SchemaKey) =>
+        mapProperties={(schema: Schema, name: SchemaKey) =>
           name === 'a' ? { type: 'string', component: 'Input', componentProps: { placeholder: 'mapped' } } : undefined
         }
-        filterProperties={(_schema: any, name: SchemaKey) => name !== 'b'}
+        filterProperties={(_schema: Schema, name: SchemaKey) => name !== 'b'}
         schema={{
           type: 'object',
           properties: {
@@ -166,7 +167,7 @@ describe('SchemaField / RecursionField', () => {
 
     expect(wrapper.find('.slot-container .header input').exists()).toBe(true)
     expect(wrapper.find('.slot-container .default').text()).toBe('')
-    expect((form.fields['v'] as any).displayName).toBe('VoidField')
+    expect((form.fields['v'] as VoidField).displayName).toBe('VoidField')
   })
 
   test('array 字段按 items 渲染子节点', () => {
@@ -191,7 +192,7 @@ describe('SchemaField / RecursionField', () => {
     expect(inputs[0].attributes('data-testid')).toBe('arr.0')
     expect(inputs[1].attributes('data-testid')).toBe('arr.1')
     expect(inputs.map(input => input.element.value)).toEqual(['x', 'y'])
-    expect((form.fields['arr'] as any).displayName).toBe('ArrayField')
+    expect((form.fields['arr'] as ArrayField).displayName).toBe('ArrayField')
   })
 
   test('scope 表达式读取 $values 并在依赖值变化后重新编译', async () => {
@@ -294,7 +295,7 @@ describe('SchemaField / RecursionField', () => {
 
   test('schema 引用变化后重建字段并渲染新节点', async () => {
     const form = createForm()
-    let schema: any = {
+    let schema: ISchema = {
       type: 'object',
       properties: {
         a: { type: 'string', component: 'Input' },
@@ -302,7 +303,7 @@ describe('SchemaField / RecursionField', () => {
     }
     const wrapper = mountWithForm(form, () => <SchemaField components={{ Input }} schema={schema} />)
 
-    const first = form.fields['a'] as any
+    const first = form.fields['a'] as Field
     expect(first.mounted).toBe(true)
 
     schema = {
@@ -322,7 +323,7 @@ describe('SchemaField / RecursionField', () => {
 
   test('hotReload：schema 引用变化后按新 schema 重建字段并保留值', async () => {
     const form = createForm({ values: { a: 'keep', b: 'stale' } })
-    let schema: any = {
+    let schema: ISchema = {
       type: 'object',
       properties: {
         a: { type: 'string', component: 'Input', title: 'old-title' },
@@ -331,7 +332,7 @@ describe('SchemaField / RecursionField', () => {
     }
     const wrapper = mountWithForm(form, () => <SchemaField hotReload components={{ Input }} schema={schema} />)
 
-    const firstA = form.fields['a'] as any
+    const firstA = form.fields['a'] as Field
     expect(firstA.title).toBe('old-title')
 
     schema = {
@@ -346,7 +347,7 @@ describe('SchemaField / RecursionField', () => {
     await nextTick()
 
     expect(form.fields['a']).not.toBe(firstA)
-    expect((form.fields['a'] as any).title).toBe('new-title')
+    expect((form.fields['a'] as Field).title).toBe('new-title')
     expect(form.values.a).toBe('keep')
     expect(form.values.b).toBeUndefined()
     expect(form.fields['b']).toBeUndefined()
@@ -571,7 +572,8 @@ describe('createSchemaOptions 返回 OptionsProvider + fragment', () => {
   test('运行时：无参调用仍可用，动态构造器运行时保持宽松', () => {
     const { fragment: f } = createSchemaOptions()
     expect(f.Field()()).toMatchObject({ type: 'string' })
-    expect((f as any).Anything()()).toMatchObject({ type: 'string', component: 'Anything' })
+    const dynamicFragment = f as unknown as Record<string, () => () => ISchema>
+    expect(dynamicFragment.Anything()()).toMatchObject({ type: 'string', component: 'Anything' })
   })
 
   test('类型：组件 props、父子值类型与 scope 全部由扁平 components 推断，无需手写泛型', () => {
@@ -589,7 +591,7 @@ describe('createSchemaOptions 返回 OptionsProvider + fragment', () => {
     // @ts-expect-error componentProps 由组件 props 推导，maxLength 必须是 number
     f.Input({ componentProps: { maxLength: '10' } })
     // @ts-expect-error 未在 components 中声明的组件名不在类型表面
-    f.NotExist
+    void f.NotExist
 
     f.Object<{ name: string; age: number }>({
       name: f.Field({
@@ -597,6 +599,7 @@ describe('createSchemaOptions 返回 OptionsProvider + fragment', () => {
         reactions: (field, scope) => {
           expectTypeOf(field.value).toEqualTypeOf<string | undefined>()
           expectTypeOf(scope.$moment).toEqualTypeOf<(value: string) => string>()
+          // oxlint-disable-next-line typescript/no-explicit-any -- 断言内核 $record 内置的 $lookup 本身就是 any，必须原样匹配
           expectTypeOf(scope.$record).toEqualTypeOf<{ name: string; age: number } & { $lookup: any; $index: number }>()
         },
       }),
@@ -617,6 +620,7 @@ describe('createSchemaOptions 返回 OptionsProvider + fragment', () => {
         name: f.Field({
           required: true,
           reactions: (_field, scope) => {
+            // oxlint-disable-next-line typescript/no-explicit-any -- 断言内核 $record 内置的 $lookup 本身就是 any，必须原样匹配
             expectTypeOf(scope.$record).toEqualTypeOf<{ name: string } & { $lookup: any; $index: number }>()
           },
         }),

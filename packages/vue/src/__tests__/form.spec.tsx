@@ -1,3 +1,4 @@
+import type { Field } from '@formvk/core'
 import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick } from 'vue'
 
@@ -32,7 +33,7 @@ describe('FormProvider 与表单上下文', () => {
     const form = createForm()
     const wrapper = mountWithForm(form, () => <SchemaField components={{ Input }} schema={simpleSchema('a')} />)
 
-    const field = form.fields['a'] as any
+    const field = form.fields['a'] as Field
     expect(form.mounted).toBe(true)
     expect(field.mounted).toBe(true)
 
@@ -158,7 +159,7 @@ describe('FormProvider 与表单上下文', () => {
     const form = createForm()
     const wrapper = mountWithForm(form, () => <SchemaField components={{ Input }} schema={simpleSchema('a')} />)
 
-    const field = form.fields['a'] as any
+    const field = form.fields['a'] as Field
     const spy = vi.spyOn(field, 'onUnmount')
     wrapper.unmount()
 

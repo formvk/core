@@ -82,8 +82,8 @@ test('observer 支持 displayName 并提升组件静态属性', () => {
   expect(Card.displayName).toBe('ObservedCard')
 
   const WithStatic = observer((props: { name: string }) => <div>{props.name}</div>)
-  ;(WithStatic as any).staticFlag = 'static-value'
-  expect((WithStatic as any).staticFlag).toBe('static-value')
+  ;(WithStatic as unknown as { staticFlag?: string }).staticFlag = 'static-value'
+  expect((WithStatic as unknown as { staticFlag?: string }).staticFlag).toBe('static-value')
 })
 
 test('Observer 组件以 render-prop 形式响应数据变化', () => {

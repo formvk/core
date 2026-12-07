@@ -12,11 +12,14 @@ declare module '../types' {
 }
 
 /** 组件 map 的取值是组件类型，props 由 fragment 层从组件类型中提取。 */
-type StubComponent<Props> = (props: Props) => any
+type StubComponent<Props> = (props: Props) => unknown
+
+/** 与 TScope 中 $record 的 $lookup 同型（any），用索引访问避免在断言里写显式 any */
+type RecordLookup = TScope['$record']['$lookup']
 
 interface FieldMap {
   Input: StubComponent<{ maxLength?: number }>
-  Select: StubComponent<{ options?: Array<{ label: string; value: any }> }>
+  Select: StubComponent<{ options?: Array<{ label: string; value: unknown }> }>
 }
 interface VoidMap {
   FormItem: StubComponent<{ label?: string }>
@@ -414,7 +417,7 @@ describe('fragment types', () => {
         expectTypeOf(scope.$self).toEqualTypeOf(field)
         expectTypeOf(scope.$self.value).toEqualTypeOf<number | undefined>()
         expectTypeOf(scope.$index).toEqualTypeOf<number>()
-        expectTypeOf(scope.$form).toEqualTypeOf<Form<any>>()
+        expectTypeOf(scope.$form).toEqualTypeOf<Form>()
         expectTypeOf(scope.$values).toBeAny()
         expectTypeOf(scope.$record).toBeAny()
         expectTypeOf(scope.$records).toBeArray()
@@ -449,10 +452,12 @@ describe('fragment types', () => {
       name: string
     }
 
-    const scope = Object.create(null) as TScope<MyScope, Field<string, any, any, RowRecord>, RowRecord, Values>
+    type RowField = Field<string, Field['componentProps'], Field['decoratorProps'], RowRecord>
 
-    expectTypeOf(scope.$self).toEqualTypeOf<Field<string, any, any, RowRecord>>()
-    expectTypeOf(scope.$record).toEqualTypeOf<RowRecord & { $lookup: any; $index: number }>()
+    const scope = Object.create(null) as TScope<MyScope, RowField, RowRecord, Values>
+
+    expectTypeOf(scope.$self).toEqualTypeOf<RowField>()
+    expectTypeOf(scope.$record).toEqualTypeOf<RowRecord & { $lookup: RecordLookup; $index: number }>()
     expectTypeOf(scope.$records).toEqualTypeOf<RowRecord[]>()
     expectTypeOf(scope.$values).toEqualTypeOf<Values>()
     expectTypeOf(scope.$form).toEqualTypeOf<Form<Values>>()
@@ -472,7 +477,7 @@ describe('fragment types', () => {
         expectTypeOf(field.value).toEqualTypeOf<number | undefined>()
         expectTypeOf(scope.$moment).toEqualTypeOf<(value: string) => string>()
         // @ts-expect-error scope 未声明的字段
-        scope.$unknown
+        void scope.$unknown
       },
     })
 
@@ -512,7 +517,12 @@ describe('fragment types', () => {
         reactions: (field, scope) => {
           expectTypeOf(field.value).toEqualTypeOf<string | undefined>()
           expectTypeOf(scope.$moment).toEqualTypeOf<(value: string) => string>()
-          expectTypeOf(scope.$record).toEqualTypeOf<{ name: string; age: number } & { $lookup: any; $index: number }>()
+          expectTypeOf(scope.$record).toEqualTypeOf<
+            {
+              name: string
+              age: number
+            } & { $lookup: RecordLookup; $index: number }
+          >()
         },
       }),
       // 不写 Field 泛型时，值类型由父级 Record 的 `age: number` 收敛
@@ -520,7 +530,12 @@ describe('fragment types', () => {
         required: true,
         reactions: (field, scope) => {
           expectTypeOf(field.value).toEqualTypeOf<number | undefined>()
-          expectTypeOf(scope.$record).toEqualTypeOf<{ name: string; age: number } & { $lookup: any; $index: number }>()
+          expectTypeOf(scope.$record).toEqualTypeOf<
+            {
+              name: string
+              age: number
+            } & { $lookup: RecordLookup; $index: number }
+          >()
         },
       }),
       // 未在父级 Record 中声明的 key 只允许 void 子节点
@@ -538,7 +553,7 @@ describe('fragment types', () => {
           reactions: (field, scope) => {
             expectTypeOf(field.value).toEqualTypeOf<string | undefined>()
             expectTypeOf(scope.$moment).toEqualTypeOf<(value: string) => string>()
-            expectTypeOf(scope.$record).toEqualTypeOf<{ street: string } & { $lookup: any; $index: number }>()
+            expectTypeOf(scope.$record).toEqualTypeOf<{ street: string } & { $lookup: RecordLookup; $index: number }>()
           },
         }),
       }),
@@ -549,7 +564,7 @@ describe('fragment types', () => {
         required: true,
         reactions: (field, scope) => {
           expectTypeOf(scope.$moment).toEqualTypeOf<(value: string) => string>()
-          expectTypeOf(scope.$record).toEqualTypeOf<{ name: string } & { $lookup: any; $index: number }>()
+          expectTypeOf(scope.$record).toEqualTypeOf<{ name: string } & { $lookup: RecordLookup; $index: number }>()
         },
       }),
       layout: scoped.FormLayout(),
@@ -560,7 +575,7 @@ describe('fragment types', () => {
         name: scoped.Field({
           required: true,
           reactions: (field, scope) => {
-            expectTypeOf(scope.$record).toEqualTypeOf<{ name: string } & { $lookup: any; $index: number }>()
+            expectTypeOf(scope.$record).toEqualTypeOf<{ name: string } & { $lookup: RecordLookup; $index: number }>()
           },
         }),
       }),
@@ -590,7 +605,7 @@ describe('fragment types', () => {
       expectTypeOf(field.value).toEqualTypeOf<string | undefined>()
       expectTypeOf(scope.$locale).toEqualTypeOf<string>()
     }
-    reaction
+    void reaction
   })
 
   test('IScopeContext can be extended globally', () => {
@@ -783,7 +798,7 @@ describe('fragment types', () => {
     })
     expectTypeOf<(typeof voidNode._$types$_)[2]>().toEqualTypeOf<FormValues>()
 
-    const array = f.Array<FormValues, {}, any, FormValues>(f.Object<FormValues>({}))
+    const array = f.Array<FormValues, {}, Field['record'], FormValues>(f.Object<FormValues>({}))
     expectTypeOf<(typeof array._$types$_)[0]>().toEqualTypeOf<FormValues[]>()
     expectTypeOf<(typeof array._$types$_)[3]>().toEqualTypeOf<FormValues>()
   })
@@ -820,7 +835,7 @@ describe('fragment types', () => {
           expectTypeOf(field.value).toEqualTypeOf<number | undefined>()
           // 注入 values 后，根级 creator 的 record 就是整份表单值
           expectTypeOf(field.record).toEqualTypeOf<InviteValues>()
-          expectTypeOf(scope.$record).toEqualTypeOf<InviteValues & { $lookup: any; $index: number }>()
+          expectTypeOf(scope.$record).toEqualTypeOf<InviteValues & { $lookup: RecordLookup; $index: number }>()
           expectTypeOf(scope.$values).toEqualTypeOf<InviteValues>()
         },
       }),
@@ -855,9 +870,9 @@ describe('fragment types', () => {
     // oxlint-disable-next-line typescript/no-wrapper-object-types
     type BoxedString = String
 
-    expectTypeOf<Stringify<string>>().toEqualTypeOf<string | SchemaExpression>()
+    expectTypeOf<Stringify<string>>().toEqualTypeOf<string>()
     expectTypeOf<Stringify<boolean>>().toEqualTypeOf<boolean | SchemaExpression>()
-    expectTypeOf<Stringify<string[]>>().toEqualTypeOf<Array<string | SchemaExpression> | SchemaExpression>()
+    expectTypeOf<Stringify<string[]>>().toEqualTypeOf<Array<string> | SchemaExpression>()
     expectTypeOf<Stringify<{ visible: boolean }>>().toEqualTypeOf<{
       visible?: boolean | SchemaExpression
     }>()
@@ -874,7 +889,7 @@ describe('fragment types', () => {
 
     // 保留原 key 的必填/可选修饰符，叶子与整体均允许表达式
     expectTypeOf<ExpressionProps<{ a: string; b?: number }>>().toEqualTypeOf<
-      SchemaExpression | { a: string | SchemaExpression; b?: number | SchemaExpression }
+      SchemaExpression | { a: string; b?: number | SchemaExpression }
     >()
     expectTypeOf<ExpressionProps<number>>().toEqualTypeOf<number | SchemaExpression>()
     // 内建对象同样按叶子处理
@@ -891,12 +906,12 @@ describe('fragment types', () => {
       title: '{{$values.title}}',
       data: { list: [{ name: '{{$values.name}}' }] },
     }
-    props
+    void props
 
     // 元组位置与只读数组同样保留
     const tupleProps: ExpressionProps<{ range: readonly [number, number] }> = {
       range: [1, '{{$values.max}}'],
     }
-    tupleProps
+    void tupleProps
   })
 })

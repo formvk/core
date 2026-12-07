@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 解构规则解析与按规则读写任意嵌套源对象：key 可为 string|number，源对象结构无法静态建模，且 Mutators 需与 path 主模块的任意结构读写实现互操作 */
 import { isNum } from './shared'
 import type { DestructorRules, Node, Segments } from './types'
 import { isArrayPattern, isDestructorExpression, isIdentifier, isObjectPattern } from './types'

@@ -1,8 +1,7 @@
-const toString = Object.prototype.toString
 function isType<T>(type: string) {
-  return (obj: unknown): obj is T => toString.call(obj) === `[object ${type}]`
+  return (obj: unknown): obj is T => Object.prototype.toString.call(obj) === `[object ${type}]`
 }
-export const isFn = isType<(...args: any[]) => any>('Function')
+export const isFn = isType<(...args: unknown[]) => unknown>('Function')
 export const isArr = Array.isArray || isType<unknown[]>('Array')
 export const isPlainObj = isType<object>('Object')
 export const isStr = isType<string>('String')
@@ -12,20 +11,19 @@ export function isObj(val: unknown): val is object {
   return typeof val === 'object'
 }
 export const isRegExp = isType<RegExp>('RegExp')
-export function isNumberLike(t: any) {
-  return isNum(t) || /^(\d+)(\.\d+)?$/.test(t)
+export function isNumberLike(t: unknown) {
+  return isNum(t) || /^(\d+)(\.\d+)?$/.test(String(t))
 }
 const isArray = isArr
 const keyList = Object.keys
-const hasProp = Object.prototype.hasOwnProperty
 
 export function toArr<T>(val: T | T[]): T[] {
   return Array.isArray(val) ? val : val !== undefined ? [val] : []
 }
-export function isAssignable(val: any) {
+export function isAssignable(val: unknown): boolean {
   return typeof val === 'object' || typeof val === 'function'
 }
-export function isEqual(a: any, b: any) {
+export function isEqual(a: unknown, b: unknown): boolean {
   if (a === b) {
     return true
   }
@@ -37,12 +35,14 @@ export function isEqual(a: any, b: any) {
     let key
 
     if (arrA && arrB) {
-      length = a.length
-      if (length !== b.length) {
+      const arrayA = a as unknown[]
+      const arrayB = b as unknown[]
+      length = arrayA.length
+      if (length !== arrayB.length) {
         return false
       }
       for (i = length; i-- !== 0;) {
-        if (!isEqual(a[i], b[i])) {
+        if (!isEqual(arrayA[i], arrayB[i])) {
           return false
         }
       }
@@ -53,21 +53,23 @@ export function isEqual(a: any, b: any) {
       return false
     }
 
-    const keys = keyList(a)
+    const objectA = a as Record<string, unknown>
+    const objectB = b as Record<string, unknown>
+    const keys = keyList(objectA)
     length = keys.length
 
-    if (length !== keyList(b).length) {
+    if (length !== keyList(objectB).length) {
       return false
     }
 
     for (i = length; i-- !== 0;) {
-      if (!hasProp.call(b, keys[i])) {
+      if (!Object.prototype.hasOwnProperty.call(objectB, keys[i])) {
         return false
       }
     }
     for (i = length; i-- !== 0;) {
       key = keys[i]
-      if (!isEqual(a[key], b[key])) {
+      if (!isEqual(objectA[key], objectB[key])) {
         return false
       }
     }
@@ -76,8 +78,8 @@ export function isEqual(a: any, b: any) {
   }
   return a !== a && b !== b
 }
-export function isSegmentEqual(a: any, b: any) {
-  a = typeof a === 'symbol' ? a : `${a}`
-  b = typeof b === 'symbol' ? b : `${b}`
-  return a === b
+export function isSegmentEqual(a: unknown, b: unknown) {
+  const left = typeof a === 'symbol' ? a : String(a)
+  const right = typeof b === 'symbol' ? b : String(b)
+  return left === right
 }

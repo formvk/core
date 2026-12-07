@@ -5,7 +5,7 @@ import { buildDataPath } from '../shared/internals'
 import type { GeneralField, IGeneralFieldState, IQueryProps } from '../types'
 import type { Form } from './Form'
 
-function output(field: GeneralField, taker: (field: GeneralField, address: FormPath) => any) {
+function output<Result>(field: GeneralField | undefined, taker?: (field: GeneralField, address: FormPath) => Result) {
   if (!field) return
   if (isFn(taker)) {
     return taker(field, field.address)
@@ -55,13 +55,13 @@ export class Query {
 
   take(): GeneralField | undefined
   take<Result>(getter: (field: GeneralField, address: FormPath) => Result): Result
-  take(taker?: any): any {
+  take(taker?: (field: GeneralField, address: FormPath) => unknown): unknown {
     return output(this.form.fields[this.addresses[0]], taker)
   }
 
   map(): GeneralField[]
   map<Result>(iterator?: (field: GeneralField, address: FormPath) => Result): Result[]
-  map(iterator?: any): any {
+  map(iterator?: (field: GeneralField, address: FormPath) => unknown): unknown {
     return this.addresses.map(address => output(this.form.fields[address], iterator))
   }
 
@@ -71,13 +71,14 @@ export class Query {
 
   reduce<Result>(reducer: (value: Result, field: GeneralField, address: FormPath) => Result, initial?: Result): Result {
     return this.addresses.reduce<Result>(
-      (value, address) => output(this.form.fields[address], (field, address) => reducer(value, field, address)),
+      (value, address) =>
+        output(this.form.fields[address], (field, address) => reducer(value, field, address)) as Result,
       initial as Result
     )
   }
 
   get<K extends keyof IGeneralFieldState>(key: K): IGeneralFieldState[K] {
-    const results: any = this.take()
+    const results = this.take() as IGeneralFieldState | undefined
     if (results) {
       return results[key]
     }

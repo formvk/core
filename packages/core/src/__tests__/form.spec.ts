@@ -1,3 +1,4 @@
+import type { GeneralField } from '..'
 import {
   createForm,
   LifeCycleTypes,
@@ -565,7 +566,7 @@ test('queryFeedbacks 按地址与类型过滤', () => {
 test('devtools 钩子在挂载与卸载时调用', () => {
   const inject = vi.fn()
   const unmount = vi.fn()
-  ;(globalThis as any)['__FORMVK_DEV_TOOLS_HOOK__'] = { inject, unmount }
+  ;(globalThis as unknown as Record<string, unknown>)['__FORMVK_DEV_TOOLS_HOOK__'] = { inject, unmount }
 
   const form = createForm()
   form.onMount()
@@ -573,7 +574,7 @@ test('devtools 钩子在挂载与卸载时调用', () => {
   form.onUnmount()
   expect(unmount).toHaveBeenCalledWith(form.id)
 
-  delete (globalThis as any)['__FORMVK_DEV_TOOLS_HOOK__']
+  delete (globalThis as unknown as Record<string, unknown>)['__FORMVK_DEV_TOOLS_HOOK__']
 })
 
 test('designable 表单允许重复创建同名字段', () => {
@@ -715,7 +716,7 @@ test('创建字段后初始值仍与已有表单值合并', () => {
 
   const form2 = attach(createForm())
   // 非数组初始值是运行期容错场景，这里显式绕过类型约束
-  const aa = attach(form2.createArrayField({ name: 'aa', initialValue: '111' as any })!)
+  const aa = attach(form2.createArrayField({ name: 'aa', initialValue: '111' as unknown as unknown[] })!)
   const array2 = attach(form2.createArrayField({ name: 'array' })!)
   const arr0 = attach(form2.createField({ name: 'aa', basePath: 'array.0', initialValue: '123' })!)
   form2.values.aa = '222'
@@ -742,13 +743,13 @@ test('重置数组与对象字段使用类型默认值', async () => {
 
 test('查询空字段不会抛错并清理 fields', () => {
   const form = attach(createForm())
-  ;(form.fields as any)['a'] = undefined
+  ;(form.fields as Record<string, GeneralField | undefined>)['a'] = undefined
   expect(() => form.query('*').take()).not.toThrow()
   expect(Object.keys(form.fields)).toEqual([])
 })
 
 test('响应式 values 传入时不会被二次克隆', () => {
-  const values: any = { aa: 1 }
+  const values: Record<string, number | undefined> = { aa: 1 }
   const form = attach(createForm({ values }))
   form.setValues({ bb: 2 })
   expect(form.values.aa).toEqual(1)

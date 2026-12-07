@@ -18,9 +18,9 @@ f.Object<{ name: string; age: number }>({
   name: f.Field({
     required: true,
     reactions: (field, scope) => {
-      field.value // string | undefined
-      scope.$record // { name: string; age: number } & { $lookup: any; $index: number }
-      scope.$moment // (value: string) => string
+      void field.value // string | undefined
+      void scope.$record // { name: string; age: number } & { $lookup: any; $index: number }
+      void scope.$moment // (value: string) => string
     },
   }),
   // No generic needed: the value type comes from the parent record

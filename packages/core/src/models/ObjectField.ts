@@ -1,7 +1,8 @@
+/* oxlint-disable typescript/no-explicit-any -- 对象字段公开泛型默认值（Value=Record<string, any> 与组件 props）需保持 any：未显式指定时允许任意对象值与组件 props，收窄会破坏公开 API */
 import { reaction } from '@formvk/reactive'
 
 import { cleanupObjectChildren } from '../shared/internals'
-import type { FormPathPattern, IFieldProps } from '../types'
+import type { FormPathPattern, IFieldProps, JSXComponent } from '../types'
 import { Field } from './Field'
 import type { Form } from './Form'
 
@@ -13,7 +14,12 @@ export class ObjectField<
 > extends Field<Value, ComponentProps, DecoratorProps, IRecord> {
   displayName = 'ObjectField'
   private additionalProperties: string[] = []
-  constructor(address: FormPathPattern, props: IFieldProps<any, any, any, Value>, form: Form, designable?: boolean) {
+  constructor(
+    address: FormPathPattern,
+    props: IFieldProps<JSXComponent, JSXComponent, unknown, Value>,
+    form: Form,
+    designable?: boolean
+  ) {
     super(address, props, form, designable)
     this.makeAutoCleanable()
   }
@@ -30,7 +36,7 @@ export class ObjectField<
     )
   }
 
-  addProperty = (key: string, value: any) => {
+  addProperty = (key: string, value: unknown) => {
     this.form.setValuesIn(this.path.concat(key), value)
     this.additionalProperties.push(key)
     return this.onInput(this.value)

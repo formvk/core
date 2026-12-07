@@ -1,9 +1,9 @@
 export type Context = {
   flag: string
-  [key: string]: any
+  [key: string]: unknown
 }
 
-function ContextType(flag: string, props?: any): Context {
+function ContextType(flag: string, props?: Record<string, unknown>): Context {
   return {
     flag,
     ...props,

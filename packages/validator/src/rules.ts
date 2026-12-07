@@ -3,24 +3,26 @@ import { each, isArr, isBool, isEmpty, isEqual, isFn, isNum, isStr, isValid, str
 import { getValidateFormats } from './registry'
 import type { IRegistryRules } from './types'
 
-function isValidateEmpty(value: any) {
+function isValidateEmpty(value: unknown) {
   if (isArr(value)) {
     for (let i = 0; i < value.length; i++) {
       if (isValid(value[i])) return false
     }
     return true
   } else {
+    const draftContent = value as { getCurrentContent?: () => { hasText: () => boolean } } | null | undefined
     //compat to draft-js
-    if (value?.getCurrentContent) {
+    if (draftContent && typeof draftContent.getCurrentContent === 'function') {
       /* istanbul ignore next */
-      return !value.getCurrentContent()?.hasText()
+      const content = draftContent.getCurrentContent()
+      return !content?.hasText()
     }
     return isEmpty(value)
   }
 }
 
-function getLength(value: any) {
-  return isStr(value) ? stringLength(value) : value ? value.length : 0
+function getLength(value: unknown): number {
+  return isStr(value) ? stringLength(value) : value ? (value as { length: number }).length : 0
 }
 
 function extendSameRules(rules: IRegistryRules, names: Record<string, string>) {
@@ -114,7 +116,7 @@ const RULES: IRegistryRules = {
   uniqueItems(value, rule) {
     if (isValidateEmpty(value)) return ''
     value = toArr(value)
-    return value.some((item: any, index: number) => {
+    return value.some((item: unknown, index: number) => {
       for (let i = 0; i < value.length; i++) {
         if (i !== index && !isEqual(value[i], item)) {
           return false

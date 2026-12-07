@@ -3,7 +3,6 @@ import { isArr } from './checkers'
 import { instOf } from './instanceof'
 const isArray = isArr
 const keyList = Object.keys
-const hasProp = Object.prototype.hasOwnProperty
 
 /* eslint-disable */
 function equal(a: any, b: any) {
@@ -83,7 +82,7 @@ function equal(a: any, b: any) {
     }
 
     for (i = length; i-- !== 0;) {
-      if (!hasProp.call(b, keys[i])) {
+      if (!Object.prototype.hasOwnProperty.call(b, keys[i])) {
         return false
       }
     }

@@ -1,4 +1,4 @@
-import type { Field, IFieldFactoryProps } from '@formvk/core'
+import type { Field, FormPathPattern, IFieldFactoryProps, JSXComponent } from '@formvk/core'
 import {
   onFieldInit,
   onFieldInputValueChange,
@@ -18,7 +18,9 @@ import { patchCompile, patchSchemaCompile, shallowCompile } from './compiler'
 import type { Schema } from './schema'
 import type { IFieldStateSetterOptions, ISchema, ISchemaTransformerOptions, SchemaReaction } from './types'
 
-const FieldEffects: Record<string, any> = {
+type FieldEffect = (pattern: FormPathPattern, callback: () => void) => void
+
+const FieldEffects: Record<string, FieldEffect> = {
   onFieldInit,
   onFieldMount,
   onFieldUnmount,
@@ -40,10 +42,10 @@ function getDependencyValue(field: Field, pattern: string, property?: string) {
 
 function getDependencies(
   field: Field,
-  dependencies: Array<string | { name?: string; source?: string; property?: string }> | object
+  dependencies?: Array<string | { name?: string; source?: string; property?: string }> | object
 ) {
   if (isArr(dependencies)) {
-    const results: any = []
+    const results = [] as unknown as unknown[] & Record<string, unknown>
     dependencies.forEach(pattern => {
       if (isStr(pattern)) {
         results.push(getDependencyValue(field, pattern))
@@ -62,7 +64,7 @@ function getDependencies(
         buf[key] = getDependencyValue(field, pattern)
         return buf
       },
-      {} as Record<string, any>
+      {} as Record<string, unknown>
     )
   }
   return []
@@ -77,7 +79,7 @@ function setSchemaFieldState(options: IFieldStateSetterOptions, demand = false) 
         patchCompile(
           state,
           request.state,
-          lazyMerge(scope as any, {
+          lazyMerge<object>(scope as object, {
             $target: state,
           })
         )
@@ -88,7 +90,7 @@ function setSchemaFieldState(options: IFieldStateSetterOptions, demand = false) 
         patchSchemaCompile(
           state,
           request.schema!,
-          lazyMerge(scope as any, {
+          lazyMerge<object>(scope as object, {
             $target: state,
           }),
           demand
@@ -99,7 +101,7 @@ function setSchemaFieldState(options: IFieldStateSetterOptions, demand = false) 
       field.form.setFieldState(target, state => {
         shallowCompile(
           `{{function(){${runner}}}}`,
-          lazyMerge(scope as any, {
+          lazyMerge<object>(scope as object, {
             $target: state,
           })
         )()
@@ -119,24 +121,26 @@ function setSchemaFieldState(options: IFieldStateSetterOptions, demand = false) 
 }
 
 function getBaseScope(field: Field, options: ISchemaTransformerOptions = {}) {
-  function $reactive(target: any, deps?: any[]) {
+  function $reactive<T extends object>(target: T, deps?: unknown[]) {
     return autorun.memo(() => reactive(target), deps)
   }
-  function $shallow(target: any, deps?: any[]) {
+  function $shallow<T extends object>(target: T, deps?: unknown[]) {
     return autorun.memo(() => shallow(target), deps)
   }
-  function $shallowRef(value: any, deps?: any[]) {
+  function $shallowRef<T>(value: T, deps?: unknown[]) {
     return autorun.memo(() => shallowRef(value), deps)
   }
-  function $props(props: any) {
+  function $props(props: Parameters<Field['setComponentProps']>[0]) {
     return field.setComponentProps(props)
   }
+  // oxlint-disable-next-line typescript/unbound-method -- autorun.effect 是箭头函数，不依赖 this
   const $effect = autorun.effect
+  // oxlint-disable-next-line typescript/unbound-method -- autorun.memo 是箭头函数，不依赖 this
   const $memo = autorun.memo
   const $self = field
   const $form = field.form
   const $values = field.form.values
-  return lazyMerge(
+  return lazyMerge<object>(
     {
       get $lookup() {
         return options?.scope?.$record ?? $values
@@ -162,7 +166,7 @@ function getBaseScope(field: Field, options: ISchemaTransformerOptions = {}) {
         return field.index
       },
     },
-    options.scope as any,
+    options.scope as object,
     {
       $form,
       $self,
@@ -195,14 +199,19 @@ function getUserReactions(schema: ISchema, options: ISchemaTransformerOptions) {
   return reactions.map(unCompiled => {
     return (field: Field) => {
       const baseScope = getBaseScope(field, options)
-      const reaction: any = shallowCompile(unCompiled, baseScope)
+      const reaction = shallowCompile(unCompiled, baseScope) as
+        | SchemaReaction<Field, object, object, object>
+        | ((field: Field) => void)
+        | undefined
       if (!reaction) return
       if (isFn(reaction)) {
-        return reaction(field, baseScope)
+        return (reaction as (field: Field, scope: object) => void)(field, baseScope)
       }
-      const { when, fulfill, otherwise, target, effects } = reaction
+      type ReactionObject = Exclude<SchemaReaction<Field, object, object, object>, (...args: never[]) => unknown>
+      const reactionConfig = reaction as ReactionObject
+      const { when, fulfill, otherwise, target, effects } = reactionConfig
       function run() {
-        const $deps = getDependencies(field, reaction.dependencies)
+        const $deps = getDependencies(field, reactionConfig.dependencies)
         const $dependencies = $deps
         const scope = lazyMerge(baseScope, {
           $target: null,
@@ -223,14 +232,15 @@ function getUserReactions(schema: ISchema, options: ISchemaTransformerOptions) {
       }
 
       if (target) {
-        reaction.effects = effects?.length ? effects : DefaultFieldEffects
+        reactionConfig.effects = effects?.length ? effects : DefaultFieldEffects
       }
-      if (reaction.effects) {
+      if (reactionConfig.effects) {
         // 等价于 formily 的 autorun.memo(..., [])：每个 reaction 只注册一次监听
-        if (!reaction.__effectRegistered) {
-          reaction.__effectRegistered = true
+        if (!reactionConfig.__effectRegistered) {
+          reactionConfig.__effectRegistered = true
+          const effectTypes = reactionConfig.effects
           untracked(() => {
-            each(reaction.effects, (type: string) => {
+            each(effectTypes, (type: string) => {
               if (FieldEffects[type]) {
                 FieldEffects[type](field.address, run)
               }
@@ -247,9 +257,9 @@ function getUserReactions(schema: ISchema, options: ISchemaTransformerOptions) {
 export function transformFieldProps(
   schema: Schema,
   options: ISchemaTransformerOptions = {}
-): IFieldFactoryProps<any, any> {
+): IFieldFactoryProps<JSXComponent, JSXComponent> {
   return {
-    name: schema.name as any,
+    name: schema.name as FormPathPattern,
     reactions: [getBaseReactions(schema, options)].concat(getUserReactions(schema, options)),
   }
 }

@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 字段公开泛型默认值（Value/ComponentProps/DecoratorProps/IRecord）与 inputValues 需保持 any：未显式指定泛型时允许读写任意表单值与组件 props，收窄会破坏公开 API */
 import { action, batch, computed, shallow, shallowRef, toJS } from '@formvk/reactive'
 import type { FormPathPattern } from '@formvk/shared'
 import { isArr, isEmpty, isValid, toArr } from '@formvk/shared'
@@ -64,7 +65,7 @@ export class Field<
   @shallowRef accessor visited = false
   @shallowRef accessor selfModified = false
   @shallowRef accessor modified = false
-  @shallowRef accessor inputValue: Value = undefined as any
+  @shallowRef accessor inputValue: Value = undefined as unknown as Value
   @shallowRef accessor inputValues: any[] = []
   @shallowRef accessor dataSource: FieldDataSource | undefined = undefined
   @shallow accessor validator: FieldValidator | undefined = undefined
@@ -247,7 +248,7 @@ export class Field<
   @computed
   get required() {
     const validators = isArr(this.validator) ? this.validator : parseValidatorDescriptions(this.validator)
-    return validators.some(desc => !!(desc as Record<string, any>)?.['required'])
+    return validators.some(desc => !!(desc as Record<string, unknown>)?.['required'])
   }
 
   @computed
@@ -326,7 +327,7 @@ export class Field<
   }
 
   @action
-  setValidatorRule = (name: string, value: any) => {
+  setValidatorRule = (name: string, value: unknown) => {
     setValidatorRule(this, name, value)
   }
 
@@ -377,18 +378,22 @@ export class Field<
     setSubmitting(this, submitting)
   }
 
-  setState: IModelSetter<IFieldState> = createStateSetter(this)
+  setState: IModelSetter<IFieldState> = createStateSetter<IFieldState>(this)
 
-  getState: IModelGetter<IFieldState> = createStateGetter(this)
+  getState: IModelGetter<IFieldState> = createStateGetter<IFieldState>(this)
 
   @batch
-  onInput = async (...args: any[]) => {
-    function isHTMLInputEventFromSelf(args: any[]) {
-      return isHTMLInputEvent(args[0]) && 'currentTarget' in args[0] ? args[0]?.target === args[0]?.currentTarget : true
+  onInput = async (...args: unknown[]) => {
+    function isHTMLInputEventFromSelf(args: unknown[]) {
+      const event = args[0]
+      if (!isHTMLInputEvent(event) || !event || typeof event !== 'object' || !('currentTarget' in event)) return true
+      const inputEvent = event as { target?: unknown; currentTarget?: unknown }
+      return inputEvent.target === inputEvent.currentTarget
     }
-    function getValues(args: any[]) {
-      if (args[0]?.target) {
-        if (!isHTMLInputEvent(args[0])) return args
+    function getValues(args: unknown[]) {
+      const event = args[0]
+      if (event && typeof event === 'object' && 'target' in event && event.target && !isHTMLInputEvent(event)) {
+        return args
       }
       return getValuesFromEvent(args)
     }
@@ -398,9 +403,9 @@ export class Field<
     const values = getValues(args)
     const value = values[0]
     this.caches.inputting = true
-    this.inputValue = value
+    this.inputValue = value as Value
     this.inputValues = values
-    this.value = value
+    this.value = value as Value
     this.modify()
     this.notify(LifeCycleTypes.ON_FIELD_INPUT_VALUE_CHANGE)
     this.notify(LifeCycleTypes.ON_FORM_INPUT_CHANGE, this.form)
@@ -409,9 +414,10 @@ export class Field<
   }
 
   @batch
-  onFocus = async (...args: any[]) => {
-    if (args[0]?.target) {
-      if (!isHTMLInputEvent(args[0], false)) return
+  onFocus = async (...args: unknown[]) => {
+    const event = args[0]
+    if (event && typeof event === 'object' && 'target' in event && event.target) {
+      if (!isHTMLInputEvent(event, false)) return
     }
     this.active = true
     this.visited = true
@@ -419,9 +425,10 @@ export class Field<
   }
 
   @batch
-  onBlur = async (...args: any[]) => {
-    if (args[0]?.target) {
-      if (!isHTMLInputEvent(args[0], false)) return
+  onBlur = async (...args: unknown[]) => {
+    const event = args[0]
+    if (event && typeof event === 'object' && 'target' in event && event.target) {
+      if (!isHTMLInputEvent(event, false)) return
     }
     this.active = false
     await validateSelf(this, 'onBlur')
@@ -429,16 +436,16 @@ export class Field<
 
   @action
   validate = (triggerType?: ValidatorTriggerType) => {
-    return batchValidate(this, `${this.address}.**`, triggerType)
+    return batchValidate(this, `${this.address.toString()}.**`, triggerType)
   }
 
-  submit = <T>(onSubmit?: (values: any) => Promise<T> | void): Promise<T> => {
-    return batchSubmit(this, onSubmit)
+  submit = <T>(onSubmit?: (values: Value) => Promise<T> | void): Promise<T> => {
+    return batchSubmit<T, Value>(this, onSubmit)
   }
 
   @action
   reset = (options?: IFieldResetOptions) => {
-    return batchReset(this, `${this.address}.**`, options)
+    return batchReset(this, `${this.address.toString()}.**`, options)
   }
 
   queryFeedbacks = (search?: ISearchFeedback): IFieldFeedback[] => {

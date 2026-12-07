@@ -78,7 +78,7 @@ test('@shallowRef 装饰普通字段保持原值', () => {
 
 test('@shallowRef 装饰方法与取值器时原样透传', () => {
   // 类型声明只覆盖 field/accessor，运行时对其他 kind 透传，故按既有约定转 any 验证运行时行为
-  const shallowRefDecorator = shallowRef as any
+  const shallowRefDecorator = shallowRef as unknown as (value: unknown, context: { kind: string }) => void
 
   class Store {
     @shallowRefDecorator

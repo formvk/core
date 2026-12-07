@@ -1,31 +1,34 @@
 import { Path } from '../'
+import type { Pattern } from '../'
 import { Matcher } from '../matcher'
 
-function match(obj: Record<string, any>) {
+function match(obj: Record<string, unknown>) {
   for (const name in obj) {
     test('test match ' + name, () => {
       const path = new Path(name)
-      if (Array.isArray(obj[name]) && Array.isArray(obj[name][0])) {
-        obj[name].forEach(_path => {
-          expect(path.match(_path)).toBeTruthy()
+      const value = obj[name]
+      if (Array.isArray(value) && Array.isArray(value[0])) {
+        value.forEach(_path => {
+          expect(path.match(_path as Pattern)).toBeTruthy()
         })
       } else {
-        expect(path.match(obj[name])).toBeTruthy()
+        expect(path.match(value as Pattern)).toBeTruthy()
       }
     })
   }
 }
 
-function unMatch(obj: Record<string, any>) {
+function unMatch(obj: Record<string, unknown>) {
   for (const name in obj) {
     test('test unMatch ' + name, () => {
       const path = new Path(name)
-      if (Array.isArray(obj[name]) && Array.isArray(obj[name][0])) {
-        obj[name].forEach(_path => {
-          expect(path.match(_path)).toBeFalsy()
+      const value = obj[name]
+      if (Array.isArray(value) && Array.isArray(value[0])) {
+        value.forEach(_path => {
+          expect(path.match(_path as Pattern)).toBeFalsy()
         })
       } else {
-        expect(path.match(obj[name])).toBeFalsy()
+        expect(path.match(value as Pattern)).toBeFalsy()
       }
     })
   }

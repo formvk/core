@@ -1,8 +1,9 @@
+/* oxlint-disable typescript/no-explicit-any -- 数组字段公开泛型默认值与数组项入参需保持 any：未显式指定时 Value 为 any[]，push/insert/unshift 与既有 API 一致接受任意数组项，收窄会破坏公开 API */
 import { action, reaction } from '@formvk/reactive'
 import { isArr, isFn, isStr, move } from '@formvk/shared'
 
 import { cleanupArrayChildren, exchangeArrayState, spliceArrayState } from '../shared/internals'
-import type { FieldRecordKey, FormPathPattern, IArrayFieldProps } from '../types'
+import type { FieldRecordKey, FormPathPattern, IArrayFieldProps, JSXComponent } from '../types'
 import { Field } from './Field'
 import type { Form } from './Form'
 
@@ -23,7 +24,7 @@ export class ArrayField<
 
   constructor(
     address: FormPathPattern,
-    props: IArrayFieldProps<any, any, any, Value>,
+    props: IArrayFieldProps<JSXComponent, JSXComponent, unknown, Value>,
     form: Form,
     designable?: boolean
   ) {
@@ -33,20 +34,20 @@ export class ArrayField<
 
   protected initialize() {
     super.initialize()
-    this.recordKey = (this.props as IArrayFieldProps<any, any, any, Value>).recordKey as
+    this.recordKey = (this.props as IArrayFieldProps<JSXComponent, JSXComponent, unknown, Value>).recordKey as
       | FieldRecordKey<IRecord>
       | undefined
   }
 
   /** 读取数组项稳定键；未配置或取值非法时回退到索引 */
   getRecordKey = (index: number): string | number => {
-    const record = (this.value as any[])?.[index]
+    const record = (this.value as Value | undefined)?.[index]
     const recordKey = this.recordKey
     if (isFn(recordKey)) {
       return recordKey(record as IRecord, index)
     }
     if (isStr(recordKey) && record !== null && typeof record === 'object') {
-      const value = (record as any)[recordKey]
+      const value = (record as Record<string, unknown>)[recordKey]
       if (isStr(value) || typeof value === 'number') return value
     }
     return index
@@ -70,9 +71,9 @@ export class ArrayField<
   push = (...items: any[]) => {
     return action(() => {
       if (!isArr(this.value)) {
-        this.value = [] as any
+        this.value = [] as unknown as Value
       }
-      ;(this.value as any[]).push(...items)
+      ;(this.value as Value).push(...items)
       return this.onInput(this.value)
     })
   }
@@ -80,12 +81,12 @@ export class ArrayField<
   pop = () => {
     if (!isArr(this.value)) return
     return action(() => {
-      const index = (this.value as any[]).length - 1
+      const index = (this.value as Value).length - 1
       spliceArrayState(this, {
         startIndex: index,
         deleteCount: 1,
       })
-      ;(this.value as any[]).pop()
+      ;(this.value as Value).pop()
       return this.onInput(this.value)
     })
   }
@@ -93,7 +94,7 @@ export class ArrayField<
   insert = (index: number, ...items: any[]) => {
     return action(() => {
       if (!isArr(this.value)) {
-        this.value = [] as any
+        this.value = [] as unknown as Value
       }
       if (items.length === 0) {
         return
@@ -102,7 +103,7 @@ export class ArrayField<
         startIndex: index,
         insertCount: items.length,
       })
-      ;(this.value as any[]).splice(index, 0, ...items)
+      ;(this.value as Value).splice(index, 0, ...items)
       return this.onInput(this.value)
     })
   }
@@ -114,7 +115,7 @@ export class ArrayField<
         startIndex: index,
         deleteCount: 1,
       })
-      ;(this.value as any[]).splice(index, 1)
+      ;(this.value as Value).splice(index, 1)
       return this.onInput(this.value)
     })
   }
@@ -122,7 +123,7 @@ export class ArrayField<
   shift = () => {
     if (!isArr(this.value)) return
     return action(() => {
-      ;(this.value as any[]).shift()
+      ;(this.value as Value).shift()
       return this.onInput(this.value)
     })
   }
@@ -130,13 +131,13 @@ export class ArrayField<
   unshift = (...items: any[]) => {
     return action(() => {
       if (!isArr(this.value)) {
-        this.value = [] as any
+        this.value = [] as unknown as Value
       }
       spliceArrayState(this, {
         startIndex: 0,
         insertCount: items.length,
       })
-      ;(this.value as any[]).unshift(...items)
+      ;(this.value as Value).unshift(...items)
       return this.onInput(this.value)
     })
   }
@@ -145,7 +146,7 @@ export class ArrayField<
     if (!isArr(this.value)) return
     if (fromIndex === toIndex) return
     return action(() => {
-      move(this.value as any[], fromIndex, toIndex)
+      move(this.value as Value, fromIndex, toIndex)
       exchangeArrayState(this, {
         fromIndex,
         toIndex,
@@ -156,11 +157,11 @@ export class ArrayField<
 
   moveUp = (index: number) => {
     if (!isArr(this.value)) return
-    return this.move(index, index - 1 < 0 ? (this.value as any[]).length - 1 : index - 1)
+    return this.move(index, index - 1 < 0 ? (this.value as Value).length - 1 : index - 1)
   }
 
   moveDown = (index: number) => {
     if (!isArr(this.value)) return
-    return this.move(index, index + 1 >= (this.value as any[]).length ? 0 : index + 1)
+    return this.move(index, index + 1 >= (this.value as Value).length ? 0 : index + 1)
   }
 }

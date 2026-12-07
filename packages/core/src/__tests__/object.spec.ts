@@ -54,12 +54,12 @@ test('删除对象属性时自动清理对应子字段', () => {
   attach(form.createField({ name: 'aa', basePath: 'obj' }))
   attach(form.createField({ name: 'bb', basePath: 'obj' }))
 
-  object.addProperty('cc', '123')
+  void object.addProperty('cc', '123')
   attach(form.createField({ name: 'cc', basePath: 'obj' }))
   expect(form.fields['obj.cc']).not.toBeUndefined()
   expect(object.existProperty('cc')).toBeTruthy()
 
-  object.removeProperty('cc')
+  void object.removeProperty('cc')
   expect(object.existProperty('cc')).toBeFalsy()
   expect(form.fields['obj.cc']).toBeUndefined()
   // 其余子字段不受影响
@@ -72,7 +72,7 @@ test('整体替换对象值时清理已消失的附加属性子字段', () => {
   const object = attach(form.createObjectField({ name: 'obj', initialValue: { aa: 'aa' } })!)
   attach(form.createField({ name: 'aa', basePath: 'obj' }))
 
-  object.addProperty('cc', 'cc')
+  void object.addProperty('cc', 'cc')
   attach(form.createField({ name: 'cc', basePath: 'obj' }))
   expect(form.fields['obj.cc']).not.toBeUndefined()
 

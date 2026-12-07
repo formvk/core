@@ -19,13 +19,17 @@ export interface SelectProps {
   onBlur?: (event: FocusEvent<HTMLSelectElement>) => void
 }
 
+function toLabel(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
+}
+
 function normalize(source: unknown): SelectOption[] {
   if (!Array.isArray(source)) return []
   return source.map(item => {
     if (item && typeof item === 'object') {
       const option = item as Record<string, unknown>
       return {
-        label: String(option.label ?? option.title ?? option.value ?? option.key ?? ''),
+        label: toLabel(option.label ?? option.title ?? option.value ?? option.key),
         value: option.value ?? option.key,
       }
     }

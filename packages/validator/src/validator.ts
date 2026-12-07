@@ -11,8 +11,8 @@ registerValidateLocale(locales)
 
 registerValidateFormats(formats)
 
-export async function validate<Context = any>(
-  value: any,
+export async function validate<Context = unknown>(
+  value: unknown,
   validator?: Validator<Context>,
   options?: IValidatorOptions<Context>
 ): Promise<IValidateResults> {

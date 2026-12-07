@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- Fragment 公开类型 API：FragmentComponentMap/AnyComponent 承载任意跨框架组件引用，TPropsOfComponent 必须匹配任意构造函数与函数签名，SchemaCreator 各泛型默认值及未约束的 Scope/IRecord/IValues 槽位是值类型推断的空占位。收窄为 unknown 会使 creator 推断退化、改变公开泛型契约，并破坏 createSchema/fragment 的 compose 推断 */
 import type { ArrayField, Field, FieldRecordKey, ObjectField, VoidField } from '@formvk/core'
 
 import type { ExpressionProps, ISchema, SchemaExpression, SchemaPatch, SchemaReactions } from './types'

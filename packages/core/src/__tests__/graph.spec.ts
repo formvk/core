@@ -1,3 +1,4 @@
+import type { IFormState, IGeneralFieldState } from '..'
 import { createForm } from '..'
 import { isVoidField } from '../shared/checkers'
 import { attach } from './shared'
@@ -43,8 +44,8 @@ test('setGraph 复用已存在字段并还原表单状态', () => {
   const field = attach(form.createField({ name: 'normal' }))
 
   form.setFormGraph({
-    '': { displayName: 'Form', display: 'hidden', pattern: 'readOnly' } as any,
-    normal: { displayName: 'Field', title: '已存在', display: 'none' } as any,
+    '': { displayName: 'Form', display: 'hidden', pattern: 'readOnly' } as unknown as IFormState,
+    normal: { displayName: 'Field', title: '已存在', display: 'none' } as unknown as IGeneralFieldState,
   })
   expect(form.display).toEqual('hidden')
   expect(form.pattern).toEqual('readOnly')

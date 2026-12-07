@@ -1,10 +1,10 @@
 import { isFn } from '@formvk/shared'
 
-import type { SchemaPatch } from './types'
+import type { ISchema, SchemaPatch } from './types'
 
 const patches: SchemaPatch[] = []
 
-export function reducePatches(schema: any) {
+export function reducePatches(schema: ISchema) {
   return patches.reduce(
     (buf, patch) => {
       return patch(buf)

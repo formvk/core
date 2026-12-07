@@ -1,4 +1,5 @@
 import { createExpression } from '../expression'
+import type { ExpressionFnOptions } from '../expression'
 
 describe('createExpression', () => {
   test('expression', () => {
@@ -13,10 +14,10 @@ describe('createExpression', () => {
       ['c:d']: string
       ['c-d']: string
     }>('obj')
-    expect(`${objExp.a}`).toBe('{{obj.a}}')
-    expect(`${objExp['c:d']}`).toBe('{{obj["c:d"]}}')
-    expect(`${objExp['c-d']}`).toBe('{{obj["c-d"]}}')
-    expect(`${objExp.a.b.c}`).toBe('{{obj.a.b.c}}')
+    expect(objExp.a.toString()).toBe('{{obj.a}}')
+    expect(objExp['c:d'].toString()).toBe('{{obj["c:d"]}}')
+    expect(objExp['c-d'].toString()).toBe('{{obj["c-d"]}}')
+    expect(objExp.a.b.c.toString()).toBe('{{obj.a.b.c}}')
 
     expect(objExp.a.eq(1)).toBe('{{obj.a === 1}}')
     expect(objExp.a.eq('1')).toBe('{{obj.a === "1"}}')
@@ -109,9 +110,9 @@ describe('createExpression', () => {
     expect(objExp.exp.a.lt(1)).toBe('obj.a < 1')
     expect(objExp.exp.a.lte(1)).toBe('obj.a <= 1')
     expect(objExp.exp.a.b.c.lte(1)).toBe('obj.a.b.c <= 1')
-    expect(`${objExp.exp.a}`).toBe('obj.a')
-    expect(`${objExp.exp.a.b.c}`).toBe('obj.a.b.c')
-    expect(`${objExp.exp.a.b.c.d}`).toBe('obj.a.b.c.d')
+    expect(objExp.exp.a.toString()).toBe('obj.a')
+    expect(objExp.exp.a.b.c.toString()).toBe('obj.a.b.c')
+    expect(objExp.exp.a.b.c.d.toString()).toBe('obj.a.b.c.d')
   })
 
   test('expression.fn', () => {
@@ -156,7 +157,7 @@ describe('createExpression', () => {
     const objExp = createExpression<{
       a(): string
     }>('obj')
-    expect(objExp.fn.a(null as any)).toBe(`{{function __a() {
+    expect(objExp.fn.a(null as unknown as ExpressionFnOptions)).toBe(`{{function __a() {
   
   return obj.a()
 }}}`)
@@ -175,6 +176,6 @@ describe('createExpression', () => {
 
     // 没有递归预算时，Expression<Json> 会在必填映射中无限展开并触发 TS2589
     const objExp = createExpression<{ data: Json }>('obj')
-    expect(String(objExp.data)).toBe('{{obj.data}}')
+    expect(objExp.data.toString()).toBe('{{obj.data}}')
   })
 })

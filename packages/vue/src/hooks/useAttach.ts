@@ -10,7 +10,7 @@ export function useAttach<T extends IRecycleTarget>(target: Ref<T>): Ref<T> {
   watch(target, (value, oldValue, onInvalidate) => {
     if (value && value !== oldValue) {
       oldValue?.onUnmount()
-      nextTick(() => value.onMount())
+      void nextTick(() => value.onMount())
       onInvalidate(() => value.onUnmount())
     }
   })

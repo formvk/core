@@ -18,6 +18,7 @@ function globalSelf() {
       return nodeGlobal as Window
     }
   } catch (e) {}
+  // oxlint-disable-next-line typescript/no-implied-eval -- 获取全局对象的兜底实现
   return Function('return this')()
 }
 export const globalThisPolyfill: Window = globalSelf()

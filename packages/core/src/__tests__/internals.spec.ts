@@ -36,7 +36,7 @@ test('matchFeedback', () => {
 test('patchFieldStates 忽略未知类型与空 payload', () => {
   const fields = {}
   patchFieldStates(fields, [{ type: 'update', address: 'aaa', payload: undefined }])
-  patchFieldStates(fields, [{ type: 'update3' as any, address: 'aaa', payload: undefined }])
+  patchFieldStates(fields, [{ type: 'update3' as unknown as 'update', address: 'aaa', payload: undefined }])
   expect(fields).toEqual({})
 })
 
@@ -73,12 +73,12 @@ test('deserialize', () => {
   expect(deserialize({}, { parent: null })).toEqual({})
   expect(deserialize({}, { address: 'aa' })).toEqual({})
 
-  const model: any = { a: 1 }
+  const model: Record<string, unknown> = { a: 1 }
   expect(deserialize(model, { a: 2 })).toEqual({ a: 2 })
   expect(model.a).toEqual(2)
 
   // 函数型 setter 直接调用
-  function fn(target: any) {
+  function fn(target: Record<string, unknown>) {
     target.b = 3
   }
   expect(deserialize(model, fn)).toEqual({ a: 2, b: 3 })
@@ -101,7 +101,7 @@ test('serialize', () => {
   expect(state.form).toBeUndefined()
   expect(state.setValue).toBeUndefined()
 
-  expect(serialize(field, (target: any) => target.title)).toEqual('AA')
+  expect(serialize(field, target => (target as { title?: string }).title)).toEqual('AA')
 })
 
 test('isHTMLInputEvent', () => {

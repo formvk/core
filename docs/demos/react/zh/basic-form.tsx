@@ -67,7 +67,7 @@ export default observer(function BasicFormDemo() {
   }
 
   function onReset() {
-    form.reset()
+    void form.reset()
     setSubmitted('')
   }
 

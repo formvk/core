@@ -150,7 +150,7 @@ export default observer(function ValidationAlignmentDemo() {
     if (!arrayField) return
     lastModeRef.current = mode
     lifecycle.mounts = 0
-    arrayField.remove(0)
+    void arrayField.remove(0)
     setRemoveSeq(value => value + 1)
   }
 

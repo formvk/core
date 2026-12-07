@@ -1,3 +1,5 @@
+import type { LifeCycle } from '../models/LifeCycle'
+
 export const ReservedProperties: Record<string, boolean> = {
   form: true,
   parent: true,
@@ -50,8 +52,8 @@ export const MutuallyExclusiveProperties: Record<string, string> = {
 export const RESPONSE_REQUEST_DURATION = 100
 
 export const GlobalState = {
-  lifecycles: [] as any[],
-  context: [] as any[],
+  lifecycles: [] as LifeCycle[],
+  context: [] as unknown[],
   effectStart: false,
   effectEnd: false,
   initializing: false,

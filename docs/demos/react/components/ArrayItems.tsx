@@ -18,11 +18,11 @@ export const ArrayItems = observer((props: ArrayItemsProps) => {
   const itemSchema = schema?.items
 
   function add() {
-    field?.push(props.createItem ? props.createItem() : {})
+    void field?.push(props.createItem ? props.createItem() : {})
   }
 
   function remove(index: number) {
-    field?.remove(index)
+    void field?.remove(index)
   }
 
   return (

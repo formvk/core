@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 字段公开访问器 title/description/content/data 与装饰器/组件类型承载用户自定义任意数据，泛型默认值需保持 any 以兼容公开 API 的任意透传 */
 import { action, batch, computed, reactive, shallowRef } from '@formvk/reactive'
 import type { FormPathPattern } from '@formvk/shared'
 import { each, FormPath, isFn, isValid, toArr } from '@formvk/shared'
@@ -38,7 +39,7 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
 
   designable?: boolean
   address!: FormPath
-  @shallowRef accessor path: FormPath = undefined as any
+  @shallowRef accessor path: FormPath = undefined as unknown as FormPath
   form!: Form
 
   disposers: (() => void)[] = []
@@ -46,8 +47,8 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
   actions: IFieldActions = {}
 
   locate(address: FormPathPattern) {
-    this.form.fields[address.toString()] = this as any
-    locateNode(this as any, address)
+    this.form.fields[address.toString()] = this as unknown as GeneralField
+    locateNode(this as unknown as GeneralField, address)
   }
 
   @computed
@@ -82,7 +83,7 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
     return [this.componentType, this.componentProps]
   }
 
-  set component(value: FieldComponent<any, ComponentProps>) {
+  set component(value: FieldComponent<JSXComponent, ComponentProps>) {
     const component = toArr(value)
     this.componentType = component[0]
     this.componentProps = component[1] || {}
@@ -93,7 +94,7 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
     return [this.decoratorType, this.decoratorProps]
   }
 
-  set decorator(value: FieldDecorator<any, DecoratorProps>) {
+  set decorator(value: FieldDecorator<JSXComponent, DecoratorProps>) {
     const decorator = toArr(value)
     this.decoratorType = decorator[0]
     this.decoratorProps = decorator[1] || {}
@@ -112,7 +113,7 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
 
   @computed
   get display(): FieldDisplayTypes {
-    const parentDisplay = (this.parent as any)?.display
+    const parentDisplay = this.parent?.display
     if (parentDisplay && parentDisplay !== 'visible') {
       if (this.selfDisplay && this.selfDisplay !== 'visible') return this.selfDisplay
       return parentDisplay
@@ -123,7 +124,7 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
 
   @computed
   get pattern(): FieldPatternTypes {
-    const parentPattern: FieldPatternTypes = (this.parent as any)?.pattern || this.form.pattern || 'editable'
+    const parentPattern: FieldPatternTypes = this.parent?.pattern || this.form.pattern || 'editable'
     const selfPattern = this.selfPattern
     if (isValid(selfPattern)) {
       if (parentPattern === 'readPretty' && selfPattern !== 'editable') {
@@ -231,12 +232,12 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
   }
 
   @action
-  setTitle = (title?: any) => {
+  setTitle = (title?: unknown) => {
     this.title = title
   }
 
   @action
-  setDescription = (description?: any) => {
+  setDescription = (description?: unknown) => {
     this.description = description
   }
 
@@ -253,11 +254,11 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
   @action
   setComponent = <C extends JSXComponent>(component?: C, props?: Partial<ComponentProps>) => {
     if (component) {
-      this.componentType = component as any
+      this.componentType = component
     }
     if (props) {
       this.componentProps = this.componentProps || ({} as ComponentProps)
-      Object.assign(this.componentProps as any, props)
+      Object.assign(this.componentProps as unknown as object, props)
     }
   }
 
@@ -265,18 +266,18 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
   setComponentProps = (props?: Partial<ComponentProps>) => {
     if (props) {
       this.componentProps = this.componentProps || ({} as ComponentProps)
-      Object.assign(this.componentProps as any, props)
+      Object.assign(this.componentProps as unknown as object, props)
     }
   }
 
   @action
   setDecorator = <D extends JSXComponent>(component?: D, props?: Partial<DecoratorProps>) => {
     if (component) {
-      this.decoratorType = component as any
+      this.decoratorType = component
     }
     if (props) {
       this.decoratorProps = this.decoratorProps || ({} as DecoratorProps)
-      Object.assign(this.decoratorProps as any, props)
+      Object.assign(this.decoratorProps as unknown as object, props)
     }
   }
 
@@ -284,24 +285,24 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
   setDecoratorProps = (props?: Partial<DecoratorProps>) => {
     if (props) {
       this.decoratorProps = this.decoratorProps || ({} as DecoratorProps)
-      Object.assign(this.decoratorProps as any, props)
+      Object.assign(this.decoratorProps as unknown as object, props)
     }
   }
 
   @action
-  setData = (data: any) => {
+  setData = (data: unknown) => {
     this.data = data
   }
 
   @action
-  setContent = (content: any) => {
+  setContent = (content: unknown) => {
     this.content = content
   }
 
   @batch
   onInit = () => {
     this.initialized = true
-    initFieldUpdate(this as any)
+    initFieldUpdate(this as unknown as GeneralField)
     this.notify(LifeCycleTypes.ON_FIELD_INIT)
   }
 
@@ -327,7 +328,7 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
     })
   }
 
-  notify = (type: LifeCycleTypes, payload?: any) => {
+  notify = (type: LifeCycleTypes, payload?: unknown) => {
     return this.form.notify(type, payload ?? this)
   }
 
@@ -354,7 +355,7 @@ export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord exten
     })
   }
 
-  invoke = (name: string, ...args: any[]) => {
+  invoke = (name: string, ...args: unknown[]) => {
     return this.actions[name]?.(...args)
   }
 }

@@ -108,7 +108,7 @@ test('@reactive 装饰普通字段：深层变更可响应', () => {
 
 test('@reactive 装饰方法与取值器时原样透传', () => {
   // 类型声明只覆盖 field/accessor，运行时对其他 kind 透传，故按既有约定转 any 验证运行时行为
-  const reactiveDecorator = reactive as any
+  const reactiveDecorator = reactive as unknown as (value: unknown, context: { kind: string }) => void
 
   class Store {
     @reactiveDecorator

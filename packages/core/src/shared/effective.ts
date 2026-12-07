@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- createEffectContext 的泛型默认值需保持 any：effect 上下文由调用方在运行时注入，未显式指定泛型时 consume 返回任意类型以兼容既有调用 */
 import { isFn, isValid } from '@formvk/shared'
 
 import type { Form } from '../models'
@@ -6,13 +7,16 @@ import type { AnyFunction } from '../types'
 import { isForm } from './checkers'
 import { GlobalState } from './constants'
 
-export function createEffectHook<F extends (payload: any, ...ctxs: any[]) => AnyFunction>(type: string, callback?: F) {
-  return (...args: Parameters<ReturnType<F>>) => {
+export function createEffectHook<Payload, Context, HookResult extends AnyFunction>(
+  type: string,
+  callback?: (payload: Payload, context: Context, ...ctxs: unknown[]) => HookResult
+) {
+  return (...args: Parameters<HookResult>) => {
     if (GlobalState.effectStart) {
       GlobalState.lifecycles.push(
-        new LifeCycle(type, (payload, ctx) => {
+        new LifeCycle(type, (payload: unknown, ctx: unknown) => {
           if (isFn(callback)) {
-            callback(payload, ctx, ...GlobalState.context)(...args)
+            callback(payload as Payload, ctx as Context, ...GlobalState.context)(...args)
           }
         })
       )
@@ -37,14 +41,14 @@ export function createEffectContext<T = any>(defaultValue?: T) {
       if (!GlobalState.effectStart) {
         throw new Error('Consume method cannot be used in asynchronous function body')
       }
-      return GlobalState.context[index]
+      return GlobalState.context[index] as T
     },
   }
 }
 
 const FormEffectContext = createEffectContext<Form>()
 
-export const useEffectForm = FormEffectContext.consume
+export const useEffectForm = () => FormEffectContext.consume()
 
 export function runEffects<Context>(
   context?: Context,

@@ -31,6 +31,10 @@ export interface TableProps<TRecord> {
   onCreate?: () => void
 }
 
+function toCellText(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : ''
+}
+
 export function Table<TRecord>({
   columns,
   records,
@@ -61,10 +65,11 @@ export function Table<TRecord>({
           {records.map((record, index) => {
             // 动态列按字典读取单元格；表格不依赖具体记录结构，读取边界统一收窄
             const row = record as Record<string, unknown>
+            const id = row.id
             return (
-              <tr key={String(row.id ?? index)}>
+              <tr key={typeof id === 'string' || typeof id === 'number' ? String(id) : String(index)}>
                 {columns.map(column => (
-                  <td key={column.key}>{String(row[column.key] ?? '')}</td>
+                  <td key={column.key}>{toCellText(row[column.key])}</td>
                 ))}
                 {actions?.length ? (
                   <td className="dr-table__actions">

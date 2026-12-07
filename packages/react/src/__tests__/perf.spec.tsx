@@ -1,3 +1,5 @@
+import type { ArrayField } from '@formvk/core'
+import type { ISchema } from '@formvk/schema'
 import { act, cleanup } from '@testing-library/react'
 
 import { RecursionField, SchemaField, createForm, observer, useField, useFieldSchema } from '..'
@@ -24,7 +26,7 @@ afterAll(() => {
 function buildValues() {
   return {
     users: Array.from({ length: ROWS }, (_, row) => {
-      const item: Record<string, any> = { id: `user-${row}` }
+      const item: Record<string, unknown> = { id: `user-${row}` }
       for (let col = 0; col < COLS; col++) {
         item[`field${col}`] = `r${row}c${col}`
       }
@@ -33,8 +35,8 @@ function buildValues() {
   }
 }
 
-function buildSchema(recordKey?: string | ((record: any, index: number) => string | number)) {
-  const properties: Record<string, any> = {}
+function buildSchema(recordKey?: string | ((record: { id: string }, index: number) => string | number)): ISchema {
+  const properties: Record<string, ISchema> = {}
   for (let col = 0; col < COLS; col++) {
     properties[`field${col}`] = { type: 'string', component: 'Input' }
   }
@@ -54,15 +56,15 @@ function buildSchema(recordKey?: string | ((record: any, index: number) => strin
 /** 数组组件：key 用索引或 recordKey，模拟真实列表渲染 */
 function createArrayList(keyByRecordKey: boolean) {
   const ArrayList = observer(function ArrayList() {
-    const field = useField() as any
-    const schema = useFieldSchema() as any
-    const items = schema?.items
+    const field = useField<ArrayField>()
+    const schema = useFieldSchema()
+    const items = schema?.items as ISchema | undefined
     const list = Array.isArray(field?.value) ? field.value : []
     return (
       <div className="array-list">
-        {list.map((_item: any, index: number) => (
-          <div key={keyByRecordKey ? field.getRecordKey(index) : index} className="row">
-            <RecursionField schema={items} name={index} basePath={field.address} />
+        {list.map((_item, index: number) => (
+          <div key={keyByRecordKey ? field!.getRecordKey(index) : index} className="row">
+            {items ? <RecursionField schema={items} name={index} basePath={field!.address} /> : null}
           </div>
         ))}
       </div>
@@ -80,7 +82,7 @@ function mountBigArray(keyByRecordKey: boolean) {
     form,
     <SchemaField
       components={{ Input, ArrayList }}
-      schema={buildSchema(keyByRecordKey ? (record: any) => record?.id : undefined)}
+      schema={buildSchema(keyByRecordKey ? (record: { id: string }) => record?.id : undefined)}
     />
   )
   return { form, view, mountMs: performance.now() - start }
@@ -108,14 +110,14 @@ describe('大数组表单性能（100 × 10）', () => {
   test('删除首行：index key 与 recordKey 对比', async () => {
     for (const keyByRecordKey of [false, true]) {
       const { form, view } = mountBigArray(keyByRecordKey)
-      const arrayField = form.query('users').take() as any
+      const arrayField = form.query('users').take() as ArrayField
       expect(view.container.querySelectorAll('input')).toHaveLength(FIELD_COUNT)
 
       let modelMs = 0
       const start = performance.now()
       await act(async () => {
         const modelStart = performance.now()
-        arrayField.remove(0)
+        void arrayField.remove(0)
         modelMs = performance.now() - modelStart
       })
       const totalMs = performance.now() - start

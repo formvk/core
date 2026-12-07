@@ -1,6 +1,7 @@
 import { isFn } from '@formvk/shared'
 
 import { Schema } from '..'
+import type { ISchema, SchemaPatch } from '../types'
 
 test('has methods', () => {
   const schema = new Schema({
@@ -137,44 +138,44 @@ test('all props with camelCase extension keys', () => {
 test('all methods', () => {
   const schema = new Schema({
     type: 'object',
-    reactions: null as any,
+    reactions: null as unknown as ISchema['reactions'],
   })
   const schema2 = new Schema({
     type: 'object',
     fn: () => {},
-  } as any)
+  } as unknown as ISchema)
   const schema3 = new Schema({
     type: 'object',
-    additionalItems: null as any,
-    additionalProperties: null as any,
-    properties: null as any,
+    additionalItems: null as unknown as ISchema['additionalItems'],
+    additionalProperties: null as unknown as ISchema['additionalProperties'],
+    properties: null as unknown as ISchema['properties'],
   })
-  schema3.additionalItems = null as any
-  schema3.additionalProperties = null as any
+  schema3.additionalItems = null as unknown as Schema
+  schema3.additionalProperties = null as unknown as Schema
   schema3.properties = {
-    xxx: null,
-  } as any
-  schema3.items = [null] as any
+    xxx: null as unknown as Schema,
+  }
+  schema3.items = [null as unknown as Schema]
   const schema4 = new Schema({
     type: 'object',
     additionalItems: {},
     additionalProperties: {},
     properties: {},
   })
-  schema4.additionalItems = {} as any
-  schema4.additionalProperties = {} as any
+  schema4.additionalItems = {} as Schema
+  schema4.additionalProperties = {} as Schema
   schema4.properties = {
-    xxx: {} as any,
+    xxx: {} as Schema,
   }
-  schema4.items = [{}] as any
+  schema4.items = [{} as Schema]
   const schema5 = new Schema({
     type: 'array',
   })
-  schema5.items = null as any
+  schema5.items = null as unknown as Schema
   const schema6 = new Schema({
     type: 'array',
   })
-  schema6.items = {} as any
+  schema6.items = {} as Schema
   const schema7 = new Schema({
     type: 'array',
     items: {
@@ -184,7 +185,7 @@ test('all methods', () => {
   const string = schema.addProperty('string', {
     type: 'string',
     title: 'string',
-    description: null as any,
+    description: null as unknown as ISchema['description'],
     reactions: [
       {
         target: 'xxx',
@@ -208,19 +209,19 @@ test('all methods', () => {
       year: { type: 'string', index: 0 },
     },
   })
-  schema.addPatternProperty('xxx', null as any)
+  schema.addPatternProperty('xxx', null as unknown as ISchema)
   schema.setAdditionalProperties({
     type: 'string',
   })
-  schema.setAdditionalProperties(null as any)
-  array.setItems(null as any)
+  schema.setAdditionalProperties(null as unknown as ISchema)
+  array.setItems(null as unknown as ISchema)
   array.setAdditionalItems({
     type: 'string',
   })
-  array.setAdditionalItems(null as any)
-  schema.setPatternProperties(null as any)
-  schema.fromJSON(null as any)
-  expect((schema2 as any)['fn']).toBeUndefined()
+  array.setAdditionalItems(null as unknown as ISchema)
+  schema.setPatternProperties(null as unknown as Record<string, Schema>)
+  schema.fromJSON(null as unknown as ISchema)
+  expect((schema2 as unknown as Record<string, unknown>)['fn']).toBeUndefined()
   expect(schema.properties?.string).not.toBeUndefined()
   expect(schema.patternProperties?.['^[a-zA-Z0-9]*$']).not.toBeUndefined()
   expect(schema.toJSON()).toBeTruthy()
@@ -251,7 +252,7 @@ test('all static methods', () => {
   expect(Schema.compile({ aa: '{{123}}' })).toEqual({ aa: 123 })
   expect(Schema.shallowCompile('{{123}}')).toEqual(123)
   expect(Schema.getOrderProperties()).toEqual([])
-  Schema.registerPatches(null as any)
+  Schema.registerPatches(null as unknown as SchemaPatch)
 })
 
 test('single function reactions', () => {
@@ -275,7 +276,7 @@ test('custom extension keys keep xKey camelCase form', () => {
       hello: '{{123}}',
     },
     xCustomFn: fn,
-  } as any)
+  } as unknown as ISchema)
   expect(schema.toJSON()['xCustomThing']).toEqual({ hello: '{{123}}' })
   expect(schema.toJSON()['xCustomFn']).toEqual(fn)
   expect(schema.compile()['xCustomThing']).toEqual({ hello: 123 })
@@ -318,7 +319,7 @@ test('definitions and $ref', () => {
 
 test('immutable projection of a Schema instance', () => {
   const schema = new Schema({ type: 'string' })
-  expect(new Schema(schema as any)).toBe(schema)
+  expect(new Schema(schema as unknown as ISchema)).toBe(schema)
   expect(Schema.isSchemaInstance(schema)).toBeTruthy()
   expect(Schema.isSchemaInstance({})).toBeFalsy()
 })

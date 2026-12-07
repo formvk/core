@@ -13,11 +13,11 @@ export function isSchemaExpression(value: unknown): value is SchemaExpression {
 }
 
 /** 递归过滤对象 / 数组中的表达式，WeakMap 兜底循环引用 */
-function filterSchemaValue(value: any, cache: WeakMap<object, any>): any {
+function filterSchemaValue(value: unknown, cache: WeakMap<object, unknown>): unknown {
   if (isArr(value)) {
     const cached = cache.get(value)
     if (cached) return cached
-    const result: any[] = []
+    const result: unknown[] = []
     // 先写入缓存，自引用数组不会无限递归
     cache.set(value, result)
     value.forEach(item => {
@@ -29,11 +29,11 @@ function filterSchemaValue(value: any, cache: WeakMap<object, any>): any {
   if (!isPlainObj(value)) return value
   const cached = cache.get(value)
   if (cached) return cached
-  const result: Record<string, any> = {}
+  const result: Record<string, unknown> = {}
   // 先写入缓存，循环引用会直接复用同一份结果
   cache.set(value, result)
   Object.keys(value).forEach(key => {
-    const item = (value as Record<string, any>)[key]
+    const item = (value as Record<string, unknown>)[key]
     if (isSchemaExpression(item)) return
     result[key] = filterSchemaValue(item, cache)
   })
@@ -48,7 +48,7 @@ function filterSchemaValue(value: any, cache: WeakMap<object, any>): any {
 export function getSchemaValue<T>(value: T): T | undefined {
   if (isSchemaExpression(value)) return undefined
   if (value === null || typeof value !== 'object') return value
-  return filterSchemaValue(value, new WeakMap())
+  return filterSchemaValue(value, new WeakMap()) as T
 }
 
 /** 自定义扩展 key：xKey 形式（x + 大驼峰） */
@@ -134,12 +134,10 @@ export const SchemaNormalKeys = Object.keys(SchemaStateMap)
 
 export const SchemaValidatorKeys = Object.keys(SchemaValidatorMap)
 
-export const hasOwnProperty = Object.prototype.hasOwnProperty
-
-export function traverse(target: any, visitor: (value: any, path: Array<string | number>) => void) {
-  const seenObjects: any[] = []
+export function traverse(target: unknown, visitor: (value: unknown, path: Array<string | number>) => void) {
+  const seenObjects: object[] = []
   const root = target
-  function traverse(target: any, path: Array<string | number> = []) {
+  function traverse(target: unknown, path: Array<string | number> = []) {
     if (isPlainObj(target)) {
       if (seenObjects.includes(target)) {
         return
@@ -161,13 +159,16 @@ export function traverse(target: any, visitor: (value: any, path: Array<string |
   traverse(target)
 }
 
-export function traverseSchema(schema: ISchema, visitor: (value: any, path: any[], omitCompile?: boolean) => void) {
+export function traverseSchema(
+  schema: ISchema,
+  visitor: (value: unknown, path: Array<string | number>, omitCompile?: boolean) => void
+) {
   if (schema['validator'] !== undefined) {
     visitor(schema['validator'], ['validator'], schema['compileOmitted']?.includes('validator'))
   }
-  const seenObjects: any[] = []
+  const seenObjects: object[] = []
   const root = schema
-  function traverse(target: any, path: any[] = []) {
+  function traverse(target: unknown, path: Array<string | number> = []) {
     if (
       path[0] === 'compileOmitted' ||
       path[0] === 'validator' ||
@@ -177,7 +178,7 @@ export function traverseSchema(schema: ISchema, visitor: (value: any, path: any[
       return
     if (isFn(target) && !isFunctionKey(String(path[0]))) return
     if (SchemaNestedMap[path[0]]) return
-    if (schema['compileOmitted']?.includes(path[0]) ?? false) {
+    if (schema['compileOmitted']?.includes(path[0] as string) ?? false) {
       visitor(target, path, true)
       return
     }
@@ -206,28 +207,30 @@ export function traverseSchema(schema: ISchema, visitor: (value: any, path: any[
   traverse(schema)
 }
 
-export function isNoNeedCompileObject(source: any) {
+export function isNoNeedCompileObject(source: unknown) {
+  if (source === null || (typeof source !== 'object' && typeof source !== 'function')) return false
+  const record = source as Record<PropertyKey, unknown>
   if ('$$typeof' in source && '_owner' in source) {
     return true
   }
   // Vue VNode / markRaw 对象：内部存在循环引用，且必须保持原始引用
-  if (source['__v_isVNode'] || source['__v_skip']) {
+  if (record['__v_isVNode'] || record['__v_skip']) {
     return true
   }
-  if (source['_isAMomentObject']) {
+  if (record['_isAMomentObject']) {
     return true
   }
   // 使用实例标记判定，避免与 schema.ts 形成循环依赖
-  if (source['_isJSONSchemaObject']) {
+  if (record['_isJSONSchemaObject']) {
     return true
   }
-  if (source[REVA_ACTIONS_KEY]) {
+  if (record[REVA_ACTIONS_KEY]) {
     return true
   }
-  if (isFn(source['toJS'])) {
+  if (isFn(record['toJS'])) {
     return true
   }
-  if (isFn(source['toJSON'])) {
+  if (isFn(record['toJSON'])) {
     return true
   }
   if (isObservable(source)) {
@@ -236,7 +239,7 @@ export function isNoNeedCompileObject(source: any) {
   return false
 }
 
-export function createDataSource(source: any[]) {
+export function createDataSource(source: unknown[]) {
   return toArr(source).map(item => {
     if (typeof item === 'object') {
       return item
@@ -254,30 +257,31 @@ export function createDataSource(source: any[]) {
  * 字段状态里会出现 `onUpdate:modelValue` 这类键：`:` 在路径语法中是语法字符，
  * 经 path 解析会被截断成 `onUpdate`，因此这里直接按 segment 逐层赋值。
  */
-export function setInSegments(source: any, segments: (string | number)[], value: any) {
+export function setInSegments(source: unknown, segments: (string | number)[], value: unknown) {
   let target = source
   for (let i = 0; i < segments.length; i++) {
     const key = segments[i]
     if (target === undefined || target === null) return
     if (typeof target !== 'object' && typeof target !== 'function') return
-    if (isArr(target) && !(typeof key === 'number' || /^\d+$/.test(String(key)))) return
-    if (target[key] === undefined || target[key] === null) {
+    const record = target as Record<string | number, unknown>
+    if (isArr(record) && !(typeof key === 'number' || /^\d+$/.test(String(key)))) return
+    if (record[key] === undefined || record[key] === null) {
       if (value === undefined) {
-        if (target[key] === null) target[key] = value
+        if (record[key] === null) record[key] = value
         return
       }
       if (i < segments.length - 1) {
-        target[key] = isNum(segments[i + 1]) ? [] : {}
+        record[key] = isNum(segments[i + 1]) ? [] : {}
       }
     }
     if (i === segments.length - 1) {
-      target[key] = value
+      record[key] = value
     }
-    target = target[key]
+    target = record[key]
   }
 }
 
-export function patchStateFormSchema(targetState: any, pattern: any[], compiled: any) {
+export function patchStateFormSchema(targetState: object, pattern: (string | number)[], compiled: unknown) {
   untracked(() => {
     const key = pattern[0]
     const isEnum = key === 'enum' && isArr(compiled)
@@ -286,12 +290,17 @@ export function patchStateFormSchema(targetState: any, pattern: any[], compiled:
       setInSegments(
         targetState,
         ([schemaMapKey] as Array<string | number>).concat(pattern.slice(1)),
-        isEnum ? createDataSource(compiled) : compiled
+        isEnum ? createDataSource(compiled as unknown[]) : compiled
       )
     } else {
       const isValidatorKey = SchemaValidatorMap[key]
       if (isValidatorKey) {
-        targetState['setValidatorRule']?.(key, compiled)
+        const setValidatorRule = (
+          targetState as {
+            setValidatorRule?: (name: string | number, value: unknown) => void
+          }
+        ).setValidatorRule
+        setValidatorRule?.(key, compiled)
       }
     }
   })

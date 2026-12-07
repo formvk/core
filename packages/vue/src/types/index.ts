@@ -1,9 +1,13 @@
+/* oxlint-disable typescript/no-explicit-any -- Vue 适配层公共类型定义：any 仅出现在结构性类型位（任意 Vue 组件 Component、构造函数推断参数、OptionsProvider 的 data 泛型、用户自定义 scope 动态字典、字段工厂动态 props/值、表达式 scope value），它们承载使用方自定义的组件与数据，无法用单一静态类型枚举，收窄会破坏对外 API 契约与泛型推导 */
 import type { Form, GeneralField, IFieldFactoryProps } from '@formvk/core'
 import type { AnyComponent, Fragment, ISchema, Schema, SchemaKey, SchemaPatchInput } from '@formvk/schema'
 import type { FormPathPattern } from '@formvk/shared'
 import type { Component, DefineComponent } from 'vue'
 
 export type VueComponent = Component
+
+/** 表达式 / reactions 自定义 scope 的动态字典：键值由使用方定义，读取与写入都要求保持宽松 */
+export type SchemaScope = Record<string, any>
 
 /** 提取 Vue 组件定义的 props 类型。 */
 export type ComponentProps<T> = T extends abstract new (...args: any) => { $props: infer Props } ? Props : never
@@ -42,14 +46,14 @@ export interface IFormConsumerSlotProps {
 /** 注入后代组件的运行时选项，components 始终是扁平 name → component。 */
 export interface ISchemaFieldRuntimeOptions {
   components?: SchemaVueComponents
-  scope?: Record<string, any>
+  scope?: SchemaScope
 }
 
 export interface ISchemaOptionsFactoryOptions<
   F extends SchemaVueComponents = SchemaVueComponents,
   V extends SchemaVueComponents = {},
   A extends SchemaVueComponents = {},
-  Scope extends object = Record<string, any>,
+  Scope extends object = SchemaScope,
   Decorator extends AnyComponent<InferVoidComponents<V, A>> = AnyComponent<InferVoidComponents<V, A>>,
 > {
   /** 扁平 name → component 映射，未声明分类的组件默认按 field 处理 */
@@ -109,7 +113,7 @@ export interface IRecursionFieldProps {
 export interface ISchemaFieldProps extends IRecursionFieldProps {
   /** 扁平 name → component 映射 */
   components?: SchemaVueComponents
-  scope?: Record<string, any>
+  scope?: SchemaScope
   /**
    * schema 引用变化时重建字段，默认关闭。
    * 仅建议在开发环境开启，且 schema 需要保持稳定引用。
@@ -130,6 +134,6 @@ export interface IExpressionScopeProps {
 
 export type IComponentMapper<T extends VueComponent = VueComponent> = (target: T) => VueComponent
 
-export type IStateMapper<Props = Record<string, any>> =
+export type IStateMapper<Props = SchemaScope> =
   | Record<string, string | boolean>
   | ((props: Props, field: GeneralField) => Props)

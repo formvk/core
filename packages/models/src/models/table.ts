@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- TableOptions/TableModel 的公开泛型默认值需保持 any：未指定记录、状态或表单值类型时允许任意对象结构，收窄为 Record<string, unknown> 会破坏现有调用方的属性访问 */
 import type { Form, IFormProps } from '@formvk/core'
 import { createForm } from '@formvk/core'
 import { observable, shallowRef } from '@formvk/reactive'
@@ -74,7 +75,9 @@ export class TableModel<
 
   @shallowRef accessor form: Form<ISearchValues>
 
-  @shallowRef accessor pagination: IPagination = { ...TableModel.defaultPagination }
+  @shallowRef accessor pagination: IPagination = {
+    ...TableModel.defaultPagination,
+  }
 
   @shallowRef accessor records: IRecord[] = []
 
@@ -124,7 +127,7 @@ export class TableModel<
     const result = await action?.(values)
     if (result) {
       this.setPagination({ current: 1 })
-      this.search()
+      void this.search()
     }
     return result
   }
@@ -159,7 +162,7 @@ export class TableModel<
 
   onMount() {
     if (this.options.auto !== false) {
-      this.onSearch()
+      void this.onSearch()
     }
   }
 
@@ -177,13 +180,13 @@ export class TableModel<
    * @param cb 删除成功后的回调，传入时代替内置的 search 调用（可 await）
    * @returns 是否成功
    */
-  async onRemove(record: IRecord, cb?: () => unknown | Promise<unknown>) {
+  async onRemove(record: IRecord, cb?: () => unknown) {
     const result = await this.options.remove?.(record)
     if (result) {
       if (cb) {
         await cb()
       } else {
-        this.search()
+        void this.search()
       }
     }
     return result

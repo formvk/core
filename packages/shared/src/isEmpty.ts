@@ -1,7 +1,4 @@
 import { instOf } from './instanceof'
-const has = Object.prototype.hasOwnProperty
-
-const toString = Object.prototype.toString
 
 export function isUndef<T>(val: T): val is T extends undefined ? T : never {
   return val === undefined
@@ -62,7 +59,7 @@ export function isEmpty<T>(val: T, strict = false): boolean {
   }
 
   // Objects...
-  if (val.toString === toString) {
+  if (val.toString === Object.prototype.toString) {
     switch (val.toString()) {
       // Maps, Sets, Files and Errors...
       case '[object File]':
@@ -74,7 +71,7 @@ export function isEmpty<T>(val: T, strict = false): boolean {
       // Plain objects...
       case '[object Object]': {
         for (const key in val) {
-          if (has.call(val, key)) {
+          if (Object.prototype.hasOwnProperty.call(val, key)) {
             return false
           }
         }

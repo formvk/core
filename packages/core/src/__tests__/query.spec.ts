@@ -1,3 +1,4 @@
+import type { GeneralField } from '..'
 import { createForm } from '..'
 import { attach } from './shared'
 
@@ -92,7 +93,7 @@ test('get/getIn/value/initialValue', () => {
 
 test('查询时会清理 fields 中的空值', () => {
   const { form } = createQueryForm()
-  form.fields['stale'] = undefined as any
+  form.fields['stale'] = undefined as unknown as GeneralField
   form.query('*')
   expect('stale' in form.fields).toBeFalsy()
 })

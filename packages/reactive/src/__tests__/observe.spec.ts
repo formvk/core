@@ -9,7 +9,7 @@ import type { IChange } from '../types'
 const ERROR_MESSAGE =
   '[formvk] observe 仅支持 observable() 创建的对象；reactive/shallowRef/shallow/computed 的变更请用 autorun 监听'
 
-function collect(state: any, deep = true) {
+function collect(state: object, deep = true) {
   const events: IChange[] = []
   observe(
     state,
@@ -39,7 +39,7 @@ test('监听已有属性赋值', () => {
 })
 
 test('监听新增属性', () => {
-  const state: any = observable({ a: 1 })
+  const state = observable({ a: 1 }) as { a: number; b?: number }
   const events = collect(state)
 
   state.b = 2
@@ -55,7 +55,7 @@ test('监听新增属性', () => {
 })
 
 test('监听删除属性', () => {
-  const state: any = observable({ a: 1 })
+  const state = observable({ a: 1 }) as { a?: number }
   const events = collect(state)
 
   delete state.a
@@ -146,8 +146,13 @@ test('支持多个观察者', () => {
   expect(second).toHaveLength(1)
 })
 
+interface CyclicSource {
+  value: number
+  self: CyclicSource
+}
+
 test('循环引用不会无限传播', () => {
-  const source: any = { value: 0 }
+  const source = { value: 0 } as CyclicSource
   source.self = source
   const state = observable(source)
   const events = collect(state)

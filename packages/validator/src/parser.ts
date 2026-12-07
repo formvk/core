@@ -22,9 +22,11 @@ function getRuleMessage(rule: IValidatorRules, type: string, validateMessages?: 
   return getValidateLocale(path)
 }
 
-export function parseValidatorDescription(description: ValidatorDescription): IValidatorRules {
+export function parseValidatorDescription<Context = unknown>(
+  description: ValidatorDescription<Context>
+): IValidatorRules<Context> {
   if (!description) return {}
-  let rules: IValidatorRules = {}
+  let rules: IValidatorRules<Context> = {}
   if (isStr(description)) {
     rules.format = description
   } else if (isFn(description)) {
@@ -35,7 +37,9 @@ export function parseValidatorDescription(description: ValidatorDescription): IV
   return rules
 }
 
-export function parseValidatorDescriptions<Context = any>(validator?: Validator<Context>): IValidatorRules[] {
+export function parseValidatorDescriptions<Context = unknown>(
+  validator?: Validator<Context>
+): IValidatorRules<Context>[] {
   if (!validator) return []
   const array = isArr(validator) ? validator : [validator]
   return array.map(description => {
@@ -48,7 +52,7 @@ export function parseValidatorRules(
   validateMessages?: IRegistryLocaleMessages
 ): ValidatorParsedFunction[] {
   function getRulesKeys(): string[] {
-    const keys: any[] = []
+    const keys: string[] = []
     if ('required' in rules) {
       keys.push('required')
     }
@@ -61,7 +65,7 @@ export function parseValidatorRules(
     }
     return keys
   }
-  function getContext(context: any, value: any) {
+  function getContext(context: Record<string, unknown> | undefined, value: unknown) {
     return {
       // 规则对象优先于上下文：规则上的 title 会覆盖上下文注入的 field.title
       ...context,
@@ -73,7 +77,7 @@ export function parseValidatorRules(
     return async (value, context) => {
       const context_ = getContext(context, value)
       try {
-        const results = await callback(value, { ...rules, message }, context_, (message: string, scope: any) => {
+        const results = await callback(value, { ...rules, message }, context_, (message: string, scope: unknown) => {
           return render(
             {
               type: 'error',
@@ -131,7 +135,7 @@ export function parseValidatorRules(
   }, [])
 }
 
-export function parseValidator<Context = any>(validator?: Validator<Context>, options: IValidatorOptions = {}) {
+export function parseValidator<Context = unknown>(validator?: Validator<Context>, options: IValidatorOptions = {}) {
   if (!validator) return []
   const array = isArr(validator) ? validator : [validator]
   return array.reduce<ValidatorParsedFunction<Context>[]>((buf, description) => {

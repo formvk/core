@@ -1,14 +1,19 @@
 import { Path } from '..'
 import { Parser } from '../parser'
 
-function parse(string: string, json: any, index: number) {
+interface NodeJSON {
+  type: string
+  [key: string]: unknown
+}
+
+function parse(string: string, json: NodeJSON, index: number) {
   test('test ' + string + ` : ${index}`, () => {
     const parser = new Parser(string)
     expect(parser.parse()).toEqual(json)
   })
 }
 
-function batchTest(obj: Record<string, any>) {
+function batchTest(obj: Record<string, NodeJSON>) {
   let i = 0
   for (const key in obj) {
     i++

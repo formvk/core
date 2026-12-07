@@ -129,8 +129,8 @@ interface Options {
 // @ts-ignore
 function deepmerge(target: any, source: any, options?: Options) {
   options = options || {}
-  options.arrayMerge = options.arrayMerge || defaultArrayMerge
-  options.isMergeableObject = options.isMergeableObject || defaultIsMergeableObject
+  if (!options.arrayMerge) options.arrayMerge = defaultArrayMerge
+  if (!options.isMergeableObject) options.isMergeableObject = defaultIsMergeableObject
   // cloneUnlessOtherwiseSpecified is added to `options` so that custom arrayMerge()
   // implementations can use it. The caller may not replace it.
   options.cloneUnlessOtherwiseSpecified = cloneUnlessOtherwiseSpecified

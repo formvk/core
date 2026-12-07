@@ -4,6 +4,11 @@ import { createForm } from '@formvk/core'
 import { Schema } from '../schema'
 import type { ISchema, SchemaKey } from '../types'
 
+/** FormPathPattern 本身接受 string | number，这里收窄 schema.name 的可选性 */
+function fieldName(name?: SchemaKey): string | number {
+  return name ?? ''
+}
+
 // 这是 schema
 const schemaJson: ISchema = {
   type: 'object',
@@ -81,7 +86,7 @@ function recursiveField(form: Form, schema: ISchema, basePath?: string, name?: S
   if (schema.type === 'object') {
     const field = form.createObjectField({
       ...fieldProps,
-      name: name as any,
+      name: fieldName(name),
       basePath,
     })!
 
@@ -89,13 +94,13 @@ function recursiveField(form: Form, schema: ISchema, basePath?: string, name?: S
   } else if (schema.type === 'array') {
     const field = form.createArrayField({
       ...fieldProps,
-      name: name as any,
+      name: fieldName(name),
       basePath,
     })!
 
     const fieldAddress = field.address.toString()
     const fieldValues = form.getValuesIn(fieldAddress)
-    fieldValues.forEach((_value: any, index: number) => {
+    fieldValues.forEach((_value: unknown, index: number) => {
       if (schema.items) {
         const itemsSchema = Array.isArray(schema.items) ? schema.items[index] || schema.items[0] : schema.items
 
@@ -105,7 +110,7 @@ function recursiveField(form: Form, schema: ISchema, basePath?: string, name?: S
   } else if (schema.type === 'void') {
     const field = form.createVoidField({
       ...fieldProps,
-      name: name as any,
+      name: fieldName(name),
       basePath,
     })!
 
@@ -113,7 +118,7 @@ function recursiveField(form: Form, schema: ISchema, basePath?: string, name?: S
   } else {
     form.createField({
       ...fieldProps,
-      name: name as any,
+      name: fieldName(name),
       basePath,
     })
   }
@@ -124,7 +129,7 @@ test('server validate', async () => {
     values: schemaData,
   })
   recursiveField(form, schemaJson)
-  let errors: any
+  let errors: unknown
   try {
     await form.validate()
   } catch (e) {

@@ -1,6 +1,7 @@
 import type { Form } from '@formvk/core'
 import { mount } from '@vue/test-utils'
 import { computed, defineComponent } from 'vue'
+import type { VNode } from 'vue'
 
 import { FormProvider, useField } from '..'
 
@@ -20,8 +21,8 @@ export const Input = defineComponent({
         class="input"
         data-testid={fieldRef.value?.path?.toString()}
         v-model={model.value}
-        onFocus={(event: Event) => (attrs.onFocus as any)?.(event)}
-        onBlur={(event: Event) => (attrs.onBlur as any)?.(event)}
+        onFocus={(event: Event) => (attrs.onFocus as ((event: Event) => void) | undefined)?.(event)}
+        onBlur={(event: Event) => (attrs.onBlur as ((event: Event) => void) | undefined)?.(event)}
       />
     )
   },
@@ -46,7 +47,7 @@ export const Container = defineComponent({
   },
 })
 
-export function mountWithForm(form: Form, render: () => any) {
+export function mountWithForm(form: Form, render: () => VNode) {
   return mount(
     defineComponent({
       setup() {

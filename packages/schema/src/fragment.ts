@@ -12,13 +12,13 @@ import type {
   VoidSchema,
   VoidSchemaCreator,
 } from './fragment-types'
-import type { ISchema } from './types'
+import type { ISchema, SchemaPatch } from './types'
 
-function isFn(value: unknown): value is (...args: any[]) => any {
+function isFn(value: unknown): value is (...args: unknown[]) => unknown {
   return typeof value === 'function'
 }
 
-function isObj(value: unknown): value is Record<string, any> {
+function isObj(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object'
 }
 
@@ -28,13 +28,13 @@ function toArr<T>(value?: T | T[]): T[] {
 }
 
 function sortPatches(patches: SchemaPatchInput[]) {
-  const prePatches = patches.reduce<Array<Extract<SchemaPatchInput, (...args: any[]) => any>>>((pre, patch) => {
+  const prePatches = patches.reduce<SchemaPatch[]>((pre, patch) => {
     if (!patch || typeof patch !== 'object') return pre
     if (patch.pre) pre.push(patch.patch)
     return pre
   }, [])
 
-  return patches.reduce<Array<Extract<SchemaPatchInput, (...args: any[]) => any>>>((result, patch) => {
+  return patches.reduce<SchemaPatch[]>((result, patch) => {
     if (!patch) return result
     if (typeof patch !== 'object') {
       result.push(patch)
@@ -45,13 +45,13 @@ function sortPatches(patches: SchemaPatchInput[]) {
   }, prePatches)
 }
 
-function itemsPatch(schema: any, patches?: SchemaPatchInput | SchemaPatchInput[]) {
+function itemsPatch(schema: ISchema, patches?: SchemaPatchInput | SchemaPatchInput[]) {
   if (schema.type === 'array') {
     const { items } = schema
     return {
       ...schema,
       items: Array.isArray(items)
-        ? items.map((item: any) => (isFn(item) ? item(patches) : item))
+        ? items.map(item => (isFn(item) ? item(patches) : item))
         : isFn(items)
           ? items(patches)
           : items,
@@ -60,7 +60,7 @@ function itemsPatch(schema: any, patches?: SchemaPatchInput | SchemaPatchInput[]
   return schema
 }
 
-function propertiesPatch(schema: any, patches?: SchemaPatchInput | SchemaPatchInput[]) {
+function propertiesPatch(schema: ISchema, patches?: SchemaPatchInput | SchemaPatchInput[]) {
   if (!('properties' in schema)) {
     return schema
   }
@@ -75,7 +75,7 @@ function propertiesPatch(schema: any, patches?: SchemaPatchInput | SchemaPatchIn
     ...schema,
     properties: Object.entries(properties).reduce<Record<string, ISchema>>((acc, [key, generator]) => {
       if (isFn(generator)) {
-        acc[key] = generator(patches)
+        acc[key] = generator(patches) as ISchema
         return acc
       } else if (generator && isObj(generator)) {
         acc[key] = generator as ISchema
@@ -90,7 +90,7 @@ function propertiesPatch(schema: any, patches?: SchemaPatchInput | SchemaPatchIn
  * 默认装饰器补丁，语义对齐 formily-pro 的 defaultDecoratorPatch：
  * 仅处理 string 字段，且要求存在 title、未显式声明 decorator。
  */
-function createDefaultDecoratorPatch(decorator: any) {
+function createDefaultDecoratorPatch(decorator: unknown) {
   return (schema: ISchema): ISchema => {
     if (schema.type !== 'string' || schema.decorator !== undefined || schema.title === undefined) {
       return schema
@@ -114,12 +114,14 @@ export function createFragment<
     ? createDefaultDecoratorPatch(options.defaultDecorator)
     : undefined
 
-  function creator(_schema: any = {}): SchemaCreator | VoidSchemaCreator {
+  function creator(_schema: ISchema = {}): SchemaCreator | VoidSchemaCreator {
     return ((patches?: SchemaPatchInput | SchemaPatchInput[]) => {
       const realPatches = sortPatches([...toArr(defaultDecoratorPatch), ...toArr(options.patches), ...toArr(patches)])
-      return (realPatches as any[])
-        .concat([(schema: any) => itemsPatch(schema, patches), (schema: any) => propertiesPatch(schema, patches)])
-        .reduce((acc, patch) => patch(acc), _schema) as ISchema
+      const allPatches: SchemaPatch[] = realPatches.concat([
+        (schema: ISchema) => itemsPatch(schema, patches) as ISchema,
+        (schema: ISchema) => propertiesPatch(schema, patches) as ISchema,
+      ])
+      return allPatches.reduce((acc, patch) => patch(acc), _schema) as ISchema
     }) as SchemaCreator | VoidSchemaCreator
   }
 
@@ -127,17 +129,17 @@ export function createFragment<
     return creator({ type: 'string', ...schema })
   }
 
-  function FObject(properties?: any, schema?: Omit<ObjectSchema<V>, 'properties' | 'type'>) {
-    return creator({ ...schema, properties, type: 'object' })
+  function FObject(properties?: unknown, schema?: Omit<ObjectSchema<V>, 'properties' | 'type'>) {
+    return creator({ ...schema, properties, type: 'object' } as unknown as ISchema)
   }
 
   // properties 的严格上下文类型由对外 ArrayFragment 接口承载，内部转换走宽松 ISchema
-  function FArray(items?: any, schema?: Omit<ArraySchema<A, V>, 'items' | 'type' | 'properties'>) {
-    return creator({ ...schema, items, type: 'array' })
+  function FArray(items?: unknown, schema?: Omit<ArraySchema<A, V>, 'items' | 'type' | 'properties'>) {
+    return creator({ ...schema, items, type: 'array' } as unknown as ISchema)
   }
 
-  function FVoid(properties?: any, schema?: Omit<VoidSchema<V>, 'properties' | 'type'>) {
-    return creator({ ...schema, properties, type: 'void' })
+  function FVoid(properties?: unknown, schema?: Omit<VoidSchema<V>, 'properties' | 'type'>) {
+    return creator({ ...schema, properties, type: 'void' } as unknown as ISchema)
   }
 
   function transform(schema?: ISchema): ISchema {
@@ -146,7 +148,7 @@ export function createFragment<
         return
       }
 
-      const transformProperties = (properties?: Record<string, any>) => {
+      const transformProperties = (properties?: Record<string, ISchema>) => {
         if (!properties) {
           return
         }
@@ -155,7 +157,7 @@ export function createFragment<
 
       if (schema.type === 'object') {
         const { properties, ...rest } = schema
-        return FObject(transformProperties(properties) as SchemaPropertiesInput, rest)
+        return FObject(transformProperties(properties), rest)
       } else if (schema.type === 'array') {
         const { items, properties, ...rest } = schema
         const transformedItems = Array.isArray(items) ? items.map(item => loop(item)) : loop(items as ISchema)
@@ -197,20 +199,21 @@ export function createFragment<
 
   const createFragmentByType = (type: string) => {
     if (options.arrayComponentNames?.includes(type)) {
-      return (items?: any, schema?: any) => creator({ ...schema, items, type: 'array', component: type })
+      return (items?: unknown, schema?: ISchema) =>
+        creator({ ...schema, items, type: 'array', component: type } as unknown as ISchema)
     }
     if (options.voidComponentNames?.includes(type)) {
-      return (schema?: any) => creator({ ...schema, type: 'void', component: type })
+      return (schema?: ISchema) => creator({ ...schema, type: 'void', component: type } as unknown as ISchema)
     }
     // field 通道首参是 schema 对象；收到 creator 函数说明调用方按 array 约定 f.X(items) 使用却漏配 arrayComponentNames
-    return (schema?: any) => {
+    return (schema?: ISchema) => {
       if (import.meta.env.DEV && isFn(schema) && !misclassifiedWarned.has(type)) {
         misclassifiedWarned.add(type)
         console.warn(
           `[formvk] Dynamic component "${type}" received a creator as its first argument but is not registered in arrayComponentNames, so it falls back to a field node (type: "string"). Register it in arrayComponentNames if it is an array component.`
         )
       }
-      return creator({ ...schema, type: 'string', component: type })
+      return creator({ ...schema, type: 'string', component: type } as unknown as ISchema)
     }
   }
 

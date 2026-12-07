@@ -1,3 +1,4 @@
+import type { IPagination } from '..'
 import { PopupModel, TableModel } from '..'
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -47,7 +48,7 @@ describe('PopupModel', () => {
 
 describe('TableModel', () => {
   test('search 写入记录与分页信息', async () => {
-    const search = vi.fn(async (_values: any, pagination: any) => ({
+    const search = vi.fn(async (_values: Record<string, unknown>, pagination: IPagination) => ({
       records: [{ id: 1 }],
       pagination: { ...pagination, total: 1 },
     }))
@@ -120,7 +121,7 @@ describe('TableModel', () => {
 
   test('resetSearch 清空分页到第一页并携带表单值重新搜索', async () => {
     const search = vi.fn(async () => [])
-    const model = new TableModel<{ id: number }, any, { keyword?: string }>({
+    const model = new TableModel<{ id: number }, Record<string, unknown>, { keyword?: string }>({
       auto: false,
       search,
     })

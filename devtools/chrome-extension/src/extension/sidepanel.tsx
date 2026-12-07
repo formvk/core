@@ -36,7 +36,7 @@ const Sidepanel = () => {
     let disposed = false
     let connection: chrome.runtime.Port | undefined
 
-    chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => {
+    void chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => {
       const activeTabId = tabs[0]?.id
       if (disposed || activeTabId === undefined) return
       setTabId(activeTabId)
@@ -56,7 +56,7 @@ const Sidepanel = () => {
         const { type, id, graph } = message
         if (type === 'init') {
           store.clear()
-          chrome.scripting.executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
+          void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
         } else if (type !== 'uninstall') {
           if (id && graph) store.set(id, JSON.parse(graph))
         } else if (id) {
@@ -67,8 +67,8 @@ const Sidepanel = () => {
       port.onMessage.addListener(listener)
 
       // 路由就绪后再标记面板打开，并主动拉取一次全量状态
-      chrome.scripting.executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
-      chrome.scripting.executeScript({ target, world: 'MAIN', func: injectUpdate, args: [HOOK_NAME] })
+      void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
+      void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectUpdate, args: [HOOK_NAME] })
     })
 
     return () => {
@@ -81,7 +81,7 @@ const Sidepanel = () => {
   const bridge: PanelBridge = {
     setVm: (fieldPath, formId) => {
       if (tabId === undefined) return
-      chrome.scripting.executeScript({
+      void chrome.scripting.executeScript({
         target: { tabId, allFrames: true },
         world: 'MAIN',
         func: injectSetVm,

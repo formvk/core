@@ -1,4 +1,5 @@
 import { Path } from '..'
+import type { Pattern } from '..'
 
 const { getIn, setIn } = Path
 
@@ -260,7 +261,7 @@ test('deleteIn', () => {
     a: { b: { c: { ooo: 123 } } },
   })
 
-  expect(Path.deleteIn({ a: { b: { c: { ooo: 123, ccc: 234 } } } }, null as any)).toEqual({
+  expect(Path.deleteIn({ a: { b: { c: { ooo: 123, ccc: 234 } } } }, null as unknown as Pattern)).toEqual({
     a: { b: { c: { ooo: 123, ccc: 234 } } },
   })
 
@@ -369,7 +370,7 @@ test('path arguments', () => {
   const matchPath = Path.match('a.b.c')
   expect(new Path(matchPath).segments).toEqual(['a', 'b', 'c'])
 
-  expect(new Path(undefined as any).segments).toEqual([])
+  expect(new Path(undefined as unknown as Pattern).segments).toEqual([])
 })
 
 test('path methods', () => {
@@ -419,7 +420,7 @@ test('path methods', () => {
 
   expect(Path.parse('a.b.c').transform(/[a-z]/, (...result) => result)).toEqual(['a', 'b', 'c'])
   expect(Path.parse('a.b.c').transform(/[a-b]/, (...result) => result)).toEqual(['a', 'b'])
-  expect(Path.parse('a.b.c').transform('', null as any)).toEqual('')
+  expect(Path.parse('a.b.c').transform('', null as unknown as (...args: string[]) => string)).toEqual('')
   expect(() => Path.parse('*').transform('', () => {})).toThrowError()
   expect(Path.transform('a.b.c', /[a-z]/, (...result) => result)).toEqual(['a', 'b', 'c'])
 

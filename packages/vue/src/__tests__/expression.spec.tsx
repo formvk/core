@@ -3,7 +3,7 @@ import { defineComponent, nextTick, reactive } from 'vue'
 import { ExpressionScope, SchemaField, createForm, useExpressionScope } from '..'
 import { Input, mountWithForm } from './shared'
 
-function createScopeWrapper(value: any) {
+function createScopeWrapper(value: Record<string, unknown>) {
   return defineComponent({
     name: 'ScopeWrapper',
     setup(_, { slots }) {

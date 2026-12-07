@@ -1,4 +1,4 @@
-import type { IFieldFactoryProps } from '@formvk/core'
+import type { IFieldFactoryProps, JSXComponent } from '@formvk/core'
 import { each, FormPath, isFn, isStr, map } from '@formvk/shared'
 
 import { compile, registerCompiler, shallowCompile, silent } from './compiler'
@@ -23,12 +23,12 @@ export class Schema implements ISchema {
   name?: SchemaKey
   title?: ISchema['title']
   description?: ISchema['description']
-  default?: any
+  default?: ISchema['default']
   readOnly?: ISchema['readOnly']
   writeOnly?: ISchema['writeOnly']
   type?: SchemaTypes
   enum?: SchemaEnum
-  const?: any
+  const?: ISchema['const']
   multipleOf?: ISchema['multipleOf']
   exclusiveMaximum?: ISchema['exclusiveMaximum']
   maximum?: ISchema['maximum']
@@ -57,7 +57,7 @@ export class Schema implements ISchema {
   additionalProperties?: Schema
 
   /** 字段值 */
-  value?: any
+  value?: ISchema['value']
   /** 顺序描述 */
   index?: number
   /** 展示状态 */
@@ -65,18 +65,18 @@ export class Schema implements ISchema {
   /** 校验器 */
   validator?: ISchema['validator']
   /** 装饰器 */
-  decorator?: any
+  decorator?: ISchema['decorator']
   /** 装饰器属性 */
-  decoratorProps?: any
+  decoratorProps?: ISchema['decoratorProps']
   /** 组件 */
-  component?: any
+  component?: ISchema['component']
   /** 组件属性 */
-  componentProps?: any
+  componentProps?: ISchema['componentProps']
   /** 组件响应器 */
   reactions?: SchemaReactions
   /** 内容 */
-  content?: any
-  data?: any
+  content?: ISchema['content']
+  data?: ISchema['data']
   visible?: boolean
   hidden?: boolean
   disabled?: boolean
@@ -88,7 +88,7 @@ export class Schema implements ISchema {
   slot?: string;
 
   /** 第三方自定义扩展字段，使用 xKey 形式 */
-  [key: `x${string}`]: any
+  [key: `x${string}`]: ISchema[`x${string}`]
 
   _isJSONSchemaObject = true
 
@@ -112,7 +112,7 @@ export class Schema implements ISchema {
    * 返回类型通过 `StripExpression` 递归去掉表达式分支。
    */
   get = <K extends keyof ISchema>(key: K): StripExpression<ISchema[K]> => {
-    return getSchemaValue((this as any)[key]) as StripExpression<ISchema[K]>
+    return getSchemaValue(this[key]) as StripExpression<ISchema[K]>
   }
 
   addProperty = (key: SchemaKey, schema: ISchema) => {
@@ -201,33 +201,34 @@ export class Schema implements ISchema {
     callback?: (buffer: P, schema: Schema, key: SchemaKey, index: number) => R,
     predicate?: P
   ): R => {
-    let results: any = predicate
+    let results: unknown = predicate
     Schema.getOrderProperties(this, 'properties').forEach(({ schema, key }, index) => {
-      results = callback?.(results, schema, key, index)
+      results = callback?.(results as P, schema, key, index)
     })
-    return results
+    return results as R
   }
 
   reducePatternProperties = <P, R>(
     callback?: (buffer: P, schema: Schema, key: SchemaKey, index: number) => R,
     predicate?: P
   ): R => {
-    let results: any = predicate
+    let results: unknown = predicate
     Schema.getOrderProperties(this, 'patternProperties').forEach(({ schema, key }, index) => {
-      results = callback?.(results, schema, key, index)
+      results = callback?.(results as P, schema, key, index)
     })
-    return results
+    return results as R
   }
 
-  compile = (scope?: any) => {
+  compile = (scope?: unknown) => {
     const schema = new Schema({}, this.parent)
+    const target = schema as unknown as Record<string, unknown>
     each(this, (value, key) => {
       if (isFn(value) && !isFunctionKey(key)) return
       if (key === 'parent' || key === 'root') return
       if (!SchemaNestedMap[key]) {
-        ;(schema as any)[key] = value ? compile(value, scope) : value
+        target[key] = value ? compile(value, scope) : value
       } else {
-        ;(schema as any)[key] = value ? shallowCompile(value, scope) : value
+        target[key] = value ? shallowCompile(value, scope) : value
       }
     })
     return schema
@@ -236,63 +237,64 @@ export class Schema implements ISchema {
   fromJSON = (json: ISchema) => {
     if (!json) return this
     if (Schema.isSchemaInstance(json)) return json
-    each(reducePatches(json), (value, key) => {
+    each(reducePatches(json), (value: unknown, key: string) => {
       if (isFn(value) && !isFunctionKey(key)) return
       if (key === 'properties') {
-        this.setProperties(value)
+        this.setProperties(value as SchemaProperties)
       } else if (key === 'patternProperties') {
-        this.setPatternProperties(value)
+        this.setPatternProperties(value as SchemaProperties)
       } else if (key === 'additionalProperties') {
-        this.setAdditionalProperties(value)
+        this.setAdditionalProperties(value as ISchema)
       } else if (key === 'items') {
-        this.setItems(value)
+        this.setItems(value as ISchema | ISchema[])
       } else if (key === 'additionalItems') {
-        this.setAdditionalItems(value)
+        this.setAdditionalItems(value as ISchema)
       } else if (key === '$ref') {
-        this.fromJSON(this.findDefinitions(value))
+        this.fromJSON(this.findDefinitions(value as string))
       } else {
-        ;(this as any)[key] = value
+        ;(this as unknown as Record<string, unknown>)[key] = value
       }
     })
     return this
   }
 
   toJSON = (recursion = true): ISchema => {
-    const results: any = {}
-    each(this, (value: any, key) => {
+    const results: Record<string, unknown> = {}
+    each(this, (value: unknown, key: string) => {
       if ((isFn(value) && !isFunctionKey(key)) || key === 'parent' || key === 'root') return
       if (key === 'properties' || key === 'patternProperties') {
         if (!recursion) return
-        results[key] = map(value, (item: Schema) => item?.toJSON?.())
+        results[key] = map(value as Record<string, Schema>, (item: Schema) => item?.toJSON?.())
       } else if (key === 'additionalProperties' || key === 'additionalItems') {
         if (!recursion) return
-        results[key] = value?.toJSON?.()
+        results[key] = (value as Schema)?.toJSON?.()
       } else if (key === 'items') {
         if (!recursion) return
         if (Array.isArray(value)) {
-          results[key] = value.map(item => item?.toJSON?.())
+          results[key] = value.map((item: Schema) => item?.toJSON?.())
         } else {
-          results[key] = value?.toJSON?.()
+          results[key] = (value as Schema)?.toJSON?.()
         }
       } else {
         results[key] = value
       }
     })
-    return results
+    return results as ISchema
   }
 
-  toFieldProps = (options?: ISchemaTransformerOptions): IFieldFactoryProps<any, any> => {
+  toFieldProps = (options?: ISchemaTransformerOptions): IFieldFactoryProps<JSXComponent, JSXComponent> => {
     return transformFieldProps(this, options)
   }
 
   static getOrderProperties = (schema: ISchema = {}, propertiesName: keyof ISchema = 'properties') => {
-    const orderProperties = []
-    const unorderProperties = []
-    for (const key in schema[propertiesName]) {
-      const item: any = (schema[propertiesName] as any)[key]
+    const orderProperties: Array<{ schema: Schema; key: string }> = []
+    const unorderProperties: Array<{ schema: Schema; key: string }> = []
+    const properties = schema[propertiesName] as Record<string, Schema> | undefined
+    for (const key in properties) {
+      const item = properties[key]
       const index = item?.['index']
-      if (!Number.isNaN(Number(index))) {
-        orderProperties[index] = { schema: item, key }
+      if (index !== undefined && !Number.isNaN(Number(index))) {
+        orderProperties[Number(index)] = { schema: item, key }
       } else {
         unorderProperties.push({ schema: item, key })
       }
@@ -300,15 +302,15 @@ export class Schema implements ISchema {
     return orderProperties.concat(unorderProperties).filter(item => !!item)
   }
 
-  static compile = (expression: any, scope?: any) => {
+  static compile = (expression: unknown, scope?: unknown) => {
     return compile(expression, scope)
   }
 
-  static shallowCompile = (expression: any, scope?: any) => {
+  static shallowCompile = (expression: unknown, scope?: unknown) => {
     return shallowCompile(expression, scope)
   }
 
-  static isSchemaInstance = (value: any): value is Schema => {
+  static isSchemaInstance = (value: unknown): value is Schema => {
     return value instanceof Schema
   }
 

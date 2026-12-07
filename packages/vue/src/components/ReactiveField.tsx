@@ -1,5 +1,5 @@
 import { isVoidField } from '@formvk/core'
-import type { GeneralField, IFieldFactoryProps } from '@formvk/core'
+import type { GeneralField } from '@formvk/core'
 import { toJS } from '@formvk/reactive'
 import { FormPath, each, isFn, isStr } from '@formvk/shared'
 import {
@@ -16,26 +16,27 @@ import {
   watch,
   withDirectives,
 } from 'vue'
-import type { Directive, Ref, VNode } from 'vue'
+import type { Directive, Ref, Slots, VNode } from 'vue'
 
 import { useAttach } from '../hooks/useAttach'
 import { useField } from '../hooks/useField'
 import { useForm } from '../hooks/useForm'
 import { FieldSymbol, SchemaOptionsSymbol } from '../shared/context'
-import type { IReactiveFieldProps, ISchemaFieldRuntimeOptions } from '../types'
+import type { IReactiveFieldProps, ISchemaFieldRuntimeOptions, VueComponent } from '../types'
 import { getRawComponent } from '../utils/getRawComponent'
 
-type SlotFn = (props?: any) => any
+type SlotFn = (props?: Record<string, unknown>) => VNode[]
 
-function isVueComponentLike(value: any): boolean {
+function isVueComponentLike(value: unknown): boolean {
   if (!value) return false
   if (isFn(value)) return true
-  return typeof value === 'object' && (isFn(value.setup) || isFn(value.render) || isStr(value.template))
+  const component = value as { setup?: unknown; render?: unknown; template?: unknown }
+  return typeof value === 'object' && (isFn(component.setup) || isFn(component.render) || isStr(component.template))
 }
 
-function toArray(value: any): any[] {
-  if (Array.isArray(value)) return value
-  return value === undefined || value === null ? [] : [value]
+function toArray(value: unknown): VNode[] {
+  if (Array.isArray(value)) return value as VNode[]
+  return value === undefined || value === null ? [] : [value as VNode]
 }
 
 function wrapFragment(child: VNode | VNode[] | null): VNode | VNode[] | null {
@@ -46,23 +47,27 @@ function wrapFragment(child: VNode | VNode[] | null): VNode | VNode[] | null {
   return child
 }
 
-function renderContent(content: any): any {
+function renderContent(content: unknown): unknown {
   if (isVNode(content) || isStr(content)) return content
-  if (isVueComponentLike(content)) return h(content)
+  if (isVueComponentLike(content)) return h(content as VueComponent)
   return content
 }
 
-function mergeSlots(field: GeneralField, slots: Record<string, any>, content: any): Record<string, SlotFn> {
+function mergeSlots(field: GeneralField, slots: Slots, content: unknown): Record<string, SlotFn> {
   const result: Record<string, SlotFn> = {}
   Object.keys(slots).forEach(name => {
-    result[name] = (slotProps?: any) => slots[name]?.({ field, form: field.form, ...slotProps }) ?? []
+    result[name] = (slotProps?: Record<string, unknown>) =>
+      slots[name]?.({ field, form: field.form, ...slotProps }) ?? []
   })
 
   if (!content) return result
 
-  function appendToSlot(name: string, value: any) {
+  function appendToSlot(name: string, value: unknown) {
     const origin = result[name]
-    result[name] = (slotProps?: any) => [...toArray(origin?.(slotProps)), ...toArray(renderContent(value))]
+    result[name] = (slotProps?: Record<string, unknown>) => [
+      ...toArray(origin?.(slotProps)),
+      ...toArray(renderContent(value)),
+    ]
   }
 
   if (isStr(content) || isVNode(content) || isVueComponentLike(content)) {
@@ -77,9 +82,9 @@ function mergeSlots(field: GeneralField, slots: Record<string, any>, content: an
   return result
 }
 
-function normalizeProps(origin: Record<string, any>) {
-  const props: Record<string, any> = {}
-  const events: Record<string, any> = {}
+function normalizeProps(origin: Record<string, unknown>) {
+  const props: Record<string, unknown> = {}
+  const events: Record<string, unknown> = {}
   each(origin, (value, key) => {
     if (key.startsWith('on')) {
       const eventName = `${key[2].toLowerCase()}${key.slice(3)}`
@@ -93,12 +98,18 @@ function normalizeProps(origin: Record<string, any>) {
   return { props, events }
 }
 
-function toVueEventProps(events: Record<string, any>) {
-  const props: Record<string, any> = {}
+function toVueEventProps(events: Record<string, unknown>) {
+  const props: Record<string, unknown> = {}
   each(events, (handler, name) => {
     props[`on${name.slice(0, 1).toUpperCase()}${name.slice(1)}`] = handler
   })
   return props
+}
+
+/** 组件 / 装饰器配置既可以是 [组件, props] 元组，也可能是布尔或数组形态；仅元组第二项视为 props。 */
+function getConfiguredProps(configuration: unknown): Record<string, unknown> {
+  const props = Array.isArray(configuration) ? toJS(configuration[1]) : undefined
+  return (props as Record<string, unknown> | undefined) ?? {}
 }
 
 // 原生标签没有组件的 props/emits，v-model 需要手动挂运行时指令，
@@ -106,7 +117,7 @@ function toVueEventProps(events: Record<string, any>) {
 // vModelDynamic 会在运行时按元素标签与 type 选择对应的具体指令。
 const nativeModelTags = new Set(['input', 'select', 'textarea'])
 
-function resolveNativeModelDirective(tag: string, props: Record<string, any>): Directive | null {
+function resolveNativeModelDirective(tag: string, props: Record<string, unknown>): Directive | null {
   const normalizedTag = tag.toLowerCase()
   if (!nativeModelTags.has(normalizedTag)) return null
   // file input 的 value 只读：Vue 编译器直接禁止 v-model，运行时挂指令会在赋值时抛错
@@ -133,16 +144,27 @@ export const ReactiveField = defineComponent({
     const optionsRef = inject(SchemaOptionsSymbol, ref({})) as Ref<ISchemaFieldRuntimeOptions>
 
     function getFieldProps() {
-      return ((props as IReactiveFieldProps).fieldProps ?? {}) as IFieldFactoryProps<any, any>
+      return ((props as IReactiveFieldProps).fieldProps ?? {}) as NonNullable<IReactiveFieldProps['fieldProps']>
     }
 
     function createField(): GeneralField {
       const fieldType = (props as IReactiveFieldProps).fieldType ?? 'Field'
       const fieldProps = getFieldProps()
-      return (formRef.value as any)?.[`create${fieldType}`]?.({
+      const form = formRef.value
+      const nextProps = {
         ...fieldProps,
         basePath: fieldProps.basePath ?? parentRef.value?.address,
-      })
+      }
+      if (!form) return undefined as unknown as GeneralField
+      const created =
+        fieldType === 'ObjectField'
+          ? form.createObjectField(nextProps)
+          : fieldType === 'ArrayField'
+            ? form.createArrayField(nextProps)
+            : fieldType === 'VoidField'
+              ? form.createVoidField(nextProps)
+              : form.createField(nextProps)
+      return created as GeneralField
     }
 
     function resolveFieldAddress() {
@@ -179,7 +201,7 @@ export const ReactiveField = defineComponent({
 
     // v-model 的读写统一收口在 setup 层，渲染函数只负责把当前 schema 声明的
     // update:modelValue 处理器记录下来，供 setter 写回字段后继续调用。
-    let modelUpdateHandler: ((...args: any[]) => void) | undefined
+    let modelUpdateHandler: ((...args: unknown[]) => void) | undefined
     const modelRef = computed({
       get: () => {
         const field = currentFieldRef.value
@@ -188,7 +210,7 @@ export const ReactiveField = defineComponent({
       set: value => {
         const field = currentFieldRef.value
         if (!field || isVoidField(field)) return
-        field.onInput(value)
+        void field.onInput(value)
         modelUpdateHandler?.(value)
       },
     })
@@ -204,33 +226,37 @@ export const ReactiveField = defineComponent({
       function renderDecorator(children: VNode | VNode[] | null) {
         if (!field.decoratorType) return wrapFragment(children)
         const Decorator = getRawComponent(options?.components, field.decoratorType)
-        const { props: decoratorProps, events } = normalizeProps(toJS((field.decorator as any)[1]) || {})
-        return <Decorator {...decoratorProps} {...toVueEventProps(events)} v-slots={{ default: () => children }} />
+        const { props: decoratorProps, events } = normalizeProps(getConfiguredProps(field.decorator))
+        return h(
+          Decorator as VueComponent,
+          { ...decoratorProps, ...toVueEventProps(events) },
+          { default: () => children }
+        )
       }
 
       function renderComponent() {
         if (!field.componentType) return mergedSlots.default?.() ?? null
 
         const Component = getRawComponent(options?.components, field.componentType)
-        const { props: originProps, events } = normalizeProps(toJS((field.component as any)[1]) || {})
+        const { props: originProps, events } = normalizeProps(getConfiguredProps(field.component))
         // Vue 侧统一使用 v-model 契约：modelValue + update:modelValue
-        const originFocus = events.focus
-        const originBlur = events.blur
+        const originFocus = events.focus as ((...args: unknown[]) => void) | undefined
+        const originBlur = events.blur as ((...args: unknown[]) => void) | undefined
 
-        events.focus = (...args: any[]) => {
-          if (!isVoidField(field)) field.onFocus(...args)
+        events.focus = (...args: unknown[]) => {
+          if (!isVoidField(field)) void field.onFocus(...args)
           originFocus?.(...args)
         }
-        events.blur = (...args: any[]) => {
-          if (!isVoidField(field)) field.onBlur(...args)
+        events.blur = (...args: unknown[]) => {
+          if (!isVoidField(field)) void field.onBlur(...args)
           originBlur?.(...args)
         }
 
         // 写回统一走 v-model 的 setter；schema 里声明的 update:modelValue 也在 setter 中触发
-        const originModelUpdate = events['update:modelValue']
+        const originModelUpdate = events['update:modelValue'] as ((...args: unknown[]) => void) | undefined
         delete events['update:modelValue']
 
-        const componentProps: Record<string, any> = {
+        const componentProps: Record<string, unknown> = {
           ...(isVoidField(field)
             ? {}
             : {
@@ -247,7 +273,7 @@ export const ReactiveField = defineComponent({
         if (isVoidField(field)) {
           if (originModelUpdate) componentProps['onUpdate:modelValue'] = originModelUpdate
           if (isStr(Component)) return h(Component, componentProps, children)
-          return <Component {...componentProps} v-slots={mergedSlots} />
+          return h(Component as VueComponent, componentProps, mergedSlots)
         }
 
         // 渲染只记录当前字段的处理器，读写统一走 setup 层的 modelRef
@@ -259,7 +285,7 @@ export const ReactiveField = defineComponent({
           if (directive) {
             const nativeProps = {
               ...componentProps,
-              'onUpdate:modelValue': (value: any) => {
+              'onUpdate:modelValue': (value: unknown) => {
                 modelRef.value = value
               },
             }
@@ -268,16 +294,26 @@ export const ReactiveField = defineComponent({
           // file input 的 value 只读，不注入值也不写回
           if (Component.toLowerCase() === 'input') return h(Component, componentProps, children)
           // 其余字符串标签（自定义元素等）没有 v-model 语义，保留 value + change 兼容契约
-          const originChange = componentProps.onChange
+          const originChange = componentProps.onChange as ((event: unknown) => void) | undefined
           componentProps.value = modelRef.value
-          componentProps.onChange = (event: any) => {
+          componentProps.onChange = (event: unknown) => {
             modelRef.value = event
             originChange?.(event)
           }
           return h(Component, componentProps, children)
         }
 
-        return <Component {...componentProps} v-model={modelRef.value} v-slots={mergedSlots} />
+        return h(
+          Component as VueComponent,
+          {
+            ...componentProps,
+            modelValue: modelRef.value,
+            'onUpdate:modelValue': (value: unknown) => {
+              modelRef.value = value
+            },
+          },
+          mergedSlots
+        )
       }
 
       return renderDecorator(renderComponent())

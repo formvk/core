@@ -9,7 +9,7 @@ window.addEventListener(
   event => {
     const { source, ...payload } = event.data ?? {}
     if (source === INJECT_SOURCE) {
-      chrome.runtime.sendMessage({
+      void chrome.runtime.sendMessage({
         source,
         ...payload,
       })

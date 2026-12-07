@@ -5,8 +5,8 @@ import type {
   IRegistryLocaleMessages,
   IRegistryLocales,
   IRegistryRules,
+  IValidatorRules,
   ValidatorFunction,
-  ValidatorFunctionResponse,
 } from './types'
 
 const getIn = FormPath.getIn
@@ -22,7 +22,17 @@ function getBrowserLanguage() {
   return self.navigator.language || defaultLanguage
 }
 
-const registry: any = {
+interface IRegistryState {
+  locales: {
+    messages: IRegistryLocales
+    language: string
+  }
+  formats: Record<string, RegExp>
+  rules: Record<string, ValidatorFunction>
+  template: ((message: string, context: IValidatorRules) => unknown) | null
+}
+
+const registry: IRegistryState = {
   locales: {
     messages: {},
     language: getBrowserLanguage(),
@@ -71,14 +81,18 @@ export function getValidateMessageTemplateEngine() {
   return registry.template
 }
 
-export function getValidateFormats(key?: string) {
-  return key ? registry.formats[key] : registry.formats
+export function getValidateFormats<T extends string | undefined = undefined>(
+  key?: T
+): T extends string ? RegExp | undefined : Record<string, RegExp> {
+  const formats = key ? registry.formats[key as string] : registry.formats
+  return formats as T extends string ? RegExp | undefined : Record<string, RegExp>
 }
 
 export function getValidateRules<T>(
   key?: T
 ): T extends string ? ValidatorFunction : { [key: string]: ValidatorFunction } {
-  return key ? registry.rules[key as any] : registry.rules
+  const rules = key ? registry.rules[key as string] : registry.rules
+  return rules as T extends string ? ValidatorFunction : { [key: string]: ValidatorFunction }
 }
 
 export function registerValidateLocale(locale: IRegistryLocales) {
@@ -102,7 +116,7 @@ export function registerValidateFormats(formats: IRegistryFormats) {
 }
 
 export function registerValidateMessageTemplateEngine(
-  template: (message: ValidatorFunctionResponse, context: any) => any
+  template: (message: string, context: IValidatorRules) => unknown
 ) {
   registry.template = template
 }

@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 验证器公共契约：泛型 Context 默认 any 保持既有调用方的上下文推断，规则接口支持任意扩展字段，validator 入参/返回值承载任意表单值 */
 export type ValidatorFormats =
   | 'url'
   | 'email'

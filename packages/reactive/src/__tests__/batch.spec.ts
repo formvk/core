@@ -267,8 +267,9 @@ test('batch 无回调调用也能正常进出批次', () => {
 })
 
 test('batch.endpoint 收到非函数入参时静默忽略', () => {
-  expect(() => (batch.endpoint as any)(undefined)).not.toThrow()
-  expect(() => (batch.endpoint as any)(123)).not.toThrow()
+  const endpoint = batch.endpoint as unknown as (callback?: unknown) => void
+  expect(() => endpoint(undefined)).not.toThrow()
+  expect(() => endpoint(123)).not.toThrow()
 })
 
 test('batch 字段装饰器修饰非函数字段时原值透传', () => {
@@ -285,7 +286,9 @@ test('batch 字段装饰器修饰非函数字段时原值透传', () => {
 test('batch 收到非函数回调与非 field 装饰器上下文时原样返回', () => {
   const raw = { mark: 'x' }
 
-  expect((batch as any)(raw, { kind: 'method' })).toBe(raw)
+  const callBatch = batch as unknown as (value: unknown, context: { kind: string }) => unknown
+
+  expect(callBatch(raw, { kind: 'method' })).toBe(raw)
 })
 
 test('action 方法装饰器合并通知并阻止依赖收集', () => {

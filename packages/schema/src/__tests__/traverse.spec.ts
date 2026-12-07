@@ -1,10 +1,11 @@
 import { FormPath } from '@formvk/shared'
 
 import { traverse, traverseSchema } from '../shared'
+import type { ISchema } from '../types'
 
 test('traverseSchema', () => {
-  const visited: any[] = []
-  const omitted: any[] = []
+  const visited: unknown[] = []
+  const omitted: unknown[] = []
   traverseSchema(
     {
       type: 'string',
@@ -29,16 +30,20 @@ test('traverseSchema', () => {
 })
 
 test('traverseSchema visits custom extension functions', () => {
-  const visited: any[] = []
+  const visited: Array<[string, unknown]> = []
   function fn() {}
-  traverseSchema({ type: 'string', xCustomFn: fn } as any, (value, path) => {
+  traverseSchema({ type: 'string', xCustomFn: fn } as unknown as ISchema, (value, path) => {
     visited.push([path.join('.'), value])
   })
   expect(visited.some(([path]) => path === 'xCustomFn')).toBeTruthy()
 })
 
 test('traverse circular reference', () => {
-  const a: any = {
+  const a: {
+    dd: { mm: unknown }
+    bb: { cc: { dd: number } }
+    kk: { toJS: () => void }
+  } = {
     dd: {
       mm: null,
     },
@@ -53,7 +58,7 @@ test('traverse circular reference', () => {
   }
   a.dd.mm = a
   traverse(a, () => {})
-  traverseSchema(a as any, () => {})
+  traverseSchema(a as unknown as ISchema, () => {})
 })
 
 test('traverse none circular reference', () => {
@@ -66,11 +71,11 @@ test('traverse none circular reference', () => {
       dd,
     },
   }
-  const paths: any[] = []
+  const paths: Array<Array<string | number>> = []
   traverse(a, (value, path) => {
     paths.push(path)
   })
-  traverseSchema(a, () => {})
+  traverseSchema(a as unknown as ISchema, () => {})
   expect(paths.some(path => FormPath.parse(path).includes('dd.mm'))).toBeTruthy()
   expect(paths.some(path => FormPath.parse(path).includes('bb.dd.mm'))).toBeTruthy()
 })

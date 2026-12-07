@@ -48,7 +48,7 @@ const missing = emails.filter(email => !email)
 // #region group-reset
 // Reset only the member rows; plan and other fields keep their state.
 function resetMembers() {
-  form.reset('members.*')
+  void form.reset('members.*')
 }
 // #endregion
 

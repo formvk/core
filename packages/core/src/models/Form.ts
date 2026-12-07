@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 表单公开泛型默认值需保持 any：Form<ValueType> 未显式指定值类型时 values 允许任意结构，createArrayField 默认 Value 为 any[]，收窄会破坏公开 API */
 import { action, autorun, batch, computed, observable, observe, shallow, shallowRef } from '@formvk/reactive'
 import type { Dispose } from '@formvk/reactive'
 import type { FormPathPattern } from '@formvk/shared'
@@ -40,6 +41,7 @@ import type {
   IModelSetter,
   ISearchFeedback,
   IVoidFieldFactoryProps,
+  JSXComponent,
 } from '../types'
 import { LifeCycleTypes } from '../types'
 import { ArrayField } from './ArrayField'
@@ -51,6 +53,15 @@ import { Query } from './Query'
 import { VoidField } from './VoidField'
 
 const DEV_TOOLS_HOOK = '__FORMVK_DEV_TOOLS_HOOK__'
+
+interface IFormDevTools {
+  inject: (id: string, form: Form) => void
+  unmount: (id: string) => void
+}
+
+function getFormDevTools(): IFormDevTools | undefined {
+  return (globalThisPolyfill as unknown as Record<string, unknown>)[DEV_TOOLS_HOOK] as IFormDevTools | undefined
+}
 
 export class Form<ValueType extends object = any> {
   displayName = 'Form'
@@ -108,8 +119,8 @@ export class Form<ValueType extends object = any> {
   }
 
   protected makeValues() {
-    this.values = getValidFormValues(this.props.values)
-    this.initialValues = getValidFormValues(this.props.initialValues)
+    this.values = getValidFormValues<ValueType>(this.props.values as ValueType)
+    this.initialValues = getValidFormValues<ValueType>(this.props.initialValues as ValueType)
   }
 
   protected makeReactive() {
@@ -266,7 +277,7 @@ export class Form<ValueType extends object = any> {
 
   /** 创建字段 **/
 
-  createField(props: IFieldFactoryProps<any, any>): Field | undefined {
+  createField(props: IFieldFactoryProps<JSXComponent, JSXComponent>): Field | undefined {
     const address = FormPath.parse(props.basePath).concat(props.name)
     const identifier = address.toString()
     if (!identifier) return
@@ -276,11 +287,11 @@ export class Form<ValueType extends object = any> {
       })
       this.notify(LifeCycleTypes.ON_FORM_GRAPH_CHANGE)
     }
-    return this.fields[identifier] as any
+    return this.fields[identifier] as Field
   }
 
   createArrayField<Value extends any[] = any[]>(
-    props: IArrayFieldFactoryProps<any, any, any, Value>
+    props: IArrayFieldFactoryProps<JSXComponent, JSXComponent, unknown, Value>
   ): ArrayField<Value> | undefined {
     const address = FormPath.parse(props.basePath).concat(props.name)
     const identifier = address.toString()
@@ -302,7 +313,7 @@ export class Form<ValueType extends object = any> {
     return this.fields[identifier] as ArrayField<Value>
   }
 
-  createObjectField(props: IFieldFactoryProps<any, any>): ObjectField | undefined {
+  createObjectField(props: IFieldFactoryProps<JSXComponent, JSXComponent>): ObjectField | undefined {
     const address = FormPath.parse(props.basePath).concat(props.name)
     const identifier = address.toString()
     if (!identifier) return
@@ -323,7 +334,7 @@ export class Form<ValueType extends object = any> {
     return this.fields[identifier] as ObjectField
   }
 
-  createVoidField(props: IVoidFieldFactoryProps<any, any>): VoidField | undefined {
+  createVoidField(props: IVoidFieldFactoryProps<JSXComponent, JSXComponent, unknown>): VoidField | undefined {
     const address = FormPath.parse(props.basePath).concat(props.name)
     const identifier = address.toString()
     if (!identifier) return
@@ -339,7 +350,7 @@ export class Form<ValueType extends object = any> {
   /** 状态操作模型 **/
 
   @action
-  setValues = (values: any, strategy: IFormMergeStrategy = 'merge') => {
+  setValues = (values: unknown, strategy: IFormMergeStrategy = 'merge') => {
     if (!isPlainObj(values)) return
     if (strategy === 'merge' || strategy === 'deepMerge') {
       merge(this.values, values, {
@@ -350,12 +361,12 @@ export class Form<ValueType extends object = any> {
     } else if (strategy === 'shallowMerge') {
       Object.assign(this.values, values)
     } else {
-      this.values = values as any
+      this.values = values as unknown as ValueType
     }
   }
 
   @action
-  setInitialValues = (initialValues: any, strategy: IFormMergeStrategy = 'merge') => {
+  setInitialValues = (initialValues: unknown, strategy: IFormMergeStrategy = 'merge') => {
     if (!isPlainObj(initialValues)) return
     if (strategy === 'merge' || strategy === 'deepMerge') {
       merge(this.initialValues, initialValues, {
@@ -366,12 +377,12 @@ export class Form<ValueType extends object = any> {
     } else if (strategy === 'shallowMerge') {
       Object.assign(this.initialValues, initialValues)
     } else {
-      this.initialValues = initialValues as any
+      this.initialValues = initialValues as unknown as ValueType
     }
   }
 
   @action
-  setValuesIn = (pattern: FormPathPattern, value: any) => {
+  setValuesIn = (pattern: FormPathPattern, value: unknown) => {
     FormPath.setIn(this.values, pattern, value)
   }
 
@@ -389,7 +400,7 @@ export class Form<ValueType extends object = any> {
   }
 
   @action
-  setInitialValuesIn = (pattern: FormPathPattern, initialValue: any) => {
+  setInitialValuesIn = (pattern: FormPathPattern, initialValue: unknown) => {
     FormPath.setIn(this.initialValues, pattern, initialValue)
   }
 
@@ -431,13 +442,13 @@ export class Form<ValueType extends object = any> {
     this.pattern = pattern
   }
 
-  addEffects = (id: any, effects: IFormProps['effects']) => {
+  addEffects = (id: unknown, effects: IFormProps['effects']) => {
     if (!this.heart.hasLifeCycles(id)) {
       this.heart.addLifeCycles(id, runEffects(this, effects))
     }
   }
 
-  removeEffects = (id: any) => {
+  removeEffects = (id: unknown) => {
     this.heart.removeLifeCycles(id)
   }
 
@@ -502,7 +513,7 @@ export class Form<ValueType extends object = any> {
     }, [])
   }
 
-  notify = (type: string, payload?: any) => {
+  notify = (type: string, payload?: unknown) => {
     this.heart.publish(type, payload ?? this)
   }
 
@@ -526,7 +537,7 @@ export class Form<ValueType extends object = any> {
   onMount = () => {
     this.mounted = true
     this.notify(LifeCycleTypes.ON_FORM_MOUNT)
-    const devTools = (globalThisPolyfill as any)[DEV_TOOLS_HOOK]
+    const devTools = getFormDevTools()
     if (devTools && !this.props.designable) {
       devTools.inject(this.id, this)
     }
@@ -540,20 +551,20 @@ export class Form<ValueType extends object = any> {
     this.unmounted = true
     this.indexes = {}
     this.heart.clear()
-    const devTools = (globalThisPolyfill as any)[DEV_TOOLS_HOOK]
+    const devTools = getFormDevTools()
     if (devTools && !this.props.designable) {
       devTools.unmount(this.id)
     }
   }
 
   @action
-  setState: IModelSetter<IFormState<ValueType>> = createStateSetter(this)
+  setState: IModelSetter<IFormState<ValueType>> = createStateSetter<IFormState<ValueType>>(this)
 
-  getState: IModelGetter<IFormState<ValueType>> = createStateGetter(this)
+  getState: IModelGetter<IFormState<ValueType>> = createStateGetter<IFormState<ValueType>>(this)
 
-  setFormState: IModelSetter<IFormState<ValueType>> = createStateSetter(this)
+  setFormState: IModelSetter<IFormState<ValueType>> = createStateSetter<IFormState<ValueType>>(this)
 
-  getFormState: IModelGetter<IFormState<ValueType>> = createStateGetter(this)
+  getFormState: IModelGetter<IFormState<ValueType>> = createStateGetter<IFormState<ValueType>>(this)
 
   setFieldState: IFieldStateSetter = createBatchStateSetter(this)
 
@@ -580,7 +591,7 @@ export class Form<ValueType extends object = any> {
 
   @action
   submit = <T>(onSubmit?: (values: ValueType) => Promise<T> | void): Promise<T> => {
-    return batchSubmit(this, onSubmit)
+    return batchSubmit<T, ValueType>(this, onSubmit)
   }
 
   @action
