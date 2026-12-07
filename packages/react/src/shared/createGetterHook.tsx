@@ -5,15 +5,16 @@ import type { ReactNode } from 'react'
  * 上下文读取 hook 的统一签名：
  * - 不传参数返回完整状态；
  * - 传 selector / key 读取派生值；
- * - 第二个参数传 true 时按安全模式读取：上下文缺失返回 undefined，而不是抛错。
+ * - 第二个参数传 true 时按安全模式读取：上下文缺失返回 undefined，而不是抛错；
+ * - 泛型 S 可把读取结果收窄为 State 的子类型。
  */
 export interface GetterHook<State> {
-  (): State
-  (safe: true): State | undefined
-  <T = unknown>(selector: (state: State) => T): T
-  <T = unknown>(selector: (state: State) => T, safe: true): T | undefined
-  <Key extends keyof State>(key: Key): State[Key]
-  <Key extends keyof State>(key: Key, safe: true): State[Key] | undefined
+  <S extends State>(): S
+  <S extends State>(safe: true): S | undefined
+  <S extends State, T = unknown>(selector: (state: S) => T): T
+  <S extends State, T = unknown>(selector: (state: S) => T, safe: true): T | undefined
+  <S extends State, Key extends keyof S>(key: Key): S[Key]
+  <S extends State, Key extends keyof S>(key: Key, safe: true): S[Key] | undefined
 }
 
 export interface IGetterProviderProps<State> {

@@ -18,7 +18,7 @@ There is no `useInjectionCleaner` hook: context isolation is built into `FormPro
 
 ### Getter overloads
 
-Every context hook is created by the same getter factory and supports the same read styles:
+Every context hook is created by the same getter factory and supports the same read styles; the generic parameter narrows the state to a subtype:
 
 ```ts
 const form = useForm() // Form: throws without a provider
@@ -26,9 +26,72 @@ const maybeForm = useForm(true) // Form | undefined: safe read
 const values = useForm('values') // Form['values']: read by key
 const email = useForm(state => state.values.email) // selector
 const maybeValues = useForm('values', true) // safe + key
+const field = useField<ArrayField>() // narrow to a concrete field type
+const maybeField = useField<ArrayField>(true) // narrowing + safe read
 ```
 
-`useField<T>()` / `useField<T>(true)` additionally preserve field type narrowing; the other overloads behave exactly as above. Unsafe reads throw when no provider is present, so missing injections cannot be mistaken for valid empty values; pass `true` when absence is expected.
+Unsafe reads throw when no provider is present, so missing injections cannot be mistaken for valid empty values; pass `true` when absence is expected.
+
+### `createGetterHook`
+
+The built-in `useForm`, `useField`, `useFieldSchema` and `useExpressionScope` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
+
+The signature is `createGetterHook<State>(name)`: `name` is used for the provider's display name and error messages. The returned provider accepts `value?: State`, and `useXxx` is typed as `GetterHook<State>`.
+
+```ts
+import { createGetterHook } from '@formvk/react'
+
+interface ToolbarState {
+  submitting: boolean
+  submit: () => void
+}
+
+const [ToolbarProvider, useToolbar] = createGetterHook<ToolbarState>('Toolbar')
+```
+
+The provider's `value` is the injected state; omitting it (or passing `undefined`) is equivalent to having no provider:
+
+```tsx
+<ToolbarProvider value={{ submitting: form.submitting, submit: form.submit }}>
+  <Toolbar />
+</ToolbarProvider>
+```
+
+```tsx
+function Toolbar() {
+  const toolbar = useToolbar()
+  const submitting = useToolbar('submitting')
+  const submit = useToolbar(state => state.submit)
+  return (
+    <div>
+      <span>{toolbar.submitting ? 'Submitting…' : 'Ready'}</span>
+      <button onClick={submit} disabled={submitting}>
+        Submit
+      </button>
+    </div>
+  )
+}
+```
+
+Read styles match the built-in hooks:
+
+```ts
+useToolbar() // ToolbarState: throws without a provider
+useToolbar(true) // ToolbarState | undefined: safe read
+useToolbar('submitting') // boolean: read by key
+useToolbar(state => state.submit) // selector
+useToolbar('submitting', true) // safe + key
+```
+
+Without a provider, an unsafe read throws an error that names the factory: `[formvk] Toolbar context is not available. Wrap the component with ToolbarProvider...`; passing `true` returns `undefined` and the selector is never called.
+
+The generic parameter narrows the result to a subtype of `State`:
+
+```ts
+useToolbar<ExtendedToolbarState>() // ExtendedToolbarState
+```
+
+> Type note: when `S` is supplied explicitly, TypeScript falls back to the defaults for the omitted `T` / `Key`, so “narrowing + key / selector” does not give a precise type. Read a base `State` key directly, or narrow first and access the property yourself.
 
 ## Which hook for which job
 

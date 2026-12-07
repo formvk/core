@@ -5,15 +5,16 @@ import type { ComputedRef, DefineComponent, InjectionKey, PropType, Ref } from '
  * 上下文读取 hook 的统一签名（Vue 版返回 ComputedRef，保持响应式）：
  * - 不传参数返回完整状态；
  * - 传 selector / key 读取派生值；
- * - 第二个参数传 true 时按安全模式读取：上下文缺失返回 undefined，而不是抛错。
+ * - 第二个参数传 true 时按安全模式读取：上下文缺失返回 undefined，而不是抛错；
+ * - 泛型 S 可把读取结果收窄为 State 的子类型。
  */
 export interface GetterHook<State> {
-  (): ComputedRef<State>
-  (safe: true): ComputedRef<State | undefined>
-  <T = unknown>(selector: (state: State) => T): ComputedRef<T>
-  <T = unknown>(selector: (state: State) => T, safe: true): ComputedRef<T | undefined>
-  <Key extends keyof State>(key: Key): ComputedRef<State[Key]>
-  <Key extends keyof State>(key: Key, safe: true): ComputedRef<State[Key] | undefined>
+  <S extends State>(): ComputedRef<S>
+  <S extends State>(safe: true): ComputedRef<S | undefined>
+  <S extends State, T = unknown>(selector: (state: S) => T): ComputedRef<T>
+  <S extends State, T = unknown>(selector: (state: S) => T, safe: true): ComputedRef<T | undefined>
+  <S extends State, Key extends keyof S>(key: Key): ComputedRef<S[Key]>
+  <S extends State, Key extends keyof S>(key: Key, safe: true): ComputedRef<S[Key] | undefined>
 }
 
 export interface IGetterProviderProps<State> {

@@ -18,7 +18,7 @@ React hooks 返回的是**裸值**，不是 Vue 风格的 ref，不需要 `.valu
 
 ### Getter 重载
 
-所有上下文 hook 都由同一个 getter 工厂创建，支持统一的读取方式：
+所有上下文 hook 都由同一个 getter 工厂创建，支持统一的读取方式；泛型参数可把状态收窄为子类型：
 
 ```ts
 const form = useForm() // Form：缺少 Provider 时抛错
@@ -26,9 +26,72 @@ const maybeForm = useForm(true) // Form | undefined：安全读取
 const values = useForm('values') // Form['values']：按键读取
 const email = useForm(state => state.values.email) // 选择器
 const maybeValues = useForm('values', true) // 安全模式 + 按键
+const field = useField<ArrayField>() // 泛型收窄为具体字段类型
+const maybeField = useField<ArrayField>(true) // 泛型收窄 + 安全读取
 ```
 
-`useField<T>()` / `useField<T>(true)` 额外保留字段类型收窄能力，其余重载与上面一致。非安全模式在读取不到 Provider 时会抛错，避免未注入状态被当成合法空值继续向下传；需要容错时显式传 `true`。
+非安全模式在读取不到 Provider 时会抛错，避免未注入状态被当成合法空值继续向下传；需要容错时显式传 `true`。
+
+### `createGetterHook`
+
+内置的 `useForm`、`useField`、`useFieldSchema`、`useExpressionScope` 都由 `createGetterHook` 创建。需要向子树注入自定义状态时，用它生成一组 `[Provider, useXxx]`，读取语义与内置 hook 完全一致。
+
+工厂签名为 `createGetterHook<State>(name)`：`name` 用于 Provider 的组件名与错误信息；返回的 Provider 接收 `value?: State`，`useXxx` 的类型是 `GetterHook<State>`。
+
+```ts
+import { createGetterHook } from '@formvk/react'
+
+interface ToolbarState {
+  submitting: boolean
+  submit: () => void
+}
+
+const [ToolbarProvider, useToolbar] = createGetterHook<ToolbarState>('Toolbar')
+```
+
+Provider 的 `value` 就是注入的状态；不传或传 `undefined` 等同于没有 Provider：
+
+```tsx
+<ToolbarProvider value={{ submitting: form.submitting, submit: form.submit }}>
+  <Toolbar />
+</ToolbarProvider>
+```
+
+```tsx
+function Toolbar() {
+  const toolbar = useToolbar()
+  const submitting = useToolbar('submitting')
+  const submit = useToolbar(state => state.submit)
+  return (
+    <div>
+      <span>{toolbar.submitting ? 'Submitting…' : 'Ready'}</span>
+      <button onClick={submit} disabled={submitting}>
+        Submit
+      </button>
+    </div>
+  )
+}
+```
+
+读取方式与内置 hook 相同：
+
+```ts
+useToolbar() // ToolbarState：缺少 Provider 时抛错
+useToolbar(true) // ToolbarState | undefined：安全读取
+useToolbar('submitting') // boolean：按键读取
+useToolbar(state => state.submit) // 选择器
+useToolbar('submitting', true) // 安全模式 + 按键
+```
+
+缺少 Provider 时，非安全读取会抛出包含工厂名称的错误：`[formvk] Toolbar context is not available. Wrap the component with ToolbarProvider...`；传 `true` 时返回 `undefined`，且不会执行 selector。
+
+泛型参数可把读取结果收窄为 `State` 的子类型：
+
+```ts
+useToolbar<ExtendedToolbarState>() // ExtendedToolbarState
+```
+
+> 类型说明：显式传入 `S` 时，TypeScript 会对省略的 `T` / `Key` 使用默认值，因此“泛型收窄 + key / selector”不会同时获得精确类型。需要按键读取时直接使用基础 `State` 的 key，或先收窄再用返回状态自行取属性。
 
 ## 每个 hook 用在什么场景
 

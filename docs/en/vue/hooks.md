@@ -19,7 +19,7 @@ Hooks expose the current form and field to components rendered through `SchemaFi
 
 ### Getter overloads
 
-Every context hook is created by the same getter factory. The returned `ComputedRef` stays reactive and supports the same read styles:
+Every context hook is created by the same getter factory. The returned `ComputedRef` stays reactive and supports the same read styles; the generic parameter narrows the state to a subtype:
 
 ```ts
 const form = useForm() // ComputedRef<Form>: throws without a provider
@@ -27,9 +27,65 @@ const maybeForm = useForm(true) // ComputedRef<Form | undefined>: safe read
 const values = useForm('values') // ComputedRef<Form['values']>: read by key
 const email = useForm(state => state.values.email) // selector, result stays reactive
 const maybeValues = useForm('values', true) // safe + key
+const field = useField<ArrayField>() // ComputedRef<ArrayField>: narrowed by generic
+const maybeField = useField<ArrayField>(true) // narrowing + safe read
 ```
 
-`useField<T>()` / `useField<T>(true)` additionally preserve field type narrowing; the other overloads behave exactly as above.
+### `createGetterHook`
+
+The built-in `useForm`, `useField`, `useFieldSchema` and `useExpressionScope` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
+
+The signature is `createGetterHook<State>(name)`: `name` is used for the provider's display name and error messages. The returned provider accepts `value?: State`, and `useXxx` is typed as `GetterHook<State>`, returning `ComputedRef` values.
+
+```ts
+import { createGetterHook } from '@formvk/vue'
+
+interface ToolbarState {
+  submitting: boolean
+  submit: () => void
+}
+
+const [ToolbarProvider, useToolbar] = createGetterHook<ToolbarState>('Toolbar')
+```
+
+The provider's `value` is the injected state; omitting it (or passing `undefined`) is equivalent to having no provider. Changes to `value` are reflected in readers:
+
+```vue
+<ToolbarProvider :value="{ submitting: form.submitting, submit: form.submit }">
+  <Toolbar />
+</ToolbarProvider>
+```
+
+```vue
+<script setup lang="ts">
+const submitting = useToolbar('submitting')
+const submit = useToolbar(state => state.submit)
+</script>
+
+<template>
+  <button :disabled="submitting" @click="submit()">Submit</button>
+</template>
+```
+
+`useXxx` returns a `ComputedRef`: templates unwrap it automatically, while scripts read `.value`. Read styles match the built-in hooks:
+
+```ts
+useToolbar() // ComputedRef<ToolbarState>: throws without a provider
+useToolbar(true) // ComputedRef<ToolbarState | undefined>: safe read
+useToolbar('submitting') // ComputedRef<boolean>: read by key
+useToolbar(state => state.submit) // selector, result stays reactive
+useToolbar('submitting', true) // safe + key
+```
+
+Without a provider, an unsafe read throws when the value is accessed, with an error that names the factory: `[formvk] Toolbar context is not available. Wrap the component with ToolbarProvider...`; passing `true` returns `undefined` and the selector is never called.
+
+The generic parameter narrows the result to a subtype of `State`:
+
+```ts
+useToolbar<ExtendedToolbarState>() // ComputedRef<ExtendedToolbarState>
+```
+
+> Type note: when `S` is supplied explicitly, TypeScript falls back to the defaults for the omitted `T` / `Key`, so “narrowing + key / selector” does not give a precise type. Read a base `State` key directly, or narrow first and access the property yourself.
 
 ## Which hook for which job
 
