@@ -1,4 +1,4 @@
-export { ExpressionScope } from './ExpressionScope'
+export { SchemaExpressionScopeProvider as ExpressionScope } from '../shared/context'
 export { FormConsumer } from './FormConsumer'
 export { FormProvider } from './FormProvider'
 export { RecursionField } from './RecursionField'

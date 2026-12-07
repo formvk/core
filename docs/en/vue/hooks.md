@@ -35,7 +35,7 @@ const maybeField = useField<ArrayField>(true) // narrowing + safe read
 
 The built-in `useForm`, `useField`, `useFieldSchema` and `useExpressionScope` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
 
-The signature is `createGetterHook<State>(name)`: `name` is used for the provider's display name and error messages. The returned provider accepts `value?: State`, and `useXxx` is typed as `GetterHook<State>`, returning `ComputedRef` values.
+The signature is `createGetterHook<State>(name, deep?)`: `name` is used for the provider's display name and error messages; `deep` controls how the provider combines with an outer provider of the same context — `true` merges lazily with the outer context (inner keys win), while omitting it replaces the outer value. The returned provider accepts `value?: State`, and `useXxx` is typed as `GetterHook<State>`, returning `ComputedRef` values.
 
 ```ts
 import { createGetterHook } from '@formvk/vue'
@@ -55,6 +55,22 @@ The provider's `value` is the injected state; omitting it (or passing `undefined
   <Toolbar />
 </ToolbarProvider>
 ```
+
+The built-in `useExpressionScope` is created with `deep: true`, so nested `ExpressionScope` / `SchemaField` scopes merge lazily with the outer scope:
+
+```ts
+const [ScopeProvider, useScope] = createGetterHook<Scope>('Scope', true)
+```
+
+```vue
+<ScopeProvider :value="{ theme: { color: 'red' }, tags: ['outer'] }">
+  <ScopeProvider :value="{ tags: ['inner'] }">
+    <!-- useScope(): { theme: { color: 'red' }, tags: ['inner'] } -->
+  </ScopeProvider>
+</ScopeProvider>
+```
+
+A nested provider that omits `value` does not inherit the outer value — it resets the context, and readers treat it as uninjected.
 
 ```vue
 <script setup lang="ts">

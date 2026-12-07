@@ -147,6 +147,127 @@ describe('createGetterHook', () => {
       )
     ).toThrow('[formvk] Other context is not available')
   })
+
+  describe('deep 合并', () => {
+    interface ScopeState {
+      theme?: { color?: string; size?: string }
+      tags?: string[]
+      locale?: string
+    }
+
+    const [DeepScopeProvider, useDeepScope] = createGetterHook<ScopeState>('DeepScope', true)
+    const [ReplaceScopeProvider, useReplaceScope] = createGetterHook<ScopeState>('ReplaceScope')
+
+    test('deep: true 时嵌套 Provider 惰性合并，内层同名键优先', () => {
+      const Probe = defineComponent({
+        setup() {
+          const scope = useDeepScope()
+          return () => <div class="probe">{JSON.stringify(scope.value)}</div>
+        },
+      })
+
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            return () => (
+              <DeepScopeProvider value={{ theme: { color: 'red', size: 'large' }, tags: ['outer'], locale: 'zh' }}>
+                <DeepScopeProvider value={{ theme: { size: 'small' }, tags: ['inner'] }}>
+                  <Probe />
+                </DeepScopeProvider>
+              </DeepScopeProvider>
+            )
+          },
+        })
+      )
+
+      expect(JSON.parse(wrapper.find('.probe').text())).toEqual({
+        theme: { size: 'small' },
+        tags: ['inner'],
+        locale: 'zh',
+      })
+    })
+
+    test('未开启 deep 时内层 Provider 整体替换', () => {
+      const Probe = defineComponent({
+        setup() {
+          const scope = useReplaceScope()
+          return () => <div class="probe">{JSON.stringify(scope.value)}</div>
+        },
+      })
+
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            return () => (
+              <ReplaceScopeProvider value={{ theme: { color: 'red' } }}>
+                <ReplaceScopeProvider value={{ theme: { size: 'small' } }}>
+                  <Probe />
+                </ReplaceScopeProvider>
+              </ReplaceScopeProvider>
+            )
+          },
+        })
+      )
+
+      expect(JSON.parse(wrapper.find('.probe').text())).toEqual({
+        theme: { size: 'small' },
+      })
+    })
+
+    test('deep: true 时内层未传 value 会重置上下文', () => {
+      const Probe = defineComponent({
+        setup() {
+          const scope = useDeepScope(true)
+          return () => <div class="probe">{String(scope.value === undefined)}</div>
+        },
+      })
+
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            return () => (
+              <DeepScopeProvider value={{ theme: { color: 'red' } }}>
+                <DeepScopeProvider>
+                  <Probe />
+                </DeepScopeProvider>
+              </DeepScopeProvider>
+            )
+          },
+        })
+      )
+
+      expect(wrapper.find('.probe').text()).toBe('true')
+    })
+
+    test('deep: true 时外层值变化会同步到合并结果', async () => {
+      const outerRef = shallowRef<ScopeState>({ theme: { color: 'red' } })
+      const Probe = defineComponent({
+        setup() {
+          const scope = useDeepScope()
+          return () => <div class="probe">{scope.value.theme?.color}</div>
+        },
+      })
+
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            return () => (
+              <DeepScopeProvider value={outerRef.value}>
+                <DeepScopeProvider value={{ locale: 'zh' }}>
+                  <Probe />
+                </DeepScopeProvider>
+              </DeepScopeProvider>
+            )
+          },
+        })
+      )
+      expect(wrapper.find('.probe').text()).toBe('red')
+
+      outerRef.value = { theme: { color: 'blue' } }
+      await nextTick()
+      expect(wrapper.find('.probe').text()).toBe('blue')
+    })
+  })
 })
 
 describe('createGetterHook types', () => {

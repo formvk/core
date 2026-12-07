@@ -1,4 +1,5 @@
-import { createContext, useContext } from 'react'
+import { lazyMerge } from '@formvk/shared'
+import { createContext, useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
 
 /**
@@ -31,6 +32,16 @@ function readState<State, Target>(state: State, target: Target) {
 }
 
 /**
+ * deep 模式下与外层上下文惰性合并：内层同名键优先，读取时才访问内外层对象，保持响应式读取可被追踪。
+ * value 为 undefined 视为显式重置，不继承外层，保留 Provider 的隔离语义。
+ */
+function mergeState<State>(parent: State | undefined, value: State | undefined): State | undefined {
+  if (value === undefined) return undefined
+  if (parent === undefined) return value
+  return lazyMerge(parent as object, value as object) as State
+}
+
+/**
  * 创建一个 Provider + useXxx 的组合，Provider 负责注入状态，useXxx 按 GetterHook 签名读取：
  *
  * ```ts
@@ -39,12 +50,21 @@ function readState<State, Target>(state: State, target: Target) {
  *
  * 非安全模式在 Provider 缺失时抛错，避免把未注入状态误当作合法空值向下游传递；
  * 确实可能脱离 Provider 使用时，显式传 `true` 读取。
+ *
+ * @param name Provider 显示名与错误信息中使用的名称
+ * @param deep 为 true 时 Provider 与外层同上下文的值惰性合并（内层同名键优先），否则整体替换
  */
-export function createGetterHook<State>(name: string): readonly [GetterProvider<State>, GetterHook<State>] {
+export function createGetterHook<State>(
+  name: string,
+  deep?: boolean
+): readonly [GetterProvider<State>, GetterHook<State>] {
   const Context = createContext<State | undefined>(undefined)
 
   function Provider(props: IGetterProviderProps<State>) {
-    return <Context.Provider value={props.value}>{props.children}</Context.Provider>
+    const parent = useContext(Context)
+    const value = useMemo(() => (deep ? mergeState(parent, props.value) : props.value), [deep, parent, props.value])
+
+    return <Context.Provider value={value}>{props.children}</Context.Provider>
   }
   Provider.displayName = `${name}Provider`
 

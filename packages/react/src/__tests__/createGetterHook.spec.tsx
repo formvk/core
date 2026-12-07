@@ -109,6 +109,74 @@ describe('createGetterHook', () => {
       )
     ).toThrow('[formvk] Other context is not available')
   })
+
+  describe('deep 合并', () => {
+    interface ScopeState {
+      theme?: { color?: string; size?: string }
+      tags?: string[]
+      locale?: string
+    }
+
+    const [DeepScopeProvider, useDeepScope] = createGetterHook<ScopeState>('DeepScope', true)
+    const [ReplaceScopeProvider, useReplaceScope] = createGetterHook<ScopeState>('ReplaceScope')
+
+    test('deep: true 时嵌套 Provider 惰性合并，内层同名键优先', () => {
+      function Probe() {
+        const scope = useDeepScope()
+        return <div className="probe">{JSON.stringify(scope)}</div>
+      }
+
+      const view = render(
+        <DeepScopeProvider value={{ theme: { color: 'red', size: 'large' }, tags: ['outer'], locale: 'zh' }}>
+          <DeepScopeProvider value={{ theme: { size: 'small' }, tags: ['inner'] }}>
+            <Probe />
+          </DeepScopeProvider>
+        </DeepScopeProvider>
+      )
+
+      expect(JSON.parse(view.container.querySelector('.probe')!.textContent!)).toEqual({
+        theme: { size: 'small' },
+        tags: ['inner'],
+        locale: 'zh',
+      })
+    })
+
+    test('未开启 deep 时内层 Provider 整体替换', () => {
+      function Probe() {
+        const scope = useReplaceScope()
+        return <div className="probe">{JSON.stringify(scope)}</div>
+      }
+
+      const view = render(
+        <ReplaceScopeProvider value={{ theme: { color: 'red' } }}>
+          <ReplaceScopeProvider value={{ theme: { size: 'small' } }}>
+            <Probe />
+          </ReplaceScopeProvider>
+        </ReplaceScopeProvider>
+      )
+
+      expect(JSON.parse(view.container.querySelector('.probe')!.textContent!)).toEqual({
+        theme: { size: 'small' },
+      })
+    })
+
+    test('deep: true 时内层未传 value 会重置上下文', () => {
+      function Probe() {
+        const scope = useDeepScope(true)
+        return <div className="probe">{String(scope === undefined)}</div>
+      }
+
+      const view = render(
+        <DeepScopeProvider value={{ theme: { color: 'red' } }}>
+          <DeepScopeProvider>
+            <Probe />
+          </DeepScopeProvider>
+        </DeepScopeProvider>
+      )
+
+      expect(view.container.querySelector('.probe')!.textContent).toBe('true')
+    })
+  })
 })
 
 describe('createGetterHook types', () => {

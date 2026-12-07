@@ -131,7 +131,7 @@ function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 
 ### `ExpressionScope`
 
-为子树中的 <code v-pre>{{ ... }}</code> 表达式增加作用域变量。
+为子树中的 <code v-pre>{{ ... }}</code> 表达式增加作用域变量，嵌套时与外层 scope 惰性合并，同名变量内层优先。
 
 ```vue
 <ExpressionScope :value="{ $locale: 'zh-CN' }">

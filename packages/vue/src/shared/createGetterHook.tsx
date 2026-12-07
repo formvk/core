@@ -1,3 +1,4 @@
+import { lazyMerge } from '@formvk/shared'
 import { computed, defineComponent, inject, provide, toRef } from 'vue'
 import type { ComputedRef, DefineComponent, InjectionKey, PropType, Ref } from 'vue'
 
@@ -40,6 +41,16 @@ function readState<State, Target>(state: State, target: Target) {
 }
 
 /**
+ * deep 模式下与外层上下文惰性合并：内层同名键优先，读取时才访问内外层对象，保持响应式读取可被追踪。
+ * value 为 undefined 视为显式重置，不继承外层，保留 Provider 的隔离语义。
+ */
+function mergeState<State>(parent: State | undefined, value: State | undefined): State | undefined {
+  if (value === undefined) return undefined
+  if (parent === undefined) return value
+  return lazyMerge(parent as object, value as object) as State
+}
+
+/**
  * 创建一个 Provider + useXxx 的组合，Provider 负责注入状态，useXxx 按 GetterHook 签名读取：
  *
  * ```ts
@@ -48,12 +59,20 @@ function readState<State, Target>(state: State, target: Target) {
  *
  * 非安全模式在 Provider 缺失时抛错，避免把未注入状态误当作合法空值向下游传递；
  * 确实可能脱离 Provider 使用时，显式传 `true` 读取。
+ *
+ * @param name Provider 显示名与错误信息中使用的名称
+ * @param deep 为 true 时 Provider 与外层同上下文的值惰性合并（内层同名键优先），否则整体替换
  */
-export function createGetterHook<State>(name: string): readonly [GetterProvider<State>, GetterHook<State>] {
+export function createGetterHook<State>(
+  name: string,
+  deep?: boolean
+): readonly [GetterProvider<State>, GetterHook<State>] {
   const key: InjectionKey<Ref<State | undefined>> = Symbol(name)
 
   const Provider = defineComponent({
     name: `${name}Provider`,
+    // Provider 只负责注入上下文并渲染插槽，不把 attrs 透传到插槽节点
+    inheritAttrs: false,
     props: {
       // type: null 跳过运行时类型校验，让工厂可以承载任意 State
       value: {
@@ -62,7 +81,9 @@ export function createGetterHook<State>(name: string): readonly [GetterProvider<
       },
     },
     setup(props, { slots }) {
-      provide(key, toRef(props, 'value'))
+      const parentRef = inject(key, undefined)
+      const valueRef = deep ? computed(() => mergeState(parentRef?.value, props.value)) : toRef(props, 'value')
+      provide(key, valueRef)
       return () => slots.default?.()
     },
   })

@@ -10,7 +10,11 @@ export const [FieldContextProvider, useField] = createGetterHook<GeneralField>('
 
 export const [SchemaContextProvider, useFieldSchema] = createGetterHook<Schema>('Schema')
 
-export const [SchemaExpressionScopeProvider, useExpressionScope] = createGetterHook<SchemaScope>('ExpressionScope')
+/** 表达式作用域：deep 模式下与外层 scope 惰性合并，内层同名变量优先。 */
+export const [SchemaExpressionScopeProvider, useExpressionScope] = createGetterHook<SchemaScope>(
+  'ExpressionScope',
+  true
+)
 
 /** SchemaField / RecursionField 向下传递的运行时选项（components 与 scope 已合并）。 */
 export const [SchemaOptionsContextProvider, useSchemaOptions] =

@@ -131,7 +131,7 @@ The building block inside `SchemaField`. Use it when you write your own layout c
 
 ### `ExpressionScope`
 
-Adds values to the scope used by <code v-pre>{{ ... }}</code> expressions for its subtree.
+Adds values to the scope used by <code v-pre>{{ ... }}</code> expressions for its subtree; nested scopes merge lazily with the outer scope, and inner variables win on name collisions.
 
 ```vue
 <ExpressionScope :value="{ $locale: 'en' }">

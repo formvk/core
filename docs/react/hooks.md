@@ -36,7 +36,7 @@ const maybeField = useField<ArrayField>(true) // 泛型收窄 + 安全读取
 
 内置的 `useForm`、`useField`、`useFieldSchema`、`useExpressionScope` 都由 `createGetterHook` 创建。需要向子树注入自定义状态时，用它生成一组 `[Provider, useXxx]`，读取语义与内置 hook 完全一致。
 
-工厂签名为 `createGetterHook<State>(name)`：`name` 用于 Provider 的组件名与错误信息；返回的 Provider 接收 `value?: State`，`useXxx` 的类型是 `GetterHook<State>`。
+工厂签名为 `createGetterHook<State>(name, deep?)`：`name` 用于 Provider 的组件名与错误信息；`deep` 控制与外层同上下文的合并方式，传 `true` 时惰性合并（内层同名键优先），不传则整体替换。返回的 Provider 接收 `value?: State`，`useXxx` 的类型是 `GetterHook<State>`。
 
 ```ts
 import { createGetterHook } from '@formvk/react'
@@ -56,6 +56,22 @@ Provider 的 `value` 就是注入的状态；不传或传 `undefined` 等同于�
   <Toolbar />
 </ToolbarProvider>
 ```
+
+内置的 `useExpressionScope` 就是以 `deep: true` 创建的，因此嵌套的 `ExpressionScope` / `SchemaField` scope 会与外层惰性合并：
+
+```ts
+const [ScopeProvider, useScope] = createGetterHook<Scope>('Scope', true)
+```
+
+```tsx
+<ScopeProvider value={{ theme: { color: 'red' }, tags: ['outer'] }}>
+  <ScopeProvider value={{ tags: ['inner'] }}>
+    {/* useScope() → { theme: { color: 'red' }, tags: ['inner'] } */}
+  </ScopeProvider>
+</ScopeProvider>
+```
+
+内层 Provider 不传 `value` 时不会继承外层，而是重置上下文，读取方按未注入处理。
 
 读取组件需要配合 `observer` 使用，否则 `submitting` 的变化不会触发重渲染：
 

@@ -175,7 +175,7 @@ function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 
 ### `ExpressionScope`
 
-为子树的 <code v-pre>{{ ... }}</code> 表达式增加作用域变量。内层作用域会与外层惰性合并，并在同名时胜出：
+为子树的 <code v-pre>{{ ... }}</code> 表达式增加作用域变量。内层作用域会与外层惰性合并，同名时内层胜出：
 
 ```tsx
 <ExpressionScope value={{ $locale: 'en' }}>

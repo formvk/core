@@ -128,10 +128,6 @@ export interface IReactiveFieldProps {
   fieldProps?: IFieldFactoryProps<any, any>
 }
 
-export interface IExpressionScopeProps {
-  value: any
-}
-
 export type IComponentMapper<T extends VueComponent = VueComponent> = (target: T) => VueComponent
 
 export type IStateMapper<Props = SchemaScope> =

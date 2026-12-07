@@ -131,10 +131,6 @@ export interface IReactiveFieldProps {
   children?: ReactNode
 }
 
-export interface IExpressionScopeProps {
-  value: any
-}
-
 export type IComponentMapper<T extends ReactComponent = ReactComponent> = (target: T) => ReactComponent
 
 export type IStateMapper<Props = SchemaScope> =
