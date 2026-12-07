@@ -1,5 +1,3 @@
-import { expect, test, vi } from 'vite-plus/test'
-
 import { action } from '../action'
 import { autorun, reaction } from '../autorun'
 import { batch } from '../batch'

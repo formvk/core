@@ -1,5 +1,4 @@
 import type { SchemaKey } from '@formvk/schema'
-import { describe, expect, expectTypeOf, test } from 'vite-plus/test'
 import { defineComponent, nextTick } from 'vue'
 
 import { RecursionField, Schema, SchemaField, createForm, createSchemaOptions, useField, useFieldSchema } from '..'

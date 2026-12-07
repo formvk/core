@@ -408,7 +408,7 @@ export default defineConfig({
           swc: {
             jsc: {
               parser: { syntax: 'typescript', decorators: true },
-              transform: { legacyDecorator: false, decoratorVersion: '2023-11' },
+              transform: { decoratorVersion: '2023-11' },
             },
           },
         }),

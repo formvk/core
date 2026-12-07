@@ -1,5 +1,4 @@
 import { FormPath } from '@formvk/shared'
-import { expect, test } from 'vite-plus/test'
 
 import { traverse, traverseSchema } from '../shared'
 

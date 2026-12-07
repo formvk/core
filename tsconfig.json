@@ -12,6 +12,7 @@
     "sourceMap": true,
     "inlineSources": true,
     "declaration": true,
+    "types": ["vite-plus/test/globals"],
     "noImplicitThis": true,
     "strictNullChecks": true,
     "paths": {

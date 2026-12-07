@@ -8,8 +8,7 @@ const swcPlugin = () =>
         jsc: {
           parser: { syntax: 'typescript', decorators: true },
           transform: {
-            // 使用 2023-11 版标准装饰器；插件默认值是 legacyDecorator: true，需显式关闭
-            legacyDecorator: false,
+            // 使用 2023-11 版标准装饰器
             decoratorVersion: '2023-11',
           },
         },
@@ -30,5 +29,8 @@ export default defineConfig({
     minify: false,
     target: 'esnext',
     platform: 'browser',
+  },
+  test: {
+    globals: true,
   },
 })

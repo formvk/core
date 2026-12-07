@@ -8,7 +8,6 @@ const swcPlugin = () =>
         jsc: {
           parser: { syntax: 'typescript', decorators: true },
           transform: {
-            legacyDecorator: false,
             decoratorVersion: '2023-11',
           },
           externalHelpers: true,
@@ -32,5 +31,8 @@ export default defineConfig({
     target: 'esnext',
     platform: 'browser',
     plugins: [swcPlugin()],
+  },
+  test: {
+    globals: true,
   },
 })

@@ -1,5 +1,3 @@
-import { describe, expect, test, vi } from 'vite-plus/test'
-
 import { createFragment } from '../fragment'
 import type { ISchema } from '../types'
 

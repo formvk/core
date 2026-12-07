@@ -1,5 +1,3 @@
-import { expect, test } from 'vite-plus/test'
-
 import { Path } from '../'
 import { Matcher } from '../matcher'
 

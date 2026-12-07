@@ -14,6 +14,7 @@ export default defineConfig({
     plugins: [vueJsx()],
   },
   test: {
+    globals: true,
     environment: 'happy-dom',
   },
 })

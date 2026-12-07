@@ -1,7 +1,6 @@
 import type { IFieldFactoryProps } from '@formvk/core'
 import { createForm } from '@formvk/core'
 import { isReactive } from '@formvk/reactive'
-import { expect, test, vi } from 'vite-plus/test'
 
 import { Schema } from '../schema'
 import type { ISchema, ISchemaTransformerOptions } from '../types'

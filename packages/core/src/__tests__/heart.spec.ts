@@ -1,5 +1,3 @@
-import { expect, test, vi } from 'vite-plus/test'
-
 import { Heart, LifeCycle } from '../models'
 
 test('buildLifeCycles 忽略非 LifeCycle 项', () => {

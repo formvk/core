@@ -1,5 +1,4 @@
 import { isReactive } from '@vue/reactivity'
-import { expect, test } from 'vite-plus/test'
 
 import { computed, contains, isObservable, observable, reactive, shallow, shallowRef, toJS } from '../index'
 import { reverseCache } from '../internals'

@@ -1,5 +1,3 @@
-import { expect, expectTypeOf, test } from 'vite-plus/test'
-
 import type { ArrayField, Field, GeneralField, ObjectField, VoidField } from '..'
 import { createForm } from '..'
 

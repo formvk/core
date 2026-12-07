@@ -1,5 +1,3 @@
-import { expect, test } from 'vite-plus/test'
-
 import { createForm } from '..'
 import { isVoidField } from '../shared/checkers'
 import { attach } from './shared'

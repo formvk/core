@@ -1,5 +1,3 @@
-import { afterEach, expect, test, vi } from 'vite-plus/test'
-
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()

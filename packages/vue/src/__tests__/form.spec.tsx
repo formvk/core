@@ -1,5 +1,4 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, test, vi } from 'vite-plus/test'
 import { defineComponent, nextTick } from 'vue'
 
 import type { IFormConsumerSlotProps } from '..'

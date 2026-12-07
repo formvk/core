@@ -1,5 +1,3 @@
-import { expect, test, vi } from 'vite-plus/test'
-
 import { action, autorun, batch, observable, observe, reactive, untracked } from '../index'
 import type { IChange } from '../types'
 

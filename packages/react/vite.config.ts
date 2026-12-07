@@ -13,6 +13,7 @@ export default defineConfig({
     platform: 'browser',
   },
   test: {
+    globals: true,
     environment: 'happy-dom',
   },
 })

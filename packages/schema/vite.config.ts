@@ -10,4 +10,7 @@ export default defineConfig({
     target: 'esnext',
     platform: 'browser',
   },
+  test: {
+    globals: true,
+  },
 })

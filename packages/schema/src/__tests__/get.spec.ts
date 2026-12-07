@@ -1,5 +1,3 @@
-import { describe, expect, expectTypeOf, test } from 'vite-plus/test'
-
 import { Schema } from '..'
 
 describe('Schema.get', () => {

@@ -1,5 +1,3 @@
-import { expect, test, vi } from 'vite-plus/test'
-
 import { LifeCycle } from '../models'
 
 test('create lifecycle', () => {

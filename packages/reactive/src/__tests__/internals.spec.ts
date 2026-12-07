@@ -1,5 +1,4 @@
 import { reactive, ref, shallowReactive } from '@vue/reactivity'
-import { expect, test, vi } from 'vite-plus/test'
 
 import { canProxy, registerSkip, wrap } from '../internals'
 import { observable } from '../observable'

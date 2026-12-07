@@ -9,8 +9,7 @@ const swcPlugin = () =>
         jsc: {
           parser: { syntax: 'typescript', tsx: true, decorators: true },
           transform: {
-            // 使用 2023-11 版标准装饰器；插件默认值是 legacyDecorator: true，需显式关闭
-            legacyDecorator: false,
+            // 使用 2023-11 版标准装饰器
             decoratorVersion: '2023-11',
             react: { runtime: 'automatic' },
           },
@@ -34,6 +33,7 @@ export default defineConfig({
     platform: 'browser',
   },
   test: {
+    globals: true,
     environment: 'happy-dom',
   },
 })

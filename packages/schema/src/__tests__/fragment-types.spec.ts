@@ -1,5 +1,4 @@
 import type { Field, Form } from '@formvk/core'
-import { describe, expectTypeOf, test } from 'vite-plus/test'
 
 import { createSchema } from '../create-schema'
 import { createFragment } from '../fragment'

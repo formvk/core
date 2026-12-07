@@ -1,5 +1,4 @@
 import { computed, effect, ref } from '@vue/reactivity'
-import { expect, test } from 'vite-plus/test'
 
 import { registerSkip } from '../index'
 import { observable } from '../observable'

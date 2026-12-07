@@ -1,5 +1,3 @@
-import { describe, expect, test, vi } from 'vite-plus/test'
-
 import { PopupModel, TableModel } from '..'
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0))

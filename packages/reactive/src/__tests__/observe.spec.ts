@@ -1,5 +1,3 @@
-import { expect, test } from 'vite-plus/test'
-
 import { computed } from '../computed'
 import { observable } from '../observable'
 import { observe } from '../observe'

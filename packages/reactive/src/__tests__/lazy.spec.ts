@@ -1,5 +1,3 @@
-import { expect, test, vi } from 'vite-plus/test'
-
 import { accessorDecorator } from '../decorator'
 import { autorun, observable, observe, reactive, shallowRef } from '../index'
 
