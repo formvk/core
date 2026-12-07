@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { memo } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vite-plus/test'
 
 import { FormProvider, ReactiveField, SchemaField, connect, createForm, mapProps, mapReadPretty } from '..'
 import { Container, Decorator, Input, mountWithForm } from './shared'

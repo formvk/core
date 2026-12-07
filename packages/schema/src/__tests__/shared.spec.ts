@@ -1,5 +1,5 @@
 import { observable } from '@formvk/reactive'
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { Schema } from '../schema'
 import { createDataSource, isExtensionKey, isNoNeedCompileObject } from '../shared'

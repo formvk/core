@@ -119,9 +119,9 @@ const form = createForm({ values: { username: '' } })
 ```bash
 pnpm install
 pnpm build        # 构建全部包
-pnpm test         # 运行测试
-pnpm lint         # oxlint
-pnpm format:check
+pnpm test         # 运行测试（Vite+ / Vitest）
+pnpm lint         # Vite+ Oxlint
+pnpm format:check # Vite+ Oxfmt
 pnpm docs:dev     # 本地文档站，直接使用包源码
 pnpm docs:build   # 构建静态站点
 ```

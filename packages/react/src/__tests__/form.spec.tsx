@@ -1,5 +1,5 @@
 import { act, cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vite-plus/test'
 
 import { FormConsumer, FormProvider, SchemaField, createForm, useField, useParentForm } from '..'
 import type { IFormConsumerRenderProps } from '..'

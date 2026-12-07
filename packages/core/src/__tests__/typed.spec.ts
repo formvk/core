@@ -1,4 +1,4 @@
-import { expect, expectTypeOf, test } from 'vitest'
+import { expect, expectTypeOf, test } from 'vite-plus/test'
 
 import type { ArrayField, Field, GeneralField, ObjectField, VoidField } from '..'
 import { createForm } from '..'
@@ -14,7 +14,9 @@ test('Field 泛型：value / componentProps / decoratorProps', () => {
   expectTypeOf<Field<string, { placeholder?: string }>['componentProps']>().toEqualTypeOf<{
     placeholder?: string
   }>()
-  expectTypeOf<Field<string, any, { label?: string }>['decoratorProps']>().toEqualTypeOf<{ label?: string }>()
+  expectTypeOf<Field<string, any, { label?: string }>['decoratorProps']>().toEqualTypeOf<{
+    label?: string
+  }>()
 })
 
 test('ArrayField 泛型：value / record / records', () => {

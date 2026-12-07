@@ -1,5 +1,5 @@
 import { toRaw } from '@vue/reactivity'
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { computed, isReactive, reactive, shallow, shallowRef } from '../index'
 

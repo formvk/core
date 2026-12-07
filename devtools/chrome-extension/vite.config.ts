@@ -1,6 +1,6 @@
 import { crx } from '@crxjs/vite-plugin'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, lazyPlugins } from 'vite-plus'
 
 import { manifest } from './manifest.config.ts'
 
@@ -11,7 +11,7 @@ import { manifest } from './manifest.config.ts'
  * content / backend 通过 standaloneFiles 构建为无 loader、零 import 的自包含 IIFE。
  */
 export default defineConfig({
-  plugins: [
+  plugins: lazyPlugins(() => [
     react(),
     crx({
       manifest,
@@ -19,7 +19,7 @@ export default defineConfig({
         standaloneFiles: ['src/extension/content.ts', 'src/extension/backend.ts'],
       },
     }),
-  ],
+  ]),
   build: {
     rolldownOptions: {
       input: {

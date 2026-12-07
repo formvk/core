@@ -1,5 +1,5 @@
 import { reactive } from '@formvk/reactive'
-import { expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vite-plus/test'
 
 import { createAdministration, createTracker } from '../hooks/useObserver'
 

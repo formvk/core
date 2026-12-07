@@ -1,6 +1,5 @@
 import swc from '@rollup/plugin-swc'
-import { withFilter } from 'vite'
-import { defineConfig } from 'vitest/config'
+import { withFilter, defineConfig } from 'vite-plus'
 
 export default defineConfig({
   plugins: [

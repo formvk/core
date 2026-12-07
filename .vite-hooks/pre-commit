@@ -1,0 +1,11 @@
+#!/bin/sh
+# GUI Git 客户端不会加载 shell 配置，这里补上仓库约定的 nvm Node 运行时
+for node_bin in "$HOME/.nvm/versions/node/v22.23.4/bin" "$HOME"/.nvm/versions/node/v22.*/bin "$HOME"/.nvm/versions/node/v24.*/bin; do
+  if [ -x "$node_bin/node" ]; then
+    PATH="$node_bin:$PATH"
+    export PATH
+    break
+  fi
+done
+
+vp staged

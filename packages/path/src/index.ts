@@ -153,6 +153,8 @@ function existIn(segments: Segments, source: any, start: number | Path) {
       })
     }
   }
+
+  return false
 }
 
 function parse(pattern: Pattern, base?: Pattern): ParsedPattern {

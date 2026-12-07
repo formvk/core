@@ -2,7 +2,7 @@ import { reactive, shallowRef } from '@formvk/reactive'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, useState } from 'react'
 import type { Ref } from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vite-plus/test'
 
 import { Observer, observer } from '../observer'
 

@@ -1,7 +1,7 @@
 import { batch, reactive } from '@formvk/reactive'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vite-plus/test'
 
 import { useForceUpdate } from '../hooks/useForceUpdate'
 import { useObserver } from '../hooks/useObserver'

@@ -59,12 +59,12 @@ jobs:
         run: pnpm -r build
 
       - name: Run tests
-        run: pnpm exec vitest run
+        run: pnpm exec vp test run
         env:
           LC_ALL: en_US.UTF-8
 
       - name: Lint
-        run: pnpm exec oxlint
+        run: pnpm exec vp lint
 
       - name: Type check workspace packages
         run: pnpm --filter './packages/**' exec tsc --noEmit

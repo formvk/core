@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { createForm, setValidateLanguage } from '..'
 import { attach, sleep } from './shared'

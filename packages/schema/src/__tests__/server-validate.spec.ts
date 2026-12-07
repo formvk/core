@@ -1,6 +1,6 @@
 import type { Form } from '@formvk/core'
 import { createForm } from '@formvk/core'
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { Schema } from '../schema'
 import type { ISchema, SchemaKey } from '../types'

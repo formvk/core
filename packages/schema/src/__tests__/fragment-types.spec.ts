@@ -1,5 +1,5 @@
 import type { Field, Form } from '@formvk/core'
-import { describe, expectTypeOf, test } from 'vitest'
+import { describe, expectTypeOf, test } from 'vite-plus/test'
 
 import { createSchema } from '../create-schema'
 import { createFragment } from '../fragment'
@@ -90,9 +90,7 @@ describe('fragment types', () => {
       recordKey: 'name',
     })
     // @ts-expect-error recordKey 必须是数组项声明过的 key
-    f.Array(f.Object({ name: f.Field({ required: true }) }), {
-      recordKey: 'missing',
-    })
+    f.Array(f.Object({ name: f.Field({ required: true }) }), { recordKey: 'missing' })
     f.Array(f.Object({ name: f.Field({ required: true }) }), {
       recordKey: (record, index) => {
         expectTypeOf(record).toEqualTypeOf<{ name: string }>()
@@ -215,7 +213,9 @@ describe('fragment types', () => {
   })
 
   test('default decorator drives decoratorProps', () => {
-    const decorated = createFragment<FieldMap, VoidMap, ArrayMap, {}, 'FormItem'>({ defaultDecorator: 'FormItem' })
+    const decorated = createFragment<FieldMap, VoidMap, ArrayMap, {}, 'FormItem'>({
+      defaultDecorator: 'FormItem',
+    })
 
     decorated.Field({ title: '姓名', decoratorProps: { label: '姓名' } })
     decorated.Input({ title: '姓名', decoratorProps: { label: '姓名' } })
@@ -312,11 +312,7 @@ describe('fragment types', () => {
       decoratorProps: { label: '列表' },
     })
     // @ts-expect-error decoratorProps 由装饰器本身的 $props 推导
-    plain.Array(plain.Field(), {
-      component: StubArrayItems,
-      decorator: StubFormItem,
-      decoratorProps: { colon: true },
-    })
+    plain.Array(plain.Field(), { component: StubArrayItems, decorator: StubFormItem, decoratorProps: { colon: true } })
   })
 
   test('object / void / array accept component references', () => {
@@ -359,7 +355,11 @@ describe('fragment types', () => {
     // @ts-expect-error componentProps 由组件本身的 $props 推导
     plain.Field({ component: StubInput, componentProps: { maxLength: '10' } })
 
-    plain.Field({ component: StubInput, decorator: StubFormItem, decoratorProps: { label: '姓名' } })
+    plain.Field({
+      component: StubInput,
+      decorator: StubFormItem,
+      decoratorProps: { label: '姓名' },
+    })
     // @ts-expect-error decoratorProps 由装饰器本身的 $props 推导
     plain.Field({ component: StubInput, decorator: StubFormItem, decoratorProps: { colon: true } })
 
@@ -473,7 +473,7 @@ describe('fragment types', () => {
         expectTypeOf(field.value).toEqualTypeOf<number | undefined>()
         expectTypeOf(scope.$moment).toEqualTypeOf<(value: string) => string>()
         // @ts-expect-error scope 未声明的字段
-        void scope.$unknown
+        scope.$unknown
       },
     })
 
@@ -526,9 +526,10 @@ describe('fragment types', () => {
       }),
       // 未在父级 Record 中声明的 key 只允许 void 子节点
       layout: scoped.FormLayout(),
-      // @ts-expect-error 未声明的 key 不允许产生值的字段
-      extra: scoped.Field(),
     })
+
+    // @ts-expect-error 未声明的 key 不允许产生值的字段
+    scoped.Object<{ name: string }>({ name: scoped.Field(), extra: scoped.Field() })
 
     // 嵌套对象显式声明自身值类型即可，Scope 与父级一致时无需重复声明
     scoped.Object<{ address: { street: string } }>({
@@ -590,7 +591,7 @@ describe('fragment types', () => {
       expectTypeOf(field.value).toEqualTypeOf<string | undefined>()
       expectTypeOf(scope.$locale).toEqualTypeOf<string>()
     }
-    void reaction
+    reaction
   })
 
   test('IScopeContext can be extended globally', () => {
@@ -891,12 +892,12 @@ describe('fragment types', () => {
       title: '{{$values.title}}',
       data: { list: [{ name: '{{$values.name}}' }] },
     }
-    void props
+    props
 
     // 元组位置与只读数组同样保留
     const tupleProps: ExpressionProps<{ range: readonly [number, number] }> = {
       range: [1, '{{$values.max}}'],
     }
-    void tupleProps
+    tupleProps
   })
 })

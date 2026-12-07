@@ -1,5 +1,5 @@
 import { act, cleanup } from '@testing-library/react'
-import { afterAll, afterEach, describe, expect, test } from 'vitest'
+import { afterAll, afterEach, describe, expect, test } from 'vite-plus/test'
 
 import { RecursionField, SchemaField, createForm, observer, useField, useFieldSchema } from '..'
 import { Input, mountWithForm } from './shared'

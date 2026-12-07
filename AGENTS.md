@@ -15,14 +15,13 @@
 
 ## 工程门禁
 
-命令需使用 Node >= 22.18（仓库约定 `PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`）：
+命令需使用 Node >= 22.22（仓库约定 `PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`）：
 
 ```bash
 pnpm exec tsc -p docs/tsconfig.json --noEmit  # 文档与 demo 类型检查
-pnpm exec oxfmt                               # 格式化
-pnpm exec oxlint                              # Lint（不要传 CSS 文件）
+pnpm exec vp check                            # 格式化 + Lint + 类型检查
 pnpm docs:build                               # 文档站构建
-pnpm exec vitest run                          # 单元测试（全仓需 LC_ALL=en_US.UTF-8）
+pnpm exec vp test run                         # 单元测试（全仓需 LC_ALL=en_US.UTF-8）
 ```
 
 提交前请确保以上检查全部通过。

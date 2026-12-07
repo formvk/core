@@ -1,5 +1,5 @@
 import { effect } from '@vue/reactivity'
-import { expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vite-plus/test'
 
 import { autorun } from '../autorun'
 import { isObservable } from '../externals'

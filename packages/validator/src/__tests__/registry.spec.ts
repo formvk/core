@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { getLocaleByPath, getValidateLocale, getValidateLocaleIOSCode, setValidateLanguage } from '..'
 import locale from '../locale'

@@ -1,5 +1,5 @@
 import { isReactive } from '@vue/reactivity'
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { computed, contains, isObservable, observable, reactive, shallow, shallowRef, toJS } from '../index'
 import { reverseCache } from '../internals'
@@ -138,8 +138,8 @@ test('contains 在菱形父子关系的 BFS 中跳过已访问节点', () => {
   const state = observable({ deep: middle })
 
   // 触发两条路径上的懒代理与父子登记，shared 拥有两个兄弟父节点
-  void state.deep.a.child
-  void state.deep.b.child
+  state.deep.a.child
+  state.deep.b.child
 
   expect(contains(state, state.deep.a.child)).toBe(true)
   expect(contains(state, state.deep.b.child)).toBe(true)

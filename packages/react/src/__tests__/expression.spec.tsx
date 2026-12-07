@@ -1,7 +1,7 @@
 import { reactive } from '@formvk/reactive'
 import { act, cleanup, render } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vite-plus/test'
 
 import { ExpressionScope, SchemaField, createForm, useExpressionScope } from '..'
 import { Input, mountWithForm } from './shared'

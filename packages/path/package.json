@@ -20,7 +20,7 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
-    "test": "vitest"
+    "build": "tsc --noEmit && vp pack",
+    "test": "vp test"
   }
 }

@@ -1,5 +1,5 @@
 import { isFn } from '@formvk/shared'
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { Schema } from '..'
 

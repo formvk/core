@@ -1,6 +1,6 @@
 import type { SchemaKey } from '@formvk/schema'
 import { act, cleanup } from '@testing-library/react'
-import { afterEach, describe, expect, expectTypeOf, test } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, test } from 'vite-plus/test'
 
 import {
   FormProvider,
@@ -487,7 +487,10 @@ describe('createSchemaOptions 返回 OptionsProvider + fragment', () => {
       f.Object({
         name: f.Input({ required: true }),
       })()
-    ).toMatchObject({ type: 'object', properties: { name: { type: 'string', component: 'Input' } } })
+    ).toMatchObject({
+      type: 'object',
+      properties: { name: { type: 'string', component: 'Input' } },
+    })
   })
 
   test('运行时：OptionsProvider 注入组件后，SchemaField 无需再传 components 即可渲染 fragment 产出的 schema', () => {
@@ -599,7 +602,7 @@ describe('createSchemaOptions 返回 OptionsProvider + fragment', () => {
     // @ts-expect-error componentProps 由组件 props 推导，maxLength 必须是 number
     f.Input({ componentProps: { maxLength: '10' } })
     // @ts-expect-error 未在 components 中声明的组件名不在类型表面
-    void f.NotExist
+    f.NotExist
 
     f.Object<{ name: string; age: number }>({
       name: f.Field({
@@ -620,10 +623,7 @@ describe('createSchemaOptions 返回 OptionsProvider + fragment', () => {
     })
 
     // @ts-expect-error 未在父级 record 中声明的 key 不允许产生值的字段，错误落在调用表达式上
-    f.Object<{ name: string }>({
-      name: f.Field({ required: true }),
-      extra: f.Field(),
-    })
+    f.Object<{ name: string }>({ name: f.Field({ required: true }), extra: f.Field() })
 
     f.ArrayList(
       f.Object<{ name: string }>({

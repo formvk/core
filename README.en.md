@@ -119,9 +119,9 @@ The documentation site resolves the workspace packages from source through Vite 
 ```bash
 pnpm install
 pnpm build        # build all packages
-pnpm test         # run the test suites
-pnpm lint         # oxlint
-pnpm format:check
+pnpm test         # run the test suites (Vite+ / Vitest)
+pnpm lint         # Vite+ Oxlint
+pnpm format:check # Vite+ Oxfmt
 pnpm docs:dev     # local documentation site, runs from package source
 pnpm docs:build   # build the static site
 ```

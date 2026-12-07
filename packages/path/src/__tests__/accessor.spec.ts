@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test } from 'vite-plus/test'
 
 import { Path } from '..'
 
@@ -153,7 +153,10 @@ test('setIn with a.b.c.{aaa,bbb}', () => {
 })
 
 test('getIn with a.b.c.{aaa,bbb}', () => {
-  expect(Path.getIn({ a: { b: { c: { aaa: 123, bbb: 321 } } } }, 'a.b.c.{aaa,bbb}')).toEqual({ aaa: 123, bbb: 321 })
+  expect(Path.getIn({ a: { b: { c: { aaa: 123, bbb: 321 } } } }, 'a.b.c.{aaa,bbb}')).toEqual({
+    aaa: 123,
+    bbb: 321,
+  })
 })
 
 test('setIn with a.b.c.{aaa,bbb} source has extra property', () => {
@@ -223,7 +226,10 @@ test('getIn with a.b.c.[{ddd,kkk:mmm},bbb]', () => {
 
 test('setIn with a.b.c.{aaa:ooo,bbb:[ccc,ddd]}', () => {
   expect(
-    Path.setIn({ a: { b: { c: { kkk: 'ddd' } } } }, 'a.b.c.{aaa:ooo,bbb:[ccc,ddd]}', { aaa: 123, bbb: [123, 321] })
+    Path.setIn({ a: { b: { c: { kkk: 'ddd' } } } }, 'a.b.c.{aaa:ooo,bbb:[ccc,ddd]}', {
+      aaa: 123,
+      bbb: [123, 321],
+    })
   ).toEqual({ a: { b: { c: { ooo: 123, ccc: 123, ddd: 321, kkk: 'ddd' } } } })
 })
 

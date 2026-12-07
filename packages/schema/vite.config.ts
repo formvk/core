@@ -1,19 +1,13 @@
-import { defineConfig } from 'vite'
-import dts from 'vite-plugin-dts'
+import { defineConfig } from 'vite-plus'
+
 export default defineConfig({
-  plugins: [dts({ tsconfigPath: './tsconfig.build.json', entryRoot: 'src', bundleTypes: true })],
-  build: {
-    lib: {
-      entry: 'src/index.ts',
-      name: 'Formvk.Schema',
-      fileName: 'index',
-      formats: ['es'],
-    },
-    rolldownOptions: {
-      external: ['@formvk/core', '@formvk/reactive', '@formvk/shared'],
-    },
+  pack: {
+    entry: 'src/index.ts',
+    format: ['esm'],
+    dts: { tsconfig: './tsconfig.build.json' },
     sourcemap: true,
     minify: false,
     target: 'esnext',
+    platform: 'browser',
   },
 })

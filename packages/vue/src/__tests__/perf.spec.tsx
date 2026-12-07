@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from 'vitest'
+import { afterAll, describe, expect, test } from 'vite-plus/test'
 import { defineComponent, nextTick } from 'vue'
 
 import { RecursionField, SchemaField, createForm, useField, useFieldSchema } from '..'

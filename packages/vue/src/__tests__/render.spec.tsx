@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vite-plus/test'
 import { computed, defineComponent, h, nextTick } from 'vue'
 
 import {
@@ -769,7 +769,9 @@ describe('边界与降级渲染', () => {
       setup() {
         return () =>
           h(FormProvider, { form }, () =>
-            h(ReactiveField as any, { fieldProps: { name: 'directContent' } }, { default: undefined } as any)
+            h(ReactiveField as any, { fieldProps: { name: 'directContent' } }, {
+              default: undefined,
+            } as any)
           )
       },
     })
@@ -986,7 +988,9 @@ describe('边界与降级渲染', () => {
       setup() {
         return () =>
           h(FormProvider, { form }, () =>
-            h(ReactiveField as any, { fieldType: null, fieldProps: null } as any, { default: () => undefined })
+            h(ReactiveField as any, { fieldType: null, fieldProps: null } as any, {
+              default: () => undefined,
+            })
           )
       },
     })
