@@ -3,14 +3,12 @@ import type { GeneralField } from '@formvk/core'
 import { Tracker, toJS, untracked } from '@formvk/reactive'
 import { observer } from '@formvk/reactive-react'
 import { FormPath, each, isFn, isStr } from '@formvk/shared'
-import { createElement, isValidElement, useContext, useEffect, useMemo, useReducer } from 'react'
+import { createElement, isValidElement, useEffect, useMemo, useReducer } from 'react'
 import type { ReactNode } from 'react'
 
 import { useAttach } from '../hooks/useAttach'
-import { useField } from '../hooks/useField'
-import { useForm } from '../hooks/useForm'
-import { FieldContext, SchemaOptionsContext } from '../shared/context'
-import type { IReactiveFieldProps, ISchemaFieldRuntimeOptions, ReactComponent } from '../types'
+import { FieldContextProvider, useField, useForm, useSchemaOptions } from '../shared/context'
+import type { IReactiveFieldProps, ReactComponent } from '../types'
 import { getRawComponent } from '../utils/getRawComponent'
 import { toArray } from '../utils/slots'
 import type { SlotMap } from '../utils/slots'
@@ -82,9 +80,9 @@ function getConfiguredProps(configuration: unknown): Record<string, unknown> {
 }
 
 export const ReactiveField = observer((props: IReactiveFieldProps) => {
-  const form = useForm()
-  const parent = useField()
-  const options = useContext(SchemaOptionsContext) as ISchemaFieldRuntimeOptions | undefined
+  const form = useForm(true)
+  const parent = useField(true)
+  const options = useSchemaOptions(true)
 
   const { fieldType = 'Field', fieldProps, slots: incomingSlots, children } = props
 
@@ -207,7 +205,7 @@ export const ReactiveField = observer((props: IReactiveFieldProps) => {
     content = renderDecorator(renderComponent())
   }
 
-  return <FieldContext.Provider value={field}>{content}</FieldContext.Provider>
+  return <FieldContextProvider value={field}>{content}</FieldContextProvider>
 })
 
 ReactiveField.displayName = 'ReactiveField'

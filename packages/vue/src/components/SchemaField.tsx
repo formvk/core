@@ -4,12 +4,17 @@ import { createFragment, Schema } from '@formvk/schema'
 import type { AnyComponent, ISchema, SchemaKey } from '@formvk/schema'
 import { FormPath, isValid } from '@formvk/shared'
 import type { FormPathPattern } from '@formvk/shared'
-import { computed, defineComponent, inject, provide, watch } from 'vue'
+import { computed, defineComponent, watch } from 'vue'
 import type { PropType } from 'vue'
 
-import { useField } from '../hooks/useField'
-import { useForm } from '../hooks/useForm'
-import { SchemaExpressionScopeSymbol, SchemaOptionsProviderSymbol, SchemaOptionsSymbol } from '../shared/context'
+import {
+  ProvidedSchemaOptionsProvider,
+  SchemaExpressionScopeProvider,
+  SchemaOptionsContextProvider,
+  useField,
+  useForm,
+  useProvidedSchemaOptions,
+} from '../shared/context'
 import type {
   InferArrayComponents,
   InferFieldComponents,
@@ -136,18 +141,18 @@ function applyHotReload(form: Form, prev: Schema, next: Schema, basePath: string
 function setupHotReload(props: ISchemaFieldProps) {
   if (!props.hotReload) return
 
-  const formRef = useForm()
-  const parentRef = useField()
+  const form = useForm(true)
+  const parent = useField(true)
 
   watch(
     () => props.schema,
     (next, prev) => {
-      const form = formRef.value
-      if (!form || !prev || !next) return
+      const currentForm = form.value
+      if (!currentForm || !prev || !next) return
       const basePath = props.basePath
         ? FormPath.parse(props.basePath).toString()
-        : (parentRef.value?.address?.toString() ?? '')
-      applyHotReload(form, toSchema(prev), toSchema(next), basePath, props.name)
+        : (parent.value?.address?.toString() ?? '')
+      applyHotReload(currentForm, toSchema(prev), toSchema(next), basePath, props.name)
     },
     { flush: 'pre' }
   )
@@ -159,28 +164,29 @@ function renderSchemaField(props: ISchemaFieldProps) {
   setupHotReload(props)
 
   // OptionsProvider 注入默认 components 与 scope，SchemaField 自身的 props 优先级更高
-  const providedOptionsRef = inject(SchemaOptionsProviderSymbol, undefined)
+  const providedOptions = useProvidedSchemaOptions(true)
 
   const optionsRef = computed(() => ({
-    components: { ...providedOptionsRef?.value?.components, ...props.components },
-    scope: { ...providedOptionsRef?.value?.scope, ...props.scope },
+    components: { ...providedOptions.value?.components, ...props.components },
+    scope: { ...providedOptions.value?.scope, ...props.scope },
   }))
 
   const scopeRef = computed(() => optionsRef.value.scope)
 
-  provide(SchemaOptionsSymbol, optionsRef)
-  provide(SchemaExpressionScopeSymbol, scopeRef)
-
   return () => (
-    <RecursionField
-      schema={schemaRef.value}
-      name={props.name}
-      basePath={props.basePath}
-      onlyRenderProperties={props.onlyRenderProperties}
-      onlyRenderSelf={props.onlyRenderSelf}
-      mapProperties={props.mapProperties}
-      filterProperties={props.filterProperties}
-    />
+    <SchemaOptionsContextProvider value={optionsRef.value}>
+      <SchemaExpressionScopeProvider value={scopeRef.value}>
+        <RecursionField
+          schema={schemaRef.value}
+          name={props.name}
+          basePath={props.basePath}
+          onlyRenderProperties={props.onlyRenderProperties}
+          onlyRenderSelf={props.onlyRenderSelf}
+          mapProperties={props.mapProperties}
+          filterProperties={props.filterProperties}
+        />
+      </SchemaExpressionScopeProvider>
+    </SchemaOptionsContextProvider>
   )
 }
 
@@ -240,8 +246,11 @@ export function createSchemaOptions<
     name: 'SchemaOptionsProvider',
     inheritAttrs: false,
     setup(_, { slots }) {
-      provide(SchemaOptionsProviderSymbol, providerOptionsRef)
-      return () => slots.default?.()
+      return () => (
+        <ProvidedSchemaOptionsProvider value={providerOptionsRef.value}>
+          {slots.default?.()}
+        </ProvidedSchemaOptionsProvider>
+      )
     },
   })
 

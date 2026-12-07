@@ -37,7 +37,7 @@ export function mapProps<T extends ReactComponent = ReactComponent>(...args: ISt
 
   return function (target: T): T {
     const Connected: ReactComponent = observer(props => {
-      const field = useField()
+      const field = useField(true)
       // 无字段上下文时原样透传，支持 connect 组件脱离表单单独使用
       const nextProps = field ? transform({ ...props }, field) : { ...props }
       return createElement(target, nextProps)
@@ -52,7 +52,7 @@ export function mapProps<T extends ReactComponent = ReactComponent>(...args: ISt
 export function mapReadPretty(component: ReactComponent, readPrettyProps?: Record<string, unknown>) {
   return function <T extends ReactComponent>(target: T): T {
     const Read: ReactComponent = observer(props => {
-      const field = useField()
+      const field = useField(true)
       const Current = field && !isVoidField(field) && field.pattern === 'readPretty' ? component : target
       return createElement(Current, { ...readPrettyProps, ...props })
     })

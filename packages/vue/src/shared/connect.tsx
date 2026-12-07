@@ -34,9 +34,9 @@ export function mapProps<T extends VueComponent = VueComponent>(...args: IStateM
       name: target.name ? `Connected${target.name}` : 'ConnectedComponent',
       inheritAttrs: false,
       setup(_, { attrs, slots }) {
-        const fieldRef = useField()
+        const field = useField(true)
         return () => {
-          const newAttrs = fieldRef.value ? transform({ ...attrs }, fieldRef.value) : { ...attrs }
+          const newAttrs = field.value ? transform({ ...attrs }, field.value) : { ...attrs }
           return h(target, newAttrs, slots)
         }
       },
@@ -50,7 +50,7 @@ export function mapReadPretty(component: VueComponent, readPrettyProps?: Record<
       name: target.name ? `Read${target.name}` : 'ReadComponent',
       inheritAttrs: false,
       setup(_, { attrs, slots }) {
-        const fieldRef = useField()
+        const fieldRef = useField(true)
         return () => {
           const field = fieldRef.value
           const Current = field && !isVoidField(field) && field.pattern === 'readPretty' ? component : target

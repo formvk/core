@@ -14,7 +14,7 @@ Formvk 本身不渲染任何东西。schema 只声明组件名（`component: 'In
 2. **写入**：通过 `field.onInput(event)` 写入，或使用注入的 `onChange` prop。`onChange` 既接受 DOM 事件也接受原始值，受控输入组件可以直接调用；非 DOM 更新则调用 `field.setValue(value)`。
 3. **展示反馈**：使用 `field.selfErrors`、`field.validateStatus`、`field.required`、`field.title` 与 `field.description`。
 
-在 React 中 Hook 返回的是裸值 —— 不需要解包 `.value`，而在字段子树之外 `useField()` 返回 `undefined`。
+在 React 中 Hook 返回的是裸值 —— 不需要解包 `.value`。字段子树之外 `useField()` 会抛错；组件需要脱离字段上下文使用时，改用 `useField(true)` 读取 `undefined`。
 
 ## 注册组件
 
@@ -182,7 +182,7 @@ schema 用 `enum` 声明字段的选项列表。运行时它存放在 `field.dat
 
 ## 常见问题
 
-- 在 `SchemaField` / `RecursionField` 子树之外，**`useField()` 返回 `undefined`** —— 组件必须由 schema 引用，而不是直接挂载。
+- 在 `SchemaField` / `RecursionField` 子树之外，**`useField()` 会抛错** —— 组件必须由 schema 引用，而不是直接挂载；确实需要容错时用 `useField(true)`。
 - 向 `onInput` 传入原始值时**取值不会更新**；请改用 `field.setValue(value)`，或以原始值调用注入的 `onChange(value)`。
 - **组件读取了状态却不重新渲染** —— 缺少来自 `@formvk/reactive-react` 的 `observer` 包裹。
 - **具名插槽 props 落到原生元素上** —— 带 `slot: 'header'` 的子节点会以普通 `header` prop（一个 React 节点）传入，而不是放在 `slots` 映射里。应显式解构插槽 props，不要把整个 props 对象展开到原生标签上。

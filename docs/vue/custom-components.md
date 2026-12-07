@@ -14,7 +14,7 @@ Formvk 本身不渲染任何东西。schema 只声明组件名（`component: 'In
 2. **写入**：通过 `field.onInput(event)` 写入。它接受原生 DOM 事件，更新取值并执行输入触发的校验。非 DOM 更新（例如 Select 直接抛出原始值）则改用 `field.setValue(value)`。
 3. **展示反馈**：使用 `field.selfErrors`、`field.validateStatus`、`field.required`、`field.title` 与 `field.description`。
 
-在 Vue 中 `useField()` 返回 ref：在 `<script setup>` 里通过 `.value` 读取，模板中会自动解包。
+在 Vue 中 `useField()` 返回 `ComputedRef`：在 `<script setup>` 里通过 `.value` 读取，模板中会自动解包。字段子树之外会抛错；组件需要脱离字段上下文使用时，改用 `useField(true)`。
 
 ### 用 `v-model` 接收字段值
 
@@ -120,7 +120,7 @@ schema 用 `enum` 声明字段的选项列表。运行时它存放在 `field.dat
 
 ## 常见问题
 
-- 在 `SchemaField` / `RecursionField` 子树之外，**`useField()` 返回 `null`** —— 组件必须由 schema 引用，而不是直接挂载。
+- 在 `SchemaField` / `RecursionField` 子树之外，**`useField()` 会抛错** —— 组件必须由 schema 引用，而不是直接挂载；确实需要容错时用 `useField(true)`。
 - 向 `onInput` 抛出原始值时**取值不会更新**；非事件载荷请使用 `field.setValue(value)`。
 - 不传组件 map 时 **props 没有类型**；`f.Input` 这类动态构造器也不再作为有类型的符号存在。
 - **pattern 标记**（`disabled`、`readOnly`、`readPretty`）会从表单与父字段继承，因此组件应从字段模型读取，而不是硬编码。

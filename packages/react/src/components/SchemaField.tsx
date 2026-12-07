@@ -2,12 +2,17 @@ import type { Form } from '@formvk/core'
 import { createFragment, Schema } from '@formvk/schema'
 import type { AnyComponent, ISchema, SchemaKey } from '@formvk/schema'
 import { FormPath, isValid } from '@formvk/shared'
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { useField } from '../hooks/useField'
-import { useForm } from '../hooks/useForm'
-import { SchemaExpressionScopeContext, SchemaOptionsContext, SchemaOptionsProviderContext } from '../shared/context'
+import {
+  ProvidedSchemaOptionsProvider,
+  SchemaExpressionScopeProvider,
+  SchemaOptionsContextProvider,
+  useField,
+  useForm,
+  useProvidedSchemaOptions,
+} from '../shared/context'
 import type {
   InferArrayComponents,
   InferFieldComponents,
@@ -97,11 +102,11 @@ function applyHotReload(form: Form, prev: Schema, next: Schema, basePath: string
 }
 
 export function SchemaField(props: ISchemaFieldProps) {
-  const form = useForm()
-  const parent = useField()
+  const form = useForm(true)
+  const parent = useField(true)
 
   // OptionsProvider 注入默认 components 与 scope，SchemaField 自身的 props 优先级更高
-  const providedOptions = useContext(SchemaOptionsProviderContext)
+  const providedOptions = useProvidedSchemaOptions(true)
 
   const fieldSchema = useMemo(() => toSchema(props.schema), [props.schema])
 
@@ -130,8 +135,8 @@ export function SchemaField(props: ISchemaFieldProps) {
   }, [props.hotReload, form, fieldSchema, basePath, props.name])
 
   return (
-    <SchemaOptionsContext.Provider value={options}>
-      <SchemaExpressionScopeContext.Provider value={options.scope}>
+    <SchemaOptionsContextProvider value={options}>
+      <SchemaExpressionScopeProvider value={options.scope}>
         <RecursionField
           key={reloadVersion}
           schema={fieldSchema}
@@ -142,8 +147,8 @@ export function SchemaField(props: ISchemaFieldProps) {
           mapProperties={props.mapProperties}
           filterProperties={props.filterProperties}
         />
-      </SchemaExpressionScopeContext.Provider>
-    </SchemaOptionsContext.Provider>
+      </SchemaExpressionScopeProvider>
+    </SchemaOptionsContextProvider>
   )
 }
 
@@ -193,7 +198,7 @@ export function createSchemaOptions<
   }
 
   const OptionsProvider = ({ children }: { children?: ReactNode }) => (
-    <SchemaOptionsProviderContext.Provider value={options}>{children}</SchemaOptionsProviderContext.Provider>
+    <ProvidedSchemaOptionsProvider value={options}>{children}</ProvidedSchemaOptionsProvider>
   )
   OptionsProvider.displayName = 'SchemaOptionsProvider'
 

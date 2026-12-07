@@ -1,9 +1,13 @@
 import type { GeneralField } from '@formvk/core'
-import { inject, ref } from 'vue'
-import type { Ref } from 'vue'
+import type { ComputedRef } from 'vue'
 
-import { FieldSymbol } from '../shared/context'
+import { useField as useFieldBase } from '../shared/context'
+import type { GetterHook } from '../shared/createGetterHook'
 
-export function useField<T = GeneralField>(): Ref<T> {
-  return inject(FieldSymbol, ref()) as Ref<T>
+/** 保留 `useField<T>()` 的字段类型收窄能力，其余读取方式与 GetterHook 一致。 */
+export interface FieldGetterHook extends GetterHook<GeneralField> {
+  <T extends GeneralField = GeneralField>(): ComputedRef<T>
+  <T extends GeneralField>(safe: true): ComputedRef<T | undefined>
 }
+
+export const useField = useFieldBase as FieldGetterHook

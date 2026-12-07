@@ -1,13 +1,13 @@
+/** @jsxImportSource vue */
 import type { GeneralField } from '@formvk/core'
 import { Schema } from '@formvk/schema'
 import type { ISchema } from '@formvk/schema'
 import { isFn, isValid, lazyMerge } from '@formvk/shared'
-import { computed, defineComponent, h, inject, markRaw, provide, ref, shallowRef, watch } from 'vue'
-import type { Ref, VNode } from 'vue'
+import { computed, defineComponent, h, markRaw, shallowRef, watch } from 'vue'
+import type { VNode } from 'vue'
 
-import { useField } from '../hooks/useField'
-import { SchemaExpressionScopeSymbol, SchemaOptionsSymbol, SchemaSymbol } from '../shared/context'
-import type { ISchemaFieldRuntimeOptions, ISchemaFilter, ISchemaMapper } from '../types'
+import { SchemaContextProvider, useExpressionScope, useField, useSchemaOptions } from '../shared/context'
+import type { ISchemaFilter, ISchemaMapper } from '../types'
 import { ReactiveField } from './ReactiveField'
 
 type SlotFn = (props?: Record<string, unknown>) => VNode[]
@@ -43,9 +43,9 @@ export const RecursionField = defineComponent({
     filterProperties: {},
   },
   setup(props) {
-    const parentRef = useField()
-    const optionsRef = inject(SchemaOptionsSymbol, ref({})) as Ref<ISchemaFieldRuntimeOptions>
-    const scopeRef = inject(SchemaExpressionScopeSymbol, ref({}))
+    const parent = useField(true)
+    const options = useSchemaOptions(true)
+    const scope = useExpressionScope(true)
 
     const fieldSchemaRef = computed(() => {
       const schema = props.schema
@@ -53,17 +53,17 @@ export const RecursionField = defineComponent({
     })
 
     function getPropsFromSchema(schema: Schema) {
-      const options = optionsRef.value
+      const currentOptions = options.value ?? {}
       return schema.toFieldProps({
-        ...options,
+        ...currentOptions,
         get scope() {
-          return lazyMerge(options.scope ?? {}, scopeRef.value)
+          return lazyMerge(currentOptions.scope ?? {}, scope.value ?? {})
         },
       })
     }
 
     const fieldPropsRef = shallowRef(getPropsFromSchema(fieldSchemaRef.value))
-    watch([fieldSchemaRef, optionsRef], () => {
+    watch([fieldSchemaRef, options], () => {
       fieldPropsRef.value = getPropsFromSchema(fieldSchemaRef.value)
     })
 
@@ -78,10 +78,10 @@ export const RecursionField = defineComponent({
       if (props.onlyRenderProperties) {
         return normalizeBasePath(
           props.basePath ??
-            (isValid(props.name) ? (parentRef.value?.address ?? '').concat(props.name) : parentRef.value?.address)
+            (isValid(props.name) ? (parent.value?.address ?? '').concat(String(props.name)) : parent.value?.address)
         )
       }
-      return normalizeBasePath(props.basePath ?? parentRef.value?.address)
+      return normalizeBasePath(props.basePath ?? parent.value?.address)
     }
 
     // fieldProps 是创建字段的关键数据，引用必须稳定：
@@ -92,8 +92,6 @@ export const RecursionField = defineComponent({
       name: props.name,
       basePath: getBasePath(),
     }))
-
-    provide(SchemaSymbol, fieldSchemaRef)
 
     return () => {
       const schema = fieldSchemaRef.value
@@ -145,35 +143,30 @@ export const RecursionField = defineComponent({
         return slots
       }
 
-      if (!isValid(props.name)) {
-        return resolveEmptySlot(generateSlotsByProperties())
-      }
-
       const commonFieldProps = commonFieldPropsRef.value
+      let content: VNode | VNode[] | null
 
-      if (schema.type === 'object') {
-        if (props.onlyRenderProperties) return resolveEmptySlot(generateSlotsByProperties())
-        return h(
-          ReactiveField,
-          { fieldType: 'ObjectField', fieldProps: commonFieldProps },
-          generateSlotsByProperties(true)
-        )
+      if (!isValid(props.name)) {
+        content = resolveEmptySlot(generateSlotsByProperties())
+      } else if (schema.type === 'object') {
+        content = props.onlyRenderProperties
+          ? resolveEmptySlot(generateSlotsByProperties())
+          : h(
+              ReactiveField,
+              { fieldType: 'ObjectField', fieldProps: commonFieldProps },
+              generateSlotsByProperties(true)
+            )
+      } else if (schema.type === 'array') {
+        content = h(ReactiveField, { fieldType: 'ArrayField', fieldProps: commonFieldProps })
+      } else if (schema.type === 'void') {
+        content = props.onlyRenderProperties
+          ? resolveEmptySlot(generateSlotsByProperties())
+          : h(ReactiveField, { fieldType: 'VoidField', fieldProps: commonFieldProps }, generateSlotsByProperties(true))
+      } else {
+        content = h(ReactiveField, { fieldType: 'Field', fieldProps: commonFieldProps })
       }
 
-      if (schema.type === 'array') {
-        return h(ReactiveField, { fieldType: 'ArrayField', fieldProps: commonFieldProps })
-      }
-
-      if (schema.type === 'void') {
-        if (props.onlyRenderProperties) return resolveEmptySlot(generateSlotsByProperties())
-        return h(
-          ReactiveField,
-          { fieldType: 'VoidField', fieldProps: commonFieldProps },
-          generateSlotsByProperties(true)
-        )
-      }
-
-      return h(ReactiveField, { fieldType: 'Field', fieldProps: commonFieldProps })
+      return <SchemaContextProvider value={schema}>{content}</SchemaContextProvider>
     }
   },
 })

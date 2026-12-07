@@ -13,23 +13,54 @@ import {
   useFormEffects,
   useParentForm,
 } from '..'
-import { FieldContext, FormContext } from '../shared/context'
+import { FieldContextProvider, FormContextProvider } from '../shared/context'
 import { Input, mountWithForm } from './shared'
 
 afterEach(cleanup)
 
 describe('hooks', () => {
-  test('无 Provider 时 useForm / useField / useFieldSchema 返回 undefined 且不报错', () => {
+  test('无 Provider 时安全模式读取均返回 undefined 且不报错', () => {
     function EmptyProbe() {
-      const form = useForm()
-      const field = useField()
-      const schema = useFieldSchema()
-      const empty = form === undefined && field === undefined && schema === undefined
+      const form = useForm(true)
+      const field = useField(true)
+      const schema = useFieldSchema(true)
+      const values = useForm('values', true)
+      const name = useField(state => state.address, true)
+      const empty =
+        form === undefined && field === undefined && schema === undefined && values === undefined && name === undefined
       return <div className="empty-probe">{empty ? 'undefined-undefined-undefined' : 'defined'}</div>
     }
 
     const view = render(<EmptyProbe />)
     expect(view.container.querySelector('.empty-probe')!.textContent).toBe('undefined-undefined-undefined')
+  })
+
+  test('无 Provider 时非安全模式读取直接抛错', () => {
+    function UnsafeFormProbe() {
+      useForm()
+      return null
+    }
+    function UnsafeFieldProbe() {
+      useField()
+      return null
+    }
+
+    expect(() => render(<UnsafeFormProbe />)).toThrow('[formvk] Form context is not available')
+    expect(() => render(<UnsafeFieldProbe />)).toThrow('[formvk] Field context is not available')
+  })
+
+  test('GetterHook 支持 key 与 selector 读取', () => {
+    const form = createForm({ values: { name: 'Ada' } })
+
+    function GetterProbe() {
+      const values = useForm('values')
+      const name = useForm(state => String(state.values.name))
+      return <div className="getter-probe">{`${String(values.name)}:${name}`}</div>
+    }
+
+    const view = mountWithForm(form, <GetterProbe />)
+
+    expect(view.container.querySelector('.getter-probe')!.textContent).toBe('Ada:Ada')
   })
 
   test('useFieldSchema 在 RecursionField 内拿到当前节点 schema', () => {
@@ -133,20 +164,20 @@ describe('hooks', () => {
     }
 
     const view = render(
-      <FormContext.Provider value={form}>
-        <FieldContext.Provider value={objectField}>
+      <FormContextProvider value={form}>
+        <FieldContextProvider value={objectField}>
           <ParentProbe />
-        </FieldContext.Provider>
-      </FormContext.Provider>
+        </FieldContextProvider>
+      </FormContextProvider>
     )
     expect(view.container.querySelector('.parent-probe')!.textContent).toBe('ObjectField')
 
     view.rerender(
-      <FormContext.Provider value={form}>
-        <FieldContext.Provider value={plainField}>
+      <FormContextProvider value={form}>
+        <FieldContextProvider value={plainField}>
           <ParentProbe />
-        </FieldContext.Provider>
-      </FormContext.Provider>
+        </FieldContextProvider>
+      </FormContextProvider>
     )
     expect(view.container.querySelector('.parent-probe')!.textContent).toBe('Form')
   })

@@ -8,7 +8,7 @@ const form = useForm()
 
 <template>
   <div class="toolbar">
-    <button type="button" :disabled="form?.submitting" @click="form?.submit()">Create team</button>
-    <button type="button" @click="form?.validate('members.*.email')">Validate invites only</button>
+    <button type="button" :disabled="form.submitting" @click="form.submit()">Create team</button>
+    <button type="button" @click="form.validate('members.*.email')">Validate invites only</button>
   </div>
 </template>

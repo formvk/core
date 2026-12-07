@@ -46,7 +46,7 @@ Common form methods:
 | ------ | ------ | -------------------------------------- |
 | `form` | `Form` | The form model provided to descendants |
 
-Provides the form through Vue `provide` / `inject` and cleans up stale field / schema injections from parent scopes.
+Provides the form through nested providers and resets the field / schema / scope / options contexts, so nested `FormProvider` trees never leak injections.
 
 ### `FormConsumer`
 

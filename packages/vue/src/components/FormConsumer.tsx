@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import { defineComponent } from 'vue'
 
-import { useForm } from '../hooks/useForm'
+import { useForm } from '../shared/context'
 import type { IFormConsumerSlotProps } from '../types'
 
 export const FormConsumer = defineComponent({
@@ -11,7 +11,7 @@ export const FormConsumer = defineComponent({
     default: IFormConsumerSlotProps
   }>,
   setup(_, { slots }) {
-    const formRef = useForm()
-    return () => slots.default?.({ form: formRef.value }) ?? null
+    const form = useForm()
+    return () => slots.default?.({ form: form.value }) ?? null
   },
 })

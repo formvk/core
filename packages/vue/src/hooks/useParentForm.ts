@@ -6,11 +6,11 @@ import type { ComputedRef } from 'vue'
 import { useField } from './useField'
 import { useForm } from './useForm'
 
-export function useParentForm(): ComputedRef<Form | ObjectField> {
-  const field = useField()
-  const form = useForm()
+export function useParentForm(): ComputedRef<Form | ObjectField | undefined> {
+  const field = useField(true)
+  const form = useForm(true)
 
-  function findObjectParent(target?: GeneralField): Form | ObjectField {
+  function findObjectParent(target?: GeneralField): Form | ObjectField | undefined {
     if (!target) return form.value
     if (isObjectField(target)) return target
     return findObjectParent(target.parent)

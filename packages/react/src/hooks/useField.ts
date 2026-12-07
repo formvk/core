@@ -1,8 +1,12 @@
 import type { GeneralField } from '@formvk/core'
-import { useContext } from 'react'
 
-import { FieldContext } from '../shared/context'
+import { useField as useFieldBase } from '../shared/context'
+import type { GetterHook } from '../shared/createGetterHook'
 
-export function useField<T = GeneralField>(): T | undefined {
-  return useContext(FieldContext) as T | undefined
+/** 保留 `useField<T>()` 的字段类型收窄能力，其余读取方式与 GetterHook 一致。 */
+export interface FieldGetterHook extends GetterHook<GeneralField> {
+  <T extends GeneralField = GeneralField>(): T
+  <T extends GeneralField>(safe: true): T | undefined
 }
+
+export const useField = useFieldBase as FieldGetterHook

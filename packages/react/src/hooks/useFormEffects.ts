@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import { useForm } from './useForm'
 
 export function useFormEffects(effects?: (form: Form) => void): void {
-  const form = useForm()
+  const form = useForm(true)
   // effects 是挂载期工厂：用 ref 持有最新引用，
   // 内联箭头函数不再导致每次渲染都 removeEffects + addEffects
   const effectsRef = useRef(effects)

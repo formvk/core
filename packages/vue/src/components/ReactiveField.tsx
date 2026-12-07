@@ -1,28 +1,14 @@
+/** @jsxImportSource vue */
 import { isVoidField } from '@formvk/core'
 import type { GeneralField } from '@formvk/core'
 import { toJS } from '@formvk/reactive'
 import { FormPath, each, isFn, isStr } from '@formvk/shared'
-import {
-  Fragment,
-  computed,
-  defineComponent,
-  h,
-  inject,
-  isVNode,
-  provide,
-  ref,
-  shallowRef,
-  vModelDynamic,
-  watch,
-  withDirectives,
-} from 'vue'
+import { Fragment, computed, defineComponent, h, isVNode, shallowRef, vModelDynamic, watch, withDirectives } from 'vue'
 import type { Directive, Ref, Slots, VNode } from 'vue'
 
 import { useAttach } from '../hooks/useAttach'
-import { useField } from '../hooks/useField'
-import { useForm } from '../hooks/useForm'
-import { FieldSymbol, SchemaOptionsSymbol } from '../shared/context'
-import type { IReactiveFieldProps, ISchemaFieldRuntimeOptions, VueComponent } from '../types'
+import { FieldContextProvider, useField, useForm, useSchemaOptions } from '../shared/context'
+import type { IReactiveFieldProps, VueComponent } from '../types'
 import { getRawComponent } from '../utils/getRawComponent'
 
 type SlotFn = (props?: Record<string, unknown>) => VNode[]
@@ -139,9 +125,9 @@ export const ReactiveField = defineComponent({
     },
   },
   setup(props, { slots }) {
-    const formRef = useForm()
-    const parentRef = useField()
-    const optionsRef = inject(SchemaOptionsSymbol, ref({})) as Ref<ISchemaFieldRuntimeOptions>
+    const form = useForm(true)
+    const parent = useField(true)
+    const options = useSchemaOptions(true)
 
     function getFieldProps() {
       return ((props as IReactiveFieldProps).fieldProps ?? {}) as NonNullable<IReactiveFieldProps['fieldProps']>
@@ -150,26 +136,26 @@ export const ReactiveField = defineComponent({
     function createField(): GeneralField {
       const fieldType = (props as IReactiveFieldProps).fieldType ?? 'Field'
       const fieldProps = getFieldProps()
-      const form = formRef.value
+      const currentForm = form.value
       const nextProps = {
         ...fieldProps,
-        basePath: fieldProps.basePath ?? parentRef.value?.address,
+        basePath: fieldProps.basePath ?? parent.value?.address,
       }
-      if (!form) return undefined as unknown as GeneralField
+      if (!currentForm) return undefined as unknown as GeneralField
       const created =
         fieldType === 'ObjectField'
-          ? form.createObjectField(nextProps)
+          ? currentForm.createObjectField(nextProps)
           : fieldType === 'ArrayField'
-            ? form.createArrayField(nextProps)
+            ? currentForm.createArrayField(nextProps)
             : fieldType === 'VoidField'
-              ? form.createVoidField(nextProps)
-              : form.createField(nextProps)
+              ? currentForm.createVoidField(nextProps)
+              : currentForm.createField(nextProps)
       return created as GeneralField
     }
 
     function resolveFieldAddress() {
       const fieldProps = getFieldProps()
-      return FormPath.parse(fieldProps.basePath ?? parentRef.value?.address)
+      return FormPath.parse(fieldProps.basePath ?? parent.value?.address)
         .concat(fieldProps.name)
         .toString()
     }
@@ -186,7 +172,7 @@ export const ReactiveField = defineComponent({
     // fields 是浅响应式的地址表：数组迁移会把同一地址上的字段换成另一个实例（字段实例随行移动，被删行销毁）。
     // 这里只负责兜底重建；实例替换不再回写 fieldRef，由下方派生 computed 在渲染期直接读取。
     watch(
-      () => formRef.value?.fields[addressRef.value],
+      () => form.value?.fields[addressRef.value],
       next => {
         if (!next) fieldRef.value = createField()
       },
@@ -195,9 +181,8 @@ export const ReactiveField = defineComponent({
     // 渲染与生命周期使用派生实例：读地址表会让渲染 effect 自然订阅该地址键，
     // 实例被替换时第一趟渲染就拿到新实例，省掉 post watcher 纠正的第二趟。
     // 地址上没有实例时才回退到 fieldRef（创建字段有副作用，不能放进 computed）。
-    const currentFieldRef = computed(() => formRef.value?.fields[addressRef.value] ?? fieldRef.value)
+    const currentFieldRef = computed(() => form.value?.fields[addressRef.value] ?? fieldRef.value)
     useAttach(currentFieldRef)
-    provide(FieldSymbol, currentFieldRef)
 
     // v-model 的读写统一收口在 setup 层，渲染函数只负责把当前 schema 声明的
     // update:modelValue 处理器记录下来，供 setter 写回字段后继续调用。
@@ -217,15 +202,18 @@ export const ReactiveField = defineComponent({
 
     return () => {
       const field = currentFieldRef.value
-      const options = optionsRef.value
-      if (!field) return slots.default?.()
-      if (field.display !== 'visible') return null
+      const currentOptions = options.value
+      const withField = (content: VNode | VNode[] | null) => (
+        <FieldContextProvider value={field}>{content}</FieldContextProvider>
+      )
+      if (!field) return withField(slots.default?.() ?? null)
+      if (field.display !== 'visible') return withField(null)
 
       const mergedSlots = mergeSlots(field, slots, field.content)
 
       function renderDecorator(children: VNode | VNode[] | null) {
         if (!field.decoratorType) return wrapFragment(children)
-        const Decorator = getRawComponent(options?.components, field.decoratorType)
+        const Decorator = getRawComponent(currentOptions?.components, field.decoratorType)
         const { props: decoratorProps, events } = normalizeProps(getConfiguredProps(field.decorator))
         return h(
           Decorator as VueComponent,
@@ -237,7 +225,7 @@ export const ReactiveField = defineComponent({
       function renderComponent() {
         if (!field.componentType) return mergedSlots.default?.() ?? null
 
-        const Component = getRawComponent(options?.components, field.componentType)
+        const Component = getRawComponent(currentOptions?.components, field.componentType)
         const { props: originProps, events } = normalizeProps(getConfiguredProps(field.component))
         // Vue 侧统一使用 v-model 契约：modelValue + update:modelValue
         const originFocus = events.focus as ((...args: unknown[]) => void) | undefined
@@ -316,7 +304,7 @@ export const ReactiveField = defineComponent({
         )
       }
 
-      return renderDecorator(renderComponent())
+      return withField(renderDecorator(renderComponent()))
     }
   },
 })

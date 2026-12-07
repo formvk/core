@@ -1,7 +1,7 @@
 import type { GeneralField } from '@formvk/core'
 import { onFieldValueChange } from '@formvk/core'
 import { mount } from '@vue/test-utils'
-import { defineComponent, nextTick, provide, shallowRef } from 'vue'
+import { defineComponent, nextTick, shallowRef } from 'vue'
 import type { Ref } from 'vue'
 
 import {
@@ -15,19 +15,26 @@ import {
   useFormEffects,
   useParentForm,
 } from '..'
-import { FieldSymbol, FormSymbol } from '../shared/context'
+import { FieldContextProvider, FormContextProvider } from '../shared/context'
 import { Input, mountWithForm } from './shared'
 
 describe('hooks', () => {
-  test('无 Provider 时 useForm / useField / useFieldSchema 返回空 ref 且不报错', () => {
+  test('无 Provider 时安全模式读取均返回 undefined 且不报错', () => {
     const Probe = defineComponent({
       name: 'EmptyProbe',
       setup() {
-        const form = useForm()
-        const field = useField()
-        const schema = useFieldSchema()
+        const form = useForm(true)
+        const field = useField(true)
+        const schema = useFieldSchema(true)
+        const values = useForm('values', true)
+        const address = useField(state => state.address, true)
         return () => {
-          const empty = form.value === undefined && field.value === undefined && schema.value === undefined
+          const empty =
+            form.value === undefined &&
+            field.value === undefined &&
+            schema.value === undefined &&
+            values.value === undefined &&
+            address.value === undefined
           return <div class="empty-probe">{empty ? 'undefined-undefined-undefined' : 'defined'}</div>
         }
       },
@@ -35,6 +42,47 @@ describe('hooks', () => {
 
     const wrapper = mount(Probe)
     expect(wrapper.find('.empty-probe').text()).toBe('undefined-undefined-undefined')
+  })
+
+  test('无 Provider 时非安全模式读取抛错', () => {
+    const UnsafeProbe = defineComponent({
+      setup() {
+        const form = useForm()
+        return () => <div>{String(form.value.submitting)}</div>
+      },
+    })
+
+    expect(() => mount(UnsafeProbe)).toThrow('[formvk] Form context is not available')
+  })
+
+  test('GetterHook 支持 key / selector，Provider 值替换后同步更新', async () => {
+    const formRef = shallowRef(createForm({ values: { name: 'Ada' } }))
+
+    const GetterProbe = defineComponent({
+      setup() {
+        const values = useForm('values')
+        const name = useForm(state => String(state.values.name))
+        return () => <div class="getter-probe">{`${String(values.value.name)}:${name.value}`}</div>
+      },
+    })
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () => (
+            <FormContextProvider value={formRef.value}>
+              <GetterProbe />
+            </FormContextProvider>
+          )
+        },
+      })
+    )
+
+    expect(wrapper.find('.getter-probe').text()).toBe('Ada:Ada')
+
+    formRef.value = createForm({ values: { name: 'Bob' } })
+    await nextTick()
+    expect(wrapper.find('.getter-probe').text()).toBe('Bob:Bob')
   })
 
   test('useFieldSchema 在 RecursionField 内拿到当前节点 schema', () => {
@@ -156,9 +204,13 @@ describe('hooks', () => {
     const wrapper = mount(
       defineComponent({
         setup() {
-          provide(FormSymbol, shallowRef(form))
-          provide(FieldSymbol, fieldRef as Ref<GeneralField>)
-          return () => <ParentProbe />
+          return () => (
+            <FormContextProvider value={form}>
+              <FieldContextProvider value={fieldRef.value}>
+                <ParentProbe />
+              </FieldContextProvider>
+            </FormContextProvider>
+          )
         },
       })
     )

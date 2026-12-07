@@ -112,7 +112,9 @@ export class Schema implements ISchema {
    * 返回类型通过 `StripExpression` 递归去掉表达式分支。
    */
   get = <K extends keyof ISchema>(key: K): StripExpression<ISchema[K]> => {
-    return getSchemaValue(this[key]) as StripExpression<ISchema[K]>
+    // 索引到 ISchema 而非 this：ISchema 可被声明合并扩展（如 docs 的自定义字段演示），
+    // 类实例本身不会同步声明这些扩展字段。
+    return getSchemaValue((this as ISchema)[key]) as StripExpression<ISchema[K]>
   }
 
   addProperty = (key: SchemaKey, schema: ISchema) => {

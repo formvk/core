@@ -46,7 +46,7 @@ function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 | ------ | ------ | -------------------- |
 | `form` | `Form` | 提供给后代的表单模型 |
 
-它通过 Vue 的 `provide` / `inject` 提供表单，并清理父级作用域遗留的字段 / schema 注入。
+它通过嵌套的 Provider 注入表单，并把字段 / schema / scope / options 上下文重置为空，嵌套的 `FormProvider` 树不会串层。
 
 ### `FormConsumer`
 

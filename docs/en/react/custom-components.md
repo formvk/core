@@ -14,7 +14,7 @@ Three things make a component work as a field control:
 2. **Write** through `field.onInput(event)`, or use the injected `onChange` prop. `onChange` accepts either a DOM event or a raw value, so a controlled input can call it directly; for non-DOM updates call `field.setValue(value)`.
 3. **Display feedback** with `field.selfErrors`, `field.validateStatus`, `field.required`, `field.title` and `field.description`.
 
-Hooks return bare values in React — there is no `.value` to unwrap, and `useField()` is `undefined` outside a field subtree.
+Hooks return bare values in React — there is no `.value` to unwrap. `useField()` throws outside a field subtree; use `useField(true)` when a component must tolerate missing field context.
 
 ## Register the component
 
@@ -182,7 +182,7 @@ The field is an `ArrayField`, so `push`, `pop`, `insert`, `remove`, `move`, `mov
 
 ## Common pitfalls
 
-- **`useField()` returns `undefined`** outside a `SchemaField` / `RecursionField` subtree — the component must be referenced from a schema, not mounted directly.
+- **`useField()` throws** outside a `SchemaField` / `RecursionField` subtree — the component must be referenced from a schema, not mounted directly. Use `useField(true)` when absence must be tolerated.
 - **Values do not update** when emitting raw values into `onInput`; use `field.setValue(value)`, or call the injected `onChange(value)` with a raw value.
 - **A component reads state but never re-renders** — it is missing the `observer` wrapper from `@formvk/reactive-react`.
 - **Named slot props land on native elements** — child nodes with `slot: 'header'` arrive as a regular `header` prop (a React node), not inside a `slots` map. Destructure slot props explicitly instead of spreading the whole props object onto a native tag.

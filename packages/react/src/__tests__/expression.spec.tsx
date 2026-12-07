@@ -99,14 +99,20 @@ describe('ExpressionScope', () => {
     expect(view.container.querySelector('[data-testid="scope"]')!.textContent).toBe('inner')
   })
 
-  test('useExpressionScope 在作用域外返回空对象', () => {
-    function ScopeReader() {
-      const scope = useExpressionScope()
-      return <span data-testid="scope">{String(Object.keys(scope).length)}</span>
+  test('useExpressionScope 在作用域外非安全读取抛错，安全读取返回 undefined', () => {
+    function UnsafeScopeReader() {
+      useExpressionScope()
+      return null
+    }
+    expect(() => render(<UnsafeScopeReader />)).toThrow('[formvk] ExpressionScope context is not available')
+
+    function SafeScopeReader() {
+      const scope = useExpressionScope(true)
+      return <span data-testid="scope">{String(scope === undefined)}</span>
     }
 
-    const view = render(<ScopeReader />)
+    const view = render(<SafeScopeReader />)
 
-    expect(view.container.querySelector('[data-testid="scope"]')!.textContent).toBe('0')
+    expect(view.container.querySelector('[data-testid="scope"]')!.textContent).toBe('true')
   })
 })

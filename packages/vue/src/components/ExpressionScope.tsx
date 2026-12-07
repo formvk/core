@@ -1,17 +1,21 @@
+/** @jsxImportSource vue */
 import { lazyMerge } from '@formvk/shared'
-import { computed, defineComponent, inject, provide, ref } from 'vue'
+import { computed, defineComponent } from 'vue'
 
-import { SchemaExpressionScopeSymbol } from '../shared/context'
+import { SchemaExpressionScopeProvider, useExpressionScope } from '../shared/context'
 
 export const ExpressionScope = defineComponent({
   name: 'ExpressionScope',
   inheritAttrs: false,
   props: ['value'],
   setup(props, { slots }) {
-    const scopeRef = inject(SchemaExpressionScopeSymbol, ref({}))
-    const expressionScopeRef = computed(() => lazyMerge(scopeRef.value, props.value))
-    provide(SchemaExpressionScopeSymbol, expressionScopeRef)
+    const parentScope = useExpressionScope(true)
+    const expressionScopeRef = computed(() => lazyMerge(parentScope.value ?? {}, props.value))
 
-    return () => slots.default?.()
+    return () => (
+      <SchemaExpressionScopeProvider value={expressionScopeRef.value}>
+        {slots.default?.()}
+      </SchemaExpressionScopeProvider>
+    )
   },
 })

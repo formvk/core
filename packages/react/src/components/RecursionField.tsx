@@ -1,10 +1,9 @@
 import { Schema } from '@formvk/schema'
 import { isFn, isValid, lazyMerge, FormPath } from '@formvk/shared'
-import { createElement, useContext, useMemo } from 'react'
+import { createElement, useMemo } from 'react'
 import type { ReactNode } from 'react'
 
-import { useField } from '../hooks/useField'
-import { SchemaContext, SchemaExpressionScopeContext, SchemaOptionsContext } from '../shared/context'
+import { SchemaContextProvider, useExpressionScope, useField, useSchemaOptions } from '../shared/context'
 import type { IRecursionFieldProps, ISchemaFieldRuntimeOptions, ISchemaFilter, ISchemaMapper } from '../types'
 import { toArray } from '../utils/slots'
 import type { SlotMap } from '../utils/slots'
@@ -22,9 +21,9 @@ function resolveEmptySlot(slots: SlotMap) {
 }
 
 export function RecursionField(props: IRecursionFieldProps) {
-  const parent = useField()
-  const options = useContext(SchemaOptionsContext) ?? EMPTY_OPTIONS
-  const scope = useContext(SchemaExpressionScopeContext)
+  const parent = useField(true)
+  const options = useSchemaOptions(true) ?? EMPTY_OPTIONS
+  const scope = useExpressionScope(true)
 
   // React 无响应式代理包裹，Schema 实例直接缓存即可（对应 Vue 侧去掉 markRaw）
   const fieldSchema = useMemo(
@@ -104,7 +103,7 @@ export function RecursionField(props: IRecursionFieldProps) {
   }
 
   const withSchema = (content: ReactNode) => (
-    <SchemaContext.Provider value={fieldSchema}>{content}</SchemaContext.Provider>
+    <SchemaContextProvider value={fieldSchema}>{content}</SchemaContextProvider>
   )
 
   if (!isValid(props.name)) {

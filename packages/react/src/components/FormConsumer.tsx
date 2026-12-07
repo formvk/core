@@ -1,4 +1,3 @@
-import type { Form } from '@formvk/core'
 import { observer } from '@formvk/reactive-react'
 import type { ReactNode } from 'react'
 
@@ -14,7 +13,7 @@ export const FormConsumer = observer((props: IFormConsumerProps) => {
   const form = useForm()
   const { children } = props
   if (typeof children !== 'function') return null
-  return children({ form: form as Form })
+  return children({ form })
 })
 
 FormConsumer.displayName = 'FormConsumer'

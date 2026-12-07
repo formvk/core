@@ -5,8 +5,8 @@ import { useField } from './useField'
 import { useForm } from './useForm'
 
 export function useParentForm(): Form | ObjectField | undefined {
-  const field = useField()
-  const form = useForm()
+  const field = useField(true)
+  const form = useForm(true)
 
   function findObjectParent(target?: GeneralField): Form | ObjectField | undefined {
     if (!target) return form

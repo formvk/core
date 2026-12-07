@@ -14,7 +14,7 @@ Three things make a component work as a field control:
 2. **Write** through `field.onInput(event)`. It accepts the native DOM event, updates the value and runs input-triggered validation. For non-DOM updates (for example a Select emitting a raw value), call `field.setValue(value)` instead.
 3. **Display feedback** with `field.selfErrors`, `field.validateStatus`, `field.required`, `field.title` and `field.description`.
 
-In Vue `useField()` returns a ref: read it through `.value` in `<script setup>`, while templates unwrap it automatically.
+In Vue `useField()` returns a `ComputedRef`: read it through `.value` in `<script setup>`, while templates unwrap it automatically. It throws outside a field subtree; use `useField(true)` when a component must tolerate missing field context.
 
 ### Receive the value with `v-model`
 
@@ -120,7 +120,7 @@ The field is an `ArrayField`, so `push`, `pop`, `insert`, `remove`, `move`, `mov
 
 ## Common pitfalls
 
-- **`useField()` returns `null`** outside a `SchemaField` / `RecursionField` subtree — the component must be referenced from a schema, not mounted directly.
+- **`useField()` throws** outside a `SchemaField` / `RecursionField` subtree — the component must be referenced from a schema, not mounted directly. Use `useField(true)` when absence must be tolerated.
 - **Values do not update** when emitting raw values into `onInput`; use `field.setValue(value)` for non-event payloads.
 - **Props are untyped** when no component map is passed; dynamic creators such as `f.Input` also stop existing as typed symbols.
 - **Pattern flags** (`disabled`, `readOnly`, `readPretty`) are inherited from the form and parent fields, so components should read them from the field model rather than hard-coding them.

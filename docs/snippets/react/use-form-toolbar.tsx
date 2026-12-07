@@ -6,8 +6,6 @@ import { observer } from '@formvk/reactive-react'
 export const SubmitBar = observer(() => {
   const form = useForm()
 
-  if (!form) return null
-
   return (
     <div>
       <button type="button" disabled={form.submitting} onClick={() => form.submit()}>
