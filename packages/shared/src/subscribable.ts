@@ -2,7 +2,7 @@ import { each } from './array'
 import type { Subscriber, Subscription } from './checkers'
 import { isFn } from './checkers'
 
-export class Subscribable<Payload = any> {
+export class Subscribable<Payload = unknown> {
   subscribers: {
     index: number
     [key: number]: Subscriber<Payload>
@@ -40,13 +40,14 @@ export class Subscribable<Payload = any> {
       }
     }
     if (silent) return
-    const filter = (payload: Payload) => {
+    const filter = (payload: Payload): Payload => {
       if (this.subscription && isFn(this.subscription.filter)) {
-        return this.subscription.filter.call(this, payload)
+        // 用户 filter 约定返回同类型 payload，结果类型为 unknown，这里按契约收窄
+        return this.subscription.filter.call(this, payload) as Payload
       }
       return payload
     }
-    each(this.subscribers, (callback: any) => {
+    each(this.subscribers, (callback: Subscriber<Payload>) => {
       if (isFn(callback)) callback(filter(payload))
     })
   }

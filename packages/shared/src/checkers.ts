@@ -2,10 +2,10 @@ const toString = Object.prototype.toString
 function isType<T>(type: string | string[]) {
   return (obj: unknown): obj is T => getType(obj) === `[object ${type}]`
 }
-export function getType(obj: any) {
+export function getType(obj: unknown) {
   return toString.call(obj)
 }
-export function isFn(val: any): val is Function {
+export function isFn(val: unknown): val is Function {
   return typeof val === 'function'
 }
 export const isArr = Array.isArray
@@ -13,29 +13,29 @@ export const isPlainObj = isType<object>('Object')
 export const isStr = isType<string>('String')
 export const isBool = isType<boolean>('Boolean')
 export const isNum = isType<number>('Number')
-export function isMap(val: any): val is Map<any, any> {
-  return val && val instanceof Map
+export function isMap(val: unknown): val is Map<unknown, unknown> {
+  return Boolean(val) && val instanceof Map
 }
-export function isSet(val: any): val is Set<any> {
-  return val && val instanceof Set
+export function isSet(val: unknown): val is Set<unknown> {
+  return Boolean(val) && val instanceof Set
 }
-export function isWeakMap(val: any): val is WeakMap<any, any> {
-  return val && val instanceof WeakMap
+export function isWeakMap(val: unknown): val is WeakMap<object, unknown> {
+  return Boolean(val) && val instanceof WeakMap
 }
-export function isWeakSet(val: any): val is WeakSet<any> {
-  return val && val instanceof WeakSet
+export function isWeakSet(val: unknown): val is WeakSet<object> {
+  return Boolean(val) && val instanceof WeakSet
 }
-export function isNumberLike(index: any): index is number {
-  return isNum(index) || /^\d+$/.test(index)
+export function isNumberLike(index: unknown): index is number {
+  return isNum(index) || /^\d+$/.test(String(index))
 }
 export function isObj(val: unknown): val is object {
   return typeof val === 'object'
 }
 export const isRegExp = isType<RegExp>('RegExp')
-export function isReactElement(obj: any): boolean {
-  return obj && obj['$$typeof'] && obj['_owner']
+export function isReactElement(obj: unknown): boolean {
+  return typeof obj === 'object' && obj !== null && '$$typeof' in obj && '_owner' in obj
 }
-export function isHTMLElement(target: any): target is EventTarget {
+export function isHTMLElement(target: unknown): target is EventTarget {
   return Object.prototype.toString.call(target).includes('HTML')
 }
 
@@ -43,5 +43,5 @@ export type Subscriber<S> = (payload: S) => void
 
 export interface Subscription<S> {
   notify?: (payload: S) => void | boolean
-  filter?: (payload: S) => any
+  filter?: (payload: S) => unknown
 }

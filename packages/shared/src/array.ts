@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 重载集合工具：实现签名需兼容 string/数组/对象联合及任意迭代器，调用方类型已由各重载签名保证，实现层 any 无法用单一静态类型表达 */
 import { isArr, isObj, isStr } from './checkers'
 
 type EachArrayIterator<T> = (currentValue: T, key: number) => void | boolean

@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- formvk 外层 Proxy 工厂：wrap 对任意 Vue 响应式对象做动态 get/set/delete 拦截与懒代理，目标对象结构无法用固定接口建模（Vue 内部标记的少量 any 已就地收窄） */
 import { isRef, toRaw, unref } from '@vue/reactivity'
 
 import type { IChange, Observer } from './types'
@@ -39,7 +40,7 @@ export function registerSkip(matcher: SkipMatcher): () => void {
 export function shouldSkip(v: unknown): boolean {
   if (v === null || typeof v !== 'object') return false
   if ('$$typeof' in v && '_owner' in v) return true
-  if ((v as any).__v_isVNode === true) return true
+  if ((v as { __v_isVNode?: boolean }).__v_isVNode === true) return true
   for (const matcher of skipMatchers) {
     if (matcher(v)) return true
   }
@@ -49,7 +50,7 @@ export function shouldSkip(v: unknown): boolean {
 export function canProxy(v: unknown): v is object {
   if (v === null || typeof v !== 'object') return false
   if (isRef(v)) return false
-  if ((v as any).__v_skip) return false
+  if ((v as { __v_skip?: boolean }).__v_skip) return false
   if (shouldSkip(v)) return false
   for (const C of SKIP_CTORS) if (v instanceof C) return false
   return true

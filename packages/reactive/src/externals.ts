@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- toJS 的 convert 深转换任意响应式结构并保持原形状，键值为动态类型；判定类入参 isObservable/contains 已收窄为 unknown */
 import { isReactive, toRaw } from '@vue/reactivity'
 
 import { parentMap, reverseCache } from './internals'
@@ -11,7 +12,7 @@ function normalize(value: object): object {
 }
 
 /** 判断值是否是 observable（wrap 出的 formvk 代理；纯 Vue reactive 不在此列） */
-export function isObservable(value: any): boolean {
+export function isObservable(value: unknown): boolean {
   if (value === null || typeof value !== 'object') return false
   return reverseCache.has(value)
 }
@@ -42,7 +43,7 @@ export function toJS<T>(values: T): T {
 }
 
 /** 判断 property 是否就是 target 自身或其后代节点 */
-export function contains(target: any, property: any): boolean {
+export function contains(target: unknown, property: unknown): boolean {
   if (target === property) return true
   if (target === null || typeof target !== 'object') return false
   if (property === null || typeof property !== 'object') return false

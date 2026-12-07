@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- getter 装饰器按实例缓存计算结果：装饰器 this 为任意类实例、compute 为任意 getter，TS getter 装饰器签名的 this 类型只能以 any 表达 */
 import { computed as vueComputed } from '@vue/reactivity'
 import type { ComputedRef } from '@vue/reactivity'
 

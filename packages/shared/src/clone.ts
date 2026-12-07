@@ -2,13 +2,13 @@ import { isFn, isPlainObj } from './checkers'
 
 export function clone<T>(values: T): T {
   if (Array.isArray(values)) {
-    const res: any[] = []
+    const res: unknown[] = []
     values.forEach(item => {
       res.push(clone(item))
     })
     return res as T
   } else if (isPlainObj(values)) {
-    const plain = values as Record<string, any>
+    const plain = values as Record<string, unknown>
     if ('$$typeof' in plain && '_owner' in plain) {
       return values
     }
@@ -24,7 +24,7 @@ export function clone<T>(values: T): T {
     if (isFn(plain['toJSON'])) {
       return plain['toJSON']()
     }
-    const res: any = {}
+    const res: Record<string, unknown> = {}
     for (const key in plain) {
       if (Object.hasOwnProperty.call(plain, key)) {
         res[key] = clone(plain[key])

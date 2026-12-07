@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 同时承担函数与 field/accessor 装饰器双重形态：TS 装饰器目标类型要求 any 实参，入参可为任意待代理值，具体类型由调用泛型 <T> 保证 */
 import { isRef, reactive } from '@vue/reactivity'
 
 import { accessorDecorator } from './decorator'
@@ -24,7 +25,7 @@ const REACTIVE_TAGS = new Set([
 function isReactiveTarget(value: unknown): value is object {
   if (value === null || typeof value !== 'object') return false
   if (isRef(value)) return false
-  if ((value as any).__v_skip) return false
+  if ((value as { __v_skip?: boolean }).__v_skip) return false
   if (shouldSkip(value)) return false
   return REACTIVE_TAGS.has(Object.prototype.toString.call(value))
 }

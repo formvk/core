@@ -1,9 +1,10 @@
+/* oxlint-disable typescript/no-explicit-any -- createBoundary 同时是边界函数与类方法装饰器，包裹的回调、this 与参数为任意函数签名（Boundary/AnyFunction），装饰器协议要求 any 实参；守卫入参已收窄为 unknown */
 import type { AnyFunction, BindFunction, Boundary, IBatch } from './types'
 
 type Runner = () => void
 
-function isDecoratorContext(context: any): context is { kind: string } {
-  return !!context && typeof context === 'object' && typeof context.kind === 'string'
+function isDecoratorContext(context: unknown): context is { kind: string } {
+  return !!context && typeof context === 'object' && 'kind' in context && typeof context.kind === 'string'
 }
 
 let batchCount = 0

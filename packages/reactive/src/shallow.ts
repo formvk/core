@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 同时承担函数与 field/accessor 装饰器双重形态：TS 装饰器目标类型要求 any 实参，入参可为任意值，具体类型由调用泛型 <T> 保证 */
 import { shallowReactive, shallowRef as vueShallowRef } from '@vue/reactivity'
 
 import { accessorDecorator } from './decorator'

@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 通用 accessor 装饰器工厂：盒子值与装饰器 this 为任意类实例/值，TS 装饰器协议类型 ClassAccessorDecoratorTarget 要求 any 类型实参，无法以单一静态类型表达 */
 type AccessorDecorator = (
   value: ClassAccessorDecoratorTarget<any, any>,
   context: ClassAccessorDecoratorContext

@@ -4,12 +4,12 @@ import { scheduleReaction } from './batch'
 import type { Dispose, IReactionOptions } from './types'
 
 interface IMemoEntry {
-  value: any
-  deps: any[]
+  value: unknown
+  deps: unknown[]
 }
 
 interface IEffectEntry {
-  deps: any[]
+  deps: unknown[]
   dispose?: Dispose
   /** 被后续重跑取代时置 true：尚在微任务队列中的回调据此 no-op，不再产生重复副作用 */
   cancelled?: boolean
@@ -30,7 +30,7 @@ function getCurrentAutorunScope() {
   return autorunScopes[autorunScopes.length - 1]
 }
 
-function hasDepsChange(deps: any[], oldDeps: any[]) {
+function hasDepsChange(deps: unknown[], oldDeps: unknown[]) {
   if (deps === oldDeps) return false
   if (deps.length !== oldDeps.length) return true
   return deps.some((value, index) => value !== oldDeps[index])
@@ -42,13 +42,13 @@ export interface IAutorun {
    * 在 autorun 回调内缓存计算结果：deps 不变时复用上次的返回值；
    * 不传 deps 时只在首次运行时计算。
    */
-  memo<T>(callback: () => T, deps?: any[]): T
+  memo<T>(callback: () => T, deps?: unknown[]): T
   /**
    * 在 autorun 回调内注册副作用：deps 变化时在微任务中执行，
    * 不传 deps 时每次 autorun 重跑都会执行；回调返回的 dispose 会在
    * deps 再次变化或 autorun 销毁时调用。
    */
-  effect(callback: () => void | Dispose, deps?: any[]): void
+  effect(callback: () => void | Dispose, deps?: unknown[]): void
 }
 
 function autorunImpl(tracker: () => void): Dispose {
@@ -83,7 +83,7 @@ function autorunImpl(tracker: () => void): Dispose {
   }
 }
 
-autorunImpl.memo = <T>(callback: () => T, dependencies?: any[]): T => {
+autorunImpl.memo = <T>(callback: () => T, dependencies?: unknown[]): T => {
   const scope = getCurrentAutorunScope()
   if (!scope) throw new Error('[formvk] autorun.memo 必须在 autorun 回调内使用')
   const deps = dependencies ? dependencies.slice() : []
@@ -94,10 +94,11 @@ autorunImpl.memo = <T>(callback: () => T, dependencies?: any[]): T => {
     scope.memos[id] = { value, deps }
     return value
   }
-  return old.value
+  // 缓存值以 unknown 保存，取出时按 memo 的泛型契约还原为 T
+  return old.value as T
 }
 
-autorunImpl.effect = (callback: () => void | Dispose, dependencies?: any[]) => {
+autorunImpl.effect = (callback: () => void | Dispose, dependencies?: unknown[]) => {
   const scope = getCurrentAutorunScope()
   if (!scope) throw new Error('[formvk] autorun.effect 必须在 autorun 回调内使用')
   // 不传 deps 时使用每次都会变化的占位值，等价于“每次重跑都执行”

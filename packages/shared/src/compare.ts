@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- fast-deep-equal 移植：深比较需对任意类型入参动态读取 Date/RegExp/Map 等内置属性，入参只能以 any 表达 */
 import { isArr } from './checkers'
 import { instOf } from './instanceof'
 const isArray = isArr

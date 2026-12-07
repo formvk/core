@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- deepmerge 移植：递归合并任意结构对象，依赖动态属性访问与 Proxy 拦截，键值类型无法静态枚举 */
 import { isFn, isPlainObj } from './checkers'
 import { isEmpty, isValid } from './isEmpty'
 

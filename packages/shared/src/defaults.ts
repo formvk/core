@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 递归默认值填充：遍历任意结构对象并按原类型回填，键值为动态结构，无法用固定接口建模 */
 import { each } from './array'
 import { getType, isArr, isPlainObj } from './checkers'
 import { isEmpty, isValid } from './isEmpty'

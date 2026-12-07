@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- core 公共类型定义文件：any 仅出现在结构性类型位（AnyFunction 任意函数签名、JSXComponent 任意组件、表单值/生命周期 context 等动态字典、映射类型条件判断），它们承载用户自定义的任意数据与组件，无法用单一静态类型枚举，强行收窄会削弱对外 API 契约 */
 import type { FormPath, FormPathPattern } from '@formvk/shared'
 import type { IRegistryLocaleMessages, IValidatorRules, Validator, ValidatorTriggerType } from '@formvk/validator'
 
@@ -89,7 +90,7 @@ export enum LifeCycleTypes {
   ON_FIELD_UNMOUNT = 'onFieldUnmount',
 }
 
-export type HeartSubscriber = ({ type, payload }: { type: string; payload: any }) => void
+export type HeartSubscriber = ({ type, payload }: { type: string; payload?: any }) => void
 
 export interface INodePatch<T> {
   type: 'remove' | 'update'

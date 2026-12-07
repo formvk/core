@@ -16,8 +16,8 @@ function astralRegex(opts?: { exact: boolean }) {
 }
 
 // stripAnsi
-function stripAnsi(input: any) {
-  return typeof input === 'string' ? input.replace(ansiRegex(), '') : input
+function stripAnsi(input: string) {
+  return input.replace(ansiRegex(), '')
 }
 
 export function stringLength(input: string) {

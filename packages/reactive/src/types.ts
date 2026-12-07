@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-explicit-any -- 响应式公共类型定义：IChange 承载任意响应式数据，AnyFunction/Boundary 描述装饰器与任意函数签名，值类型无法用固定接口枚举 */
 export interface IChange {
   type: 'add' | 'set' | 'delete'
   key: PropertyKey
