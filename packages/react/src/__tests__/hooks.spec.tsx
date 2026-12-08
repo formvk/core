@@ -13,7 +13,8 @@ import {
   useFormEffects,
   useParentForm,
 } from '..'
-import { FieldContextProvider, FormContextProvider } from '../shared/context'
+import { FieldProvider } from '../hooks/useField'
+import { FormProvider as FormContextProvider } from '../hooks/useForm'
 import { Input, mountWithForm } from './shared'
 
 afterEach(cleanup)
@@ -165,18 +166,18 @@ describe('hooks', () => {
 
     const view = render(
       <FormContextProvider value={form}>
-        <FieldContextProvider value={objectField}>
+        <FieldProvider value={objectField}>
           <ParentProbe />
-        </FieldContextProvider>
+        </FieldProvider>
       </FormContextProvider>
     )
     expect(view.container.querySelector('.parent-probe')!.textContent).toBe('ObjectField')
 
     view.rerender(
       <FormContextProvider value={form}>
-        <FieldContextProvider value={plainField}>
+        <FieldProvider value={plainField}>
           <ParentProbe />
-        </FieldContextProvider>
+        </FieldProvider>
       </FormContextProvider>
     )
     expect(view.container.querySelector('.parent-probe')!.textContent).toBe('Form')

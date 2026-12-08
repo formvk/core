@@ -1,6 +1,8 @@
 export * from '@formvk/schema'
 export * from '@formvk/reactive-react'
 export * from './components'
+export * from './hocs'
 export * from './hooks'
 export * from './shared'
+export { connect, mapProps, mapReadPretty } from './shared/connect'
 export * from './types'

@@ -1,8 +1,9 @@
 import { PopupModel, TableModel } from '@formvk/models'
 import { cleanup, render } from '@testing-library/react'
 
-import { PopupContextProvider, TableContextProvider, usePopup, useTable } from '../shared/context'
-import { createGetterHook } from '../shared/createGetterHook'
+import { createGetterHook } from '../hocs'
+import { PopupProvider, usePopup } from '../hooks/usePopup'
+import { TableProvider, useTable } from '../hooks/useTable'
 
 interface CounterState {
   count: number
@@ -239,9 +240,9 @@ describe('内置模型上下文', () => {
     }
 
     const view = render(
-      <TableContextProvider value={table}>
+      <TableProvider value={table}>
         <Probe />
-      </TableContextProvider>
+      </TableProvider>
     )
 
     expect(view.container.querySelector('.probe')?.textContent).toBe('same')
@@ -255,9 +256,9 @@ describe('内置模型上下文', () => {
     }
 
     const view = render(
-      <PopupContextProvider value={popup}>
+      <PopupProvider value={popup}>
         <Probe />
-      </PopupContextProvider>
+      </PopupProvider>
     )
 
     expect(view.container.querySelector('.probe')?.textContent).toBe('same')

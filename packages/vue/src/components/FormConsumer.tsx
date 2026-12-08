@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import { defineComponent } from 'vue'
 
-import { useForm } from '../shared/context'
+import { useForm } from '../hooks/useForm'
 import type { IFormConsumerSlotProps } from '../types'
 
 export const FormConsumer = defineComponent({

@@ -3,8 +3,9 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick, shallowRef } from 'vue'
 import type { ComputedRef } from 'vue'
 
-import { PopupContextProvider, TableContextProvider, usePopup, useTable } from '../shared/context'
-import { createGetterHook } from '../shared/createGetterHook'
+import { createGetterHook } from '../hocs'
+import { PopupProvider, usePopup } from '../hooks/usePopup'
+import { TableProvider, useTable } from '../hooks/useTable'
 
 interface CounterState {
   count: number
@@ -343,9 +344,9 @@ describe('内置模型上下文', () => {
       defineComponent({
         setup() {
           return () => (
-            <TableContextProvider value={table}>
+            <TableProvider value={table}>
               <Probe />
-            </TableContextProvider>
+            </TableProvider>
           )
         },
       })
@@ -367,9 +368,9 @@ describe('内置模型上下文', () => {
       defineComponent({
         setup() {
           return () => (
-            <PopupContextProvider value={popup}>
+            <PopupProvider value={popup}>
               <Probe />
-            </PopupContextProvider>
+            </PopupProvider>
           )
         },
       })

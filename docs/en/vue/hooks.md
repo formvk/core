@@ -14,8 +14,8 @@ Hooks expose the current form and field to components rendered through `SchemaFi
 | `useParentForm()`              | `ComputedRef<Form \| ObjectField \| undefined>` | The nearest object-field parent, or the owning form when none is found                                                    |
 | `useAttach(ref)`               | `Ref<T>`                                        | Calls `onMount` / `onUnmount` of a model ref with the component lifecycle                                                 |
 | `useInjectionCleaner(symbols)` | `void`                                          | Clears provided injections from parent scopes                                                                             |
-| `useTable()`                   | `ComputedRef<TableModel>`                       | The table model from `TableContextProvider`; read safely with `useTable(true)`                                            |
-| `usePopup()`                   | `ComputedRef<PopupModel>`                       | The popup model from `PopupContextProvider`; read safely with `usePopup(true)`                                            |
+| `useTable()`                   | `ComputedRef<TableModel>`                       | The table model from `TableProvider`; read safely with `useTable(true)`                                                   |
+| `usePopup()`                   | `ComputedRef<PopupModel>`                       | The popup model from `PopupProvider`; read safely with `usePopup(true)`                                                   |
 
 `useField()` returns a `ComputedRef`: read it through `.value` in `<script setup>`, while templates unwrap it automatically. Unsafe reads throw outside a field subtree; pass `true` explicitly to tolerate absence and get a `ComputedRef<T | undefined>`.
 
@@ -109,15 +109,15 @@ useToolbar<ExtendedToolbarState>() // ComputedRef<ExtendedToolbarState>
 
 `@formvk/vue` ships contexts for `TableModel` / `PopupModel` from `@formvk/models`, created with the same `createGetterHook` factory:
 
-| Provider               | Hook         | State type                |
-| ---------------------- | ------------ | ------------------------- |
-| `TableContextProvider` | `useTable()` | `ComputedRef<TableModel>` |
-| `PopupContextProvider` | `usePopup()` | `ComputedRef<PopupModel>` |
+| Provider        | Hook         | State type                |
+| --------------- | ------------ | ------------------------- |
+| `TableProvider` | `useTable()` | `ComputedRef<TableModel>` |
+| `PopupProvider` | `usePopup()` | `ComputedRef<PopupModel>` |
 
 ```vue
 <script setup lang="ts">
 import { PopupModel, TableModel } from '@formvk/models'
-import { PopupContextProvider, TableContextProvider } from '@formvk/vue'
+import { PopupProvider, TableProvider } from '@formvk/vue'
 
 const table = new TableModel({ search: values => api.list(values) })
 const popup = new PopupModel(async values => {
@@ -127,11 +127,11 @@ const popup = new PopupModel(async values => {
 </script>
 
 <template>
-  <TableContextProvider :value="table">
-    <PopupContextProvider :value="popup">
+  <TableProvider :value="table">
+    <PopupProvider :value="popup">
       <TableToolbar />
-    </PopupContextProvider>
-  </TableContextProvider>
+    </PopupProvider>
+  </TableProvider>
 </template>
 ```
 

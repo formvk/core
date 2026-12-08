@@ -3,7 +3,10 @@ import { isFn, isValid, lazyMerge, FormPath } from '@formvk/shared'
 import { createElement, useMemo } from 'react'
 import type { ReactNode } from 'react'
 
-import { SchemaContextProvider, useExpressionScope, useField, useSchemaOptions } from '../shared/context'
+import { useExpressionScope } from '../hooks/useExpressionScope'
+import { useField } from '../hooks/useField'
+import { SchemaProvider } from '../hooks/useFieldSchema'
+import { useSchemaOptions } from '../hooks/useSchemaOptions'
 import type { IRecursionFieldProps, ISchemaFieldRuntimeOptions, ISchemaFilter, ISchemaMapper } from '../types'
 import { toArray } from '../utils/slots'
 import type { SlotMap } from '../utils/slots'
@@ -102,9 +105,7 @@ export function RecursionField(props: IRecursionFieldProps) {
     return renderMap
   }
 
-  const withSchema = (content: ReactNode) => (
-    <SchemaContextProvider value={fieldSchema}>{content}</SchemaContextProvider>
-  )
+  const withSchema = (content: ReactNode) => <SchemaProvider value={fieldSchema}>{content}</SchemaProvider>
 
   if (!isValid(props.name)) {
     return withSchema(resolveEmptySlot(generateSlots(false)))

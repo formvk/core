@@ -14,8 +14,8 @@ Hooks 用于在 `SchemaField` / `RecursionField` 渲染的组件中读取当前�
 | `useParentForm()`              | `ComputedRef<Form \| ObjectField \| undefined>` | 最近的 object 父字段；向上找不到时返回所属表单                                                             |
 | `useAttach(ref)`               | `Ref<T>`                                        | 让模型 ref 随组件生命周期调用 `onMount` / `onUnmount`                                                      |
 | `useInjectionCleaner(symbols)` | `void`                                          | 清理父级作用域的注入                                                                                       |
-| `useTable()`                   | `ComputedRef<TableModel>`                       | `TableContextProvider` 提供的表格模型；安全读取为 `useTable(true)`                                         |
-| `usePopup()`                   | `ComputedRef<PopupModel>`                       | `PopupContextProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                         |
+| `useTable()`                   | `ComputedRef<TableModel>`                       | `TableProvider` 提供的表格模型；安全读取为 `useTable(true)`                                                |
+| `usePopup()`                   | `ComputedRef<PopupModel>`                       | `PopupProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                                |
 
 `useField()` 返回 `ComputedRef`：`<script setup>` 里通过 `.value` 读取，模板自动解包。非安全模式在字段子树之外调用时会抛错；需要容错时显式传 `true`，返回 `ComputedRef<T | undefined>`。
 
@@ -109,15 +109,15 @@ useToolbar<ExtendedToolbarState>() // ComputedRef<ExtendedToolbarState>
 
 `@formvk/vue` 为 `@formvk/models` 的 `TableModel` / `PopupModel` 内置了上下文，同样由 `createGetterHook` 创建：
 
-| Provider               | Hook         | 状态类型                  |
-| ---------------------- | ------------ | ------------------------- |
-| `TableContextProvider` | `useTable()` | `ComputedRef<TableModel>` |
-| `PopupContextProvider` | `usePopup()` | `ComputedRef<PopupModel>` |
+| Provider        | Hook         | 状态类型                  |
+| --------------- | ------------ | ------------------------- |
+| `TableProvider` | `useTable()` | `ComputedRef<TableModel>` |
+| `PopupProvider` | `usePopup()` | `ComputedRef<PopupModel>` |
 
 ```vue
 <script setup lang="ts">
 import { PopupModel, TableModel } from '@formvk/models'
-import { PopupContextProvider, TableContextProvider } from '@formvk/vue'
+import { PopupProvider, TableProvider } from '@formvk/vue'
 
 const table = new TableModel({ search: values => api.list(values) })
 const popup = new PopupModel(async values => {
@@ -127,11 +127,11 @@ const popup = new PopupModel(async values => {
 </script>
 
 <template>
-  <TableContextProvider :value="table">
-    <PopupContextProvider :value="popup">
+  <TableProvider :value="table">
+    <PopupProvider :value="popup">
       <TableToolbar />
-    </PopupContextProvider>
-  </TableContextProvider>
+    </PopupProvider>
+  </TableProvider>
 </template>
 ```
 

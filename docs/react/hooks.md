@@ -13,8 +13,8 @@ React hooks 返回的是**裸值**，不是 Vue 风格的 ref，不需要 `.valu
 | `useFormEffects(fn)`   | `void`                             | 在组件生命周期内注册 `fn(form)`，卸载时自动清理                                                        |
 | `useParentForm()`      | `Form \| ObjectField \| undefined` | 最近字段所属的表单，会沿 object 字段父级向上查找                                                       |
 | `useAttach(target)`    | `T \| undefined`                   | 让模型 target 随组件生命周期调用 `onMount` / `onUnmount`                                               |
-| `useTable()`           | `TableModel`                       | `TableContextProvider` 提供的表格模型；安全读取为 `useTable(true)`                                     |
-| `usePopup()`           | `PopupModel`                       | `PopupContextProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                     |
+| `useTable()`           | `TableModel`                       | `TableProvider` 提供的表格模型；安全读取为 `useTable(true)`                                            |
+| `usePopup()`           | `PopupModel`                       | `PopupProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                            |
 
 没有 `useInjectionCleaner` hook：上下文隔离已经内建在 `FormProvider` 中。
 
@@ -113,14 +113,14 @@ useToolbar<ExtendedToolbarState>() // ExtendedToolbarState
 
 `@formvk/react` 为 `@formvk/models` 的 `TableModel` / `PopupModel` 内置了上下文，同样由 `createGetterHook` 创建：
 
-| Provider               | Hook         | 状态类型     |
-| ---------------------- | ------------ | ------------ |
-| `TableContextProvider` | `useTable()` | `TableModel` |
-| `PopupContextProvider` | `usePopup()` | `PopupModel` |
+| Provider        | Hook         | 状态类型     |
+| --------------- | ------------ | ------------ |
+| `TableProvider` | `useTable()` | `TableModel` |
+| `PopupProvider` | `usePopup()` | `PopupModel` |
 
 ```tsx
 import { PopupModel, TableModel } from '@formvk/models'
-import { PopupContextProvider, TableContextProvider, useTable } from '@formvk/react'
+import { PopupProvider, TableProvider, useTable } from '@formvk/react'
 
 const table = new TableModel({ search: values => api.list(values) })
 const popup = new PopupModel(async values => {
@@ -135,11 +135,11 @@ const TableToolbar = observer(function TableToolbar() {
 
 export function Page() {
   return (
-    <TableContextProvider value={table}>
-      <PopupContextProvider value={popup}>
+    <TableProvider value={table}>
+      <PopupProvider value={popup}>
         <TableToolbar />
-      </PopupContextProvider>
-    </TableContextProvider>
+      </PopupProvider>
+    </TableProvider>
   )
 }
 ```

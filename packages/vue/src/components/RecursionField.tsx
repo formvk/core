@@ -6,7 +6,10 @@ import { isFn, isValid, lazyMerge } from '@formvk/shared'
 import { computed, defineComponent, h, markRaw, shallowRef, watch } from 'vue'
 import type { VNode } from 'vue'
 
-import { SchemaContextProvider, useExpressionScope, useField, useSchemaOptions } from '../shared/context'
+import { useExpressionScope } from '../hooks/useExpressionScope'
+import { useField } from '../hooks/useField'
+import { SchemaProvider } from '../hooks/useFieldSchema'
+import { useSchemaOptions } from '../hooks/useSchemaOptions'
 import type { ISchemaFilter, ISchemaMapper } from '../types'
 import { ReactiveField } from './ReactiveField'
 
@@ -166,7 +169,7 @@ export const RecursionField = defineComponent({
         content = h(ReactiveField, { fieldType: 'Field', fieldProps: commonFieldProps })
       }
 
-      return <SchemaContextProvider value={schema}>{content}</SchemaContextProvider>
+      return <SchemaProvider value={schema}>{content}</SchemaProvider>
     }
   },
 })

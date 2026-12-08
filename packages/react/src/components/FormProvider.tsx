@@ -1,13 +1,11 @@
 import type { PropsWithChildren } from 'react'
 
 import { useAttach } from '../hooks/useAttach'
-import {
-  FieldContextProvider,
-  FormContextProvider,
-  SchemaContextProvider,
-  SchemaExpressionScopeProvider,
-  SchemaOptionsContextProvider,
-} from '../shared/context'
+import { ExpressionScope } from '../hooks/useExpressionScope'
+import { FieldProvider } from '../hooks/useField'
+import { SchemaProvider } from '../hooks/useFieldSchema'
+import { FormProvider as FormContextProvider } from '../hooks/useForm'
+import { SchemaOptionsProvider } from '../hooks/useSchemaOptions'
 import type { IProviderProps } from '../types'
 
 /**
@@ -21,13 +19,13 @@ export function FormProvider(props: PropsWithChildren<IProviderProps>) {
 
   return (
     <FormContextProvider value={form}>
-      <FieldContextProvider>
-        <SchemaContextProvider>
-          <SchemaExpressionScopeProvider>
-            <SchemaOptionsContextProvider>{children}</SchemaOptionsContextProvider>
-          </SchemaExpressionScopeProvider>
-        </SchemaContextProvider>
-      </FieldContextProvider>
+      <FieldProvider>
+        <SchemaProvider>
+          <ExpressionScope>
+            <SchemaOptionsProvider>{children}</SchemaOptionsProvider>
+          </ExpressionScope>
+        </SchemaProvider>
+      </FieldProvider>
     </FormContextProvider>
   )
 }

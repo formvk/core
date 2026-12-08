@@ -7,14 +7,11 @@ import type { FormPathPattern } from '@formvk/shared'
 import { computed, defineComponent, watch } from 'vue'
 import type { PropType } from 'vue'
 
-import {
-  ProvidedSchemaOptionsProvider,
-  SchemaExpressionScopeProvider,
-  SchemaOptionsContextProvider,
-  useField,
-  useForm,
-  useProvidedSchemaOptions,
-} from '../shared/context'
+import { ExpressionScope } from '../hooks/useExpressionScope'
+import { useField } from '../hooks/useField'
+import { useForm } from '../hooks/useForm'
+import { ProvidedSchemaOptionsProvider, useProvidedSchemaOptions } from '../hooks/useProvidedSchemaOptions'
+import { SchemaOptionsProvider } from '../hooks/useSchemaOptions'
 import type {
   InferArrayComponents,
   InferFieldComponents,
@@ -174,8 +171,8 @@ function renderSchemaField(props: ISchemaFieldProps) {
   const scopeRef = computed(() => optionsRef.value.scope)
 
   return () => (
-    <SchemaOptionsContextProvider value={optionsRef.value}>
-      <SchemaExpressionScopeProvider value={scopeRef.value}>
+    <SchemaOptionsProvider value={optionsRef.value}>
+      <ExpressionScope value={scopeRef.value}>
         <RecursionField
           schema={schemaRef.value}
           name={props.name}
@@ -185,8 +182,8 @@ function renderSchemaField(props: ISchemaFieldProps) {
           mapProperties={props.mapProperties}
           filterProperties={props.filterProperties}
         />
-      </SchemaExpressionScopeProvider>
-    </SchemaOptionsContextProvider>
+      </ExpressionScope>
+    </SchemaOptionsProvider>
   )
 }
 

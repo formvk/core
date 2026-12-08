@@ -1,5 +1,7 @@
 export * from '@formvk/schema'
 export * from './components'
+export * from './hocs'
 export * from './hooks'
 export * from './shared'
+export { connect, mapModelValue, mapProps, mapReadPretty } from './shared/connect'
 export * from './types'

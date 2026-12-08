@@ -7,7 +7,9 @@ import { Fragment, computed, defineComponent, h, isVNode, shallowRef, vModelDyna
 import type { Directive, Ref, Slots, VNode } from 'vue'
 
 import { useAttach } from '../hooks/useAttach'
-import { FieldContextProvider, useField, useForm, useSchemaOptions } from '../shared/context'
+import { FieldProvider, useField } from '../hooks/useField'
+import { useForm } from '../hooks/useForm'
+import { useSchemaOptions } from '../hooks/useSchemaOptions'
 import type { IReactiveFieldProps, VueComponent } from '../types'
 import { getRawComponent } from '../utils/getRawComponent'
 
@@ -203,9 +205,7 @@ export const ReactiveField = defineComponent({
     return () => {
       const field = currentFieldRef.value
       const currentOptions = options.value
-      const withField = (content: VNode | VNode[] | null) => (
-        <FieldContextProvider value={field}>{content}</FieldContextProvider>
-      )
+      const withField = (content: VNode | VNode[] | null) => <FieldProvider value={field}>{content}</FieldProvider>
       if (!field) return withField(slots.default?.() ?? null)
       if (field.display !== 'visible') return withField(null)
 

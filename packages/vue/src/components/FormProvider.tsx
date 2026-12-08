@@ -4,13 +4,11 @@ import { defineComponent, toRef } from 'vue'
 import type { PropType } from 'vue'
 
 import { useAttach } from '../hooks/useAttach'
-import {
-  FieldContextProvider,
-  FormContextProvider,
-  SchemaContextProvider,
-  SchemaExpressionScopeProvider,
-  SchemaOptionsContextProvider,
-} from '../shared/context'
+import { ExpressionScope } from '../hooks/useExpressionScope'
+import { FieldProvider } from '../hooks/useField'
+import { SchemaProvider } from '../hooks/useFieldSchema'
+import { FormProvider as FormContextProvider } from '../hooks/useForm'
+import { SchemaOptionsProvider } from '../hooks/useSchemaOptions'
 
 export const FormProvider = defineComponent({
   name: 'FormProvider',
@@ -26,13 +24,13 @@ export const FormProvider = defineComponent({
 
     return () => (
       <FormContextProvider value={formRef.value}>
-        <FieldContextProvider>
-          <SchemaContextProvider>
-            <SchemaExpressionScopeProvider>
-              <SchemaOptionsContextProvider>{slots.default?.()}</SchemaOptionsContextProvider>
-            </SchemaExpressionScopeProvider>
-          </SchemaContextProvider>
-        </FieldContextProvider>
+        <FieldProvider>
+          <SchemaProvider>
+            <ExpressionScope>
+              <SchemaOptionsProvider>{slots.default?.()}</SchemaOptionsProvider>
+            </ExpressionScope>
+          </SchemaProvider>
+        </FieldProvider>
       </FormContextProvider>
     )
   },

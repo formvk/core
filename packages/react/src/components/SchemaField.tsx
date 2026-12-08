@@ -5,14 +5,11 @@ import { FormPath, isValid } from '@formvk/shared'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import {
-  ProvidedSchemaOptionsProvider,
-  SchemaExpressionScopeProvider,
-  SchemaOptionsContextProvider,
-  useField,
-  useForm,
-  useProvidedSchemaOptions,
-} from '../shared/context'
+import { ExpressionScope } from '../hooks/useExpressionScope'
+import { useField } from '../hooks/useField'
+import { useForm } from '../hooks/useForm'
+import { ProvidedSchemaOptionsProvider, useProvidedSchemaOptions } from '../hooks/useProvidedSchemaOptions'
+import { SchemaOptionsProvider } from '../hooks/useSchemaOptions'
 import type {
   InferArrayComponents,
   InferFieldComponents,
@@ -135,8 +132,8 @@ export function SchemaField(props: ISchemaFieldProps) {
   }, [props.hotReload, form, fieldSchema, basePath, props.name])
 
   return (
-    <SchemaOptionsContextProvider value={options}>
-      <SchemaExpressionScopeProvider value={options.scope}>
+    <SchemaOptionsProvider value={options}>
+      <ExpressionScope value={options.scope}>
         <RecursionField
           key={reloadVersion}
           schema={fieldSchema}
@@ -147,8 +144,8 @@ export function SchemaField(props: ISchemaFieldProps) {
           mapProperties={props.mapProperties}
           filterProperties={props.filterProperties}
         />
-      </SchemaExpressionScopeProvider>
-    </SchemaOptionsContextProvider>
+      </ExpressionScope>
+    </SchemaOptionsProvider>
   )
 }
 

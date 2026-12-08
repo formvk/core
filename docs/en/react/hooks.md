@@ -13,8 +13,8 @@ React hooks return **bare values**, not Vue-style refs — there is no `.value` 
 | `useFormEffects(fn)`   | `void`                             | Registers `fn(form)` for the lifetime of the component, cleaned up on unmount                                   |
 | `useParentForm()`      | `Form \| ObjectField \| undefined` | The form attached to the nearest field, walking up object-field parents                                         |
 | `useAttach(target)`    | `T \| undefined`                   | Calls `onMount` / `onUnmount` of a model target with the component lifecycle                                    |
-| `useTable()`           | `TableModel`                       | The table model from `TableContextProvider`; read safely with `useTable(true)`                                  |
-| `usePopup()`           | `PopupModel`                       | The popup model from `PopupContextProvider`; read safely with `usePopup(true)`                                  |
+| `useTable()`           | `TableModel`                       | The table model from `TableProvider`; read safely with `useTable(true)`                                         |
+| `usePopup()`           | `PopupModel`                       | The popup model from `PopupProvider`; read safely with `usePopup(true)`                                         |
 
 There is no `useInjectionCleaner` hook: context isolation is built into `FormProvider`.
 
@@ -113,14 +113,14 @@ useToolbar<ExtendedToolbarState>() // ExtendedToolbarState
 
 `@formvk/react` ships contexts for `TableModel` / `PopupModel` from `@formvk/models`, created with the same `createGetterHook` factory:
 
-| Provider               | Hook         | State type   |
-| ---------------------- | ------------ | ------------ |
-| `TableContextProvider` | `useTable()` | `TableModel` |
-| `PopupContextProvider` | `usePopup()` | `PopupModel` |
+| Provider        | Hook         | State type   |
+| --------------- | ------------ | ------------ |
+| `TableProvider` | `useTable()` | `TableModel` |
+| `PopupProvider` | `usePopup()` | `PopupModel` |
 
 ```tsx
 import { PopupModel, TableModel } from '@formvk/models'
-import { PopupContextProvider, TableContextProvider, useTable } from '@formvk/react'
+import { PopupProvider, TableProvider, useTable } from '@formvk/react'
 
 const table = new TableModel({ search: values => api.list(values) })
 const popup = new PopupModel(async values => {
@@ -135,11 +135,11 @@ const TableToolbar = observer(function TableToolbar() {
 
 export function Page() {
   return (
-    <TableContextProvider value={table}>
-      <PopupContextProvider value={popup}>
+    <TableProvider value={table}>
+      <PopupProvider value={popup}>
         <TableToolbar />
-      </PopupContextProvider>
-    </TableContextProvider>
+      </PopupProvider>
+    </TableProvider>
   )
 }
 ```

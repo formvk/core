@@ -15,7 +15,8 @@ import {
   useFormEffects,
   useParentForm,
 } from '..'
-import { FieldContextProvider, FormContextProvider } from '../shared/context'
+import { FieldProvider } from '../hooks/useField'
+import { FormProvider as FormContextProvider } from '../hooks/useForm'
 import { Input, mountWithForm } from './shared'
 
 describe('hooks', () => {
@@ -206,9 +207,9 @@ describe('hooks', () => {
         setup() {
           return () => (
             <FormContextProvider value={form}>
-              <FieldContextProvider value={fieldRef.value}>
+              <FieldProvider value={fieldRef.value}>
                 <ParentProbe />
-              </FieldContextProvider>
+              </FieldProvider>
             </FormContextProvider>
           )
         },

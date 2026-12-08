@@ -7,7 +7,9 @@ import { createElement, isValidElement, useEffect, useMemo, useReducer } from 'r
 import type { ReactNode } from 'react'
 
 import { useAttach } from '../hooks/useAttach'
-import { FieldContextProvider, useField, useForm, useSchemaOptions } from '../shared/context'
+import { FieldProvider, useField } from '../hooks/useField'
+import { useForm } from '../hooks/useForm'
+import { useSchemaOptions } from '../hooks/useSchemaOptions'
 import type { IReactiveFieldProps, ReactComponent } from '../types'
 import { getRawComponent } from '../utils/getRawComponent'
 import { toArray } from '../utils/slots'
@@ -205,7 +207,7 @@ export const ReactiveField = observer((props: IReactiveFieldProps) => {
     content = renderDecorator(renderComponent())
   }
 
-  return <FieldContextProvider value={field}>{content}</FieldContextProvider>
+  return <FieldProvider value={field}>{content}</FieldProvider>
 })
 
 ReactiveField.displayName = 'ReactiveField'
