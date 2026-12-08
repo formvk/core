@@ -1,6 +1,12 @@
-import { onFieldValueChange } from '@formvk/core'
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField } from '@formvk/react'
-import { observer } from '@formvk/reactive-react'
+import {
+  onFieldValueChange,
+  createForm,
+  createSchema,
+  createSchemaOptions,
+  FormProvider,
+  SchemaField,
+  observer,
+} from '@formvk/react'
 import { useState } from 'react'
 
 import { ArrayItems, components, FormItem } from '../components'

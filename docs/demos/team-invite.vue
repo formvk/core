@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { onFieldValueChange } from '@formvk/core'
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField } from '@formvk/vue'
+import {
+  onFieldValueChange,
+  createForm,
+  createSchema,
+  createSchemaOptions,
+  FormProvider,
+  SchemaField,
+} from '@formvk/vue'
 import { computed, ref } from 'vue'
 
 import { ArrayItems, components, FormItem } from './components'

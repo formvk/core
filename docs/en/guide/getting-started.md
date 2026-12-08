@@ -43,7 +43,7 @@ The React version uses the same components and hooks: the schema and the `create
 
 <demo react="../../demos/react/getting-started.tsx" stackblitz="true" />
 
-Only two things differ on the React side: `createForm` lives inside `useState(() => createForm(...))`, so each component instance creates it once and `FormProvider` disposes it on unmount; and components that read reactive state such as `form.values` must be wrapped with `observer` from `@formvk/reactive-react`, because React does not track reactive reads the way Vue templates do.
+Only two things differ on the React side: `createForm` lives inside `useState(() => createForm(...))`, so each component instance creates it once and `FormProvider` disposes it on unmount; and components that read reactive state such as `form.values` must be wrapped with `observer` from `@formvk/react`, because React does not track reactive reads the way Vue templates do.
 
 ## What just happened
 

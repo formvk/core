@@ -1,4 +1,4 @@
-import { observer } from '@formvk/reactive-react'
+import { observer } from '@formvk/react'
 import type { ChangeEvent, FocusEvent } from 'react'
 
 import { Input as InputPrimitive } from './ui/input'

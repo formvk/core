@@ -1,6 +1,5 @@
 import type { TableModel } from '@formvk/models'
-import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@formvk/react'
-import { observer } from '@formvk/reactive-react'
+import { createSchemaOptions, FormProvider, type ISchema, SchemaField, observer } from '@formvk/react'
 
 import { ArrayItems, components, FormItem } from './index'
 

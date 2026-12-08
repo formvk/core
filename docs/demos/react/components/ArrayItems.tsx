@@ -1,6 +1,4 @@
-import type { ArrayField } from '@formvk/core'
-import { RecursionField, useField, useFieldSchema } from '@formvk/react'
-import { observer } from '@formvk/reactive-react'
+import { RecursionField, useField, useFieldSchema, observer, type ArrayField } from '@formvk/react'
 
 export interface ArrayItemsProps {
   addText?: string

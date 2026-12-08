@@ -1,2 +1,2 @@
-export { createGetterHook } from './createGetterHook'
-export type { GetterHook, GetterProvider, IGetterProviderProps } from './createGetterHook'
+export * from './createGetterHook'
+export * from './connect'

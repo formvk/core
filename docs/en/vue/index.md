@@ -1,8 +1,8 @@
 # Vue Bindings
 
-`@formvk/vue` re-exports `@formvk/schema`, so a single import gives you the form engine, the schema DSL, components and hooks. This page covers `createForm`, `createSchemaOptions` and the rendering components; hooks and component helpers live in [Hooks](/en/vue/hooks), and complete runnable forms in [Examples](/en/vue/examples/basic-form).
+`@formvk/vue` re-exports `@formvk/schema` and `@formvk/core`, so a single import gives you the form engine, the schema DSL, components and hooks. This page covers `createForm`, `createSchemaOptions` and the rendering components; hooks and component helpers live in [Hooks](/en/vue/hooks), and complete runnable forms in [Examples](/en/vue/examples/basic-form).
 
-> Related references: [Schema](/en/schema/) — the schema model, DSL and expressions; [Core](/en/core/) — `createForm`, field models, paths and lifecycle hooks (imported from `@formvk/core`); [Validation](/en/core/validation) — rules, formats and message localization.
+> Related references: [Schema](/en/schema/) — the schema model, DSL and expressions; [Core](/en/core/) — `createForm`, field models, paths and lifecycle hooks (imported from `@formvk/vue`); [Validation](/en/core/validation) — rules, formats and message localization.
 
 ```ts
 import {

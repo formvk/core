@@ -161,7 +161,7 @@ Formvk 的模型都建立在可观察对象之上，因此 Vue 模板会像对�
 
 ## 与 React 组件配合
 
-React 没有自动依赖追踪，因此 React 绑定通过 `observer`（来自 `@formvk/reactive-react`，基于 `useSyncExternalStore`）渲染可观察状态。任何直接读取表单模型、字段或 `observable` 的组件都需要包裹 `observer`；`useField()` 等 Hook 返回的是裸值，只有被包裹的组件读取它们时才会建立响应式：
+React 没有自动依赖追踪，因此 React 绑定通过 `observer`（来自 `@formvk/react`，由 `@formvk/reactive-react` 基于 `useSyncExternalStore` 实现）渲染可观察状态。任何直接读取表单模型、字段或 `observable` 的组件都需要包裹 `observer`；`useField()` 等 Hook 返回的是裸值，只有被包裹的组件读取它们时才会建立响应式：
 
 <<< @/snippets/react/name-preview.tsx
 

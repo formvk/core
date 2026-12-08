@@ -104,7 +104,7 @@ await popup.onSubmit() // 提交成功（返回真值）后自动关闭
 ## 渲染层集成
 
 - **Vue**：模板会自动追踪 `@formvk/reactive` 的响应式访问器，直接绑定 `table.records`、`table.pagination`、`table.addPopup.visible` 即可。
-- **React**：用 `observer`（来自 `@formvk/reactive-react`）包裹读取模型状态的组件；模型实例建议通过 `useState(() => new TableModel(...))` 惰性创建。
+- **React**：用 `observer`（来自 `@formvk/react`）包裹读取模型状态的组件；模型实例建议通过 `useState(() => new TableModel(...))` 惰性创建。
 - **弹窗**：读取 `visible` 决定是否渲染，提交时调用 `onSubmit()`；成功后模型会自动关闭。
 
 完整的选项、状态与方法见 [API 参考](/models/reference)。

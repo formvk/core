@@ -159,7 +159,7 @@ form.setFieldState('members.*.role', field => {
 
 ## 6. 跨字段副作用：`effects`
 
-**什么时候用：** 结果不只是字段状态，而是另一个字段的**取值**，或者需要分支的代码。reaction 以声明式方式修改状态；effect 则是普通回调。effect 与框架无关 —— 由于绑定包不会重新导出这些钩子，请从 `@formvk/core` 导入。
+**什么时候用：** 结果不只是字段状态，而是另一个字段的**取值**，或者需要分支的代码。reaction 以声明式方式修改状态；effect 则是普通回调。effect 与框架无关 —— 从 `@formvk/react` 导入即可。
 
 ```ts
 const [form] = useState(() =>

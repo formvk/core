@@ -1,4 +1,4 @@
-import { observer } from '@formvk/reactive-react'
+import { observer } from '@formvk/react'
 import type { FocusEvent } from 'react'
 
 import { Checkbox as CheckboxPrimitive } from './ui/checkbox'

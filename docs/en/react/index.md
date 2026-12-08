@@ -1,6 +1,6 @@
 # React Bindings
 
-`@formvk/react` re-exports `@formvk/schema`, so a single import gives you the form engine, the schema DSL, components and hooks. It is the isomorphic twin of `@formvk/vue`: the schema DSL, the form model and every type are shared, only the rendering layer is React-specific. This page covers `createForm`, `createSchemaOptions` and the rendering components; hooks live in [Hooks](/en/react/hooks), and complete runnable forms in [Examples](/en/react/examples/basic-form).
+`@formvk/react` re-exports `@formvk/schema` and `@formvk/core`, so a single import gives you the form engine, the schema DSL, components and hooks. It is the isomorphic twin of `@formvk/vue`: the schema DSL, the form model and every type are shared, only the rendering layer is React-specific. This page covers `createForm`, `createSchemaOptions` and the rendering components; hooks live in [Hooks](/en/react/hooks), and complete runnable forms in [Examples](/en/react/examples/basic-form).
 
 > Related references: [Vue bindings](/en/vue/) — the same API surface for Vue 3; [Schema](/en/schema/) — the schema model, DSL and expressions; [Core](/en/core/) — `createForm`, field models, paths and lifecycle hooks; [Validation](/en/core/validation) — rules, formats and message localization.
 

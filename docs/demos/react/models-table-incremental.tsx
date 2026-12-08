@@ -1,5 +1,5 @@
 import { TableModel } from '@formvk/models'
-import { observer } from '@formvk/reactive-react'
+import { observer } from '@formvk/react'
 import { useEffect, useState } from 'react'
 
 import './components/dr-incremental.css'

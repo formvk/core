@@ -1,6 +1,4 @@
-import type { Field } from '@formvk/core'
-import { useField } from '@formvk/react'
-import { observer } from '@formvk/reactive-react'
+import { useField, observer, type Field } from '@formvk/react'
 
 export const ErrorText = observer(() => {
   const field = useField<Field>()

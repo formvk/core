@@ -1,8 +1,8 @@
 # Vue 绑定
 
-`@formvk/vue` 重新导出了 `@formvk/schema`，因此一次导入即可拿到表单引擎、schema DSL、组件与 hooks。本页介绍 `createForm`、`createSchemaOptions` 与渲染组件；hooks 与组件工具见 [Hooks](/vue/hooks)，完整可运行表单见[示例](/vue/examples/basic-form)。
+`@formvk/vue` 重新导出了 `@formvk/schema` 与 `@formvk/core`，因此一次导入即可拿到表单引擎、schema DSL、组件与 hooks。本页介绍 `createForm`、`createSchemaOptions` 与渲染组件；hooks 与组件工具见 [Hooks](/vue/hooks)，完整可运行表单见[示例](/vue/examples/basic-form)。
 
-> 相关参考：[Schema](/schema/) —— schema 模型、DSL 与表达式；[核心](/core/) —— `createForm`、字段模型、路径与生命周期钩子（从 `@formvk/core` 导入）；[校验](/core/validation) —— 规则、格式与消息本地化。
+> 相关参考：[Schema](/schema/) —— schema 模型、DSL 与表达式；[核心](/core/) —— `createForm`、字段模型、路径与生命周期钩子（从 `@formvk/vue` 导入）；[校验](/core/validation) —— 规则、格式与消息本地化。
 
 ```ts
 import {

@@ -1,6 +1,6 @@
 # React 绑定
 
-`@formvk/react` 重新导出了 `@formvk/schema`，因此一次导入即可拿到表单引擎、schema DSL、组件与 hooks。它是 `@formvk/vue` 的同构孪生：schema DSL、表单模型与所有类型完全共享，只有渲染层是 React 特有的。本页介绍 `createForm`、`createSchemaOptions` 与渲染组件；hooks 见 [Hooks](/react/hooks)，完整可运行表单见[示例](/react/examples/basic-form)。
+`@formvk/react` 重新导出了 `@formvk/schema` 与 `@formvk/core`，因此一次导入即可拿到表单引擎、schema DSL、组件与 hooks。它是 `@formvk/vue` 的同构孪生：schema DSL、表单模型与所有类型完全共享，只有渲染层是 React 特有的。本页介绍 `createForm`、`createSchemaOptions` 与渲染组件；hooks 见 [Hooks](/react/hooks)，完整可运行表单见[示例](/react/examples/basic-form)。
 
 > 相关参考：[Vue 绑定](/vue/) —— 面向 Vue 3 的同一套 API；[Schema](/schema/) —— schema 模型、DSL 与表达式；[核心](/core/) —— `createForm`、字段模型、路径与生命周期钩子；[校验](/core/validation) —— 规则、格式与消息本地化。
 

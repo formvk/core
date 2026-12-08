@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ArrayField } from '@formvk/core'
+import type { ArrayField } from '@formvk/vue'
 import { RecursionField, useField, useFieldSchema } from '@formvk/vue'
 import { computed } from 'vue'
 

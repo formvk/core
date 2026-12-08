@@ -1,6 +1,13 @@
-import type { Field } from '@formvk/core'
-import { createForm, createFragment, createSchema, FormProvider, SchemaField, useField } from '@formvk/react'
-import { observer } from '@formvk/reactive-react'
+import {
+  createForm,
+  createFragment,
+  createSchema,
+  FormProvider,
+  SchemaField,
+  useField,
+  observer,
+  type Field,
+} from '@formvk/react'
 import { useState } from 'react'
 
 // #region my-input

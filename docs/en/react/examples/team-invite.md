@@ -159,7 +159,7 @@ Empty values skip every non-`required` rule, so a cleared optional field never t
 
 ## 6. Cross-field side effects: `effects`
 
-**When to use it:** the outcome is not just field state, but another field's **value**, or code with branches. Reactions patch state declaratively; effects are plain callbacks. They are framework-agnostic — import them from `@formvk/core`, since the binding packages do not re-export the hooks.
+**When to use it:** the outcome is not just field state, but another field's **value**, or code with branches. Reactions patch state declaratively; effects are plain callbacks. They are framework-agnostic — import them from `@formvk/react`.
 
 ```ts
 const [form] = useState(() =>

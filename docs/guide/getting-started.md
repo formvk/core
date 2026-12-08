@@ -43,7 +43,7 @@ React 版本使用同构的组件与 hooks：schema 与 `createSchemaOptions` �
 
 <demo react="../demos/react/zh/getting-started.tsx" stackblitz="true" />
 
-React 侧只有两处差异：`createForm` 放在 `useState(() => createForm(...))` 中，保证每个组件实例只创建一次、卸载时由 `FormProvider` 清理；读取 `form.values` 等响应式状态的组件需要用 `@formvk/reactive-react` 的 `observer` 包裹，React 不会像 Vue 模板那样自动追踪。
+React 侧只有两处差异：`createForm` 放在 `useState(() => createForm(...))` 中，保证每个组件实例只创建一次、卸载时由 `FormProvider` 清理；读取 `form.values` 等响应式状态的组件需要用 `@formvk/react` 的 `observer` 包裹，React 不会像 Vue 模板那样自动追踪。
 
 ## 刚才发生了什么
 

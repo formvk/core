@@ -1,7 +1,5 @@
-import type { Form } from '@formvk/core'
 import type { PopupModel } from '@formvk/models'
-import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@formvk/react'
-import { observer } from '@formvk/reactive-react'
+import { type Form, createSchemaOptions, FormProvider, type ISchema, SchemaField, observer } from '@formvk/react'
 
 import { ArrayItems, components, FormItem } from './index'
 import { Button } from './ui/button'

@@ -1,5 +1,4 @@
-import { useForm } from '@formvk/react'
-import { observer } from '@formvk/reactive-react'
+import { useForm, observer } from '@formvk/react'
 
 // Rendered inside <FormProvider> but outside <SchemaField>:
 // a footer toolbar that reads and drives the same form model.

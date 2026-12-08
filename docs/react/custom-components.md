@@ -184,7 +184,7 @@ schema 用 `enum` 声明字段的选项列表。运行时它存放在 `field.dat
 
 - 在 `SchemaField` / `RecursionField` 子树之外，**`useField()` 会抛错** —— 组件必须由 schema 引用，而不是直接挂载；确实需要容错时用 `useField(true)`。
 - 向 `onInput` 传入原始值时**取值不会更新**；请改用 `field.setValue(value)`，或以原始值调用注入的 `onChange(value)`。
-- **组件读取了状态却不重新渲染** —— 缺少来自 `@formvk/reactive-react` 的 `observer` 包裹。
+- **组件读取了状态却不重新渲染** —— 缺少来自 `@formvk/react` 的 `observer` 包裹。
 - **具名插槽 props 落到原生元素上** —— 带 `slot: 'header'` 的子节点会以普通 `header` prop（一个 React 节点）传入，而不是放在 `slots` 映射里。应显式解构插槽 props，不要把整个 props 对象展开到原生标签上。
 - **`componentProps.children` 没有生效** —— 当字段存在 default 插槽（`content` 或默认子节点）时，`children` 由插槽提供，会覆盖 `componentProps.children`。请改用 `content` 表达子内容；只有在完全没有 default 插槽时，`componentProps.children` 才会被保留。
 - 不传组件 map 时 **props 没有类型**；`f.Input` 这类动态构造器也不再作为有类型的符号存在。

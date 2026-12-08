@@ -1,5 +1,5 @@
+import { observer } from '@formvk/react'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
-import { observer } from '@formvk/reactive-react'
 import { useEffect, useState } from 'react'
 
 const state = observable({ count: 0, step: 1 })

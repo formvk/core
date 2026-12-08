@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Field } from '@formvk/core'
+import type { Field } from '@formvk/vue'
 import { useField } from '@formvk/vue'
 import { computed } from 'vue'
 

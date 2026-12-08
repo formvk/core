@@ -161,7 +161,7 @@ Formvk models are built from observable objects, so Vue templates track them lik
 
 ## Working with React components
 
-React has no automatic dependency tracking, so the React binding renders observable state through `observer` (from `@formvk/reactive-react`, built on `useSyncExternalStore`). Wrap any component that reads a form model, a field or an `observable` directly; hooks such as `useField()` return bare values, and reactivity starts when the wrapped component reads them:
+React has no automatic dependency tracking, so the React binding renders observable state through `observer` (from `@formvk/react`, implemented by `@formvk/reactive-react` on top of `useSyncExternalStore`). Wrap any component that reads a form model, a field or an `observable` directly; hooks such as `useField()` return bare values, and reactivity starts when the wrapped component reads them:
 
 <<< @/snippets/react/name-preview.tsx
 

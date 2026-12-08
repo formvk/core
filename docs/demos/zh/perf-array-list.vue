@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import type { ArrayField } from '@formvk/core'
-import { isDataField, onFieldMount } from '@formvk/core'
-import type { ISchema, SchemaCreator } from '@formvk/schema'
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField } from '@formvk/vue'
+import type { ArrayField, ISchema, SchemaCreator } from '@formvk/vue'
+import {
+  isDataField,
+  onFieldMount,
+  createForm,
+  createSchema,
+  createSchemaOptions,
+  FormProvider,
+  SchemaField,
+} from '@formvk/vue'
 import { nextTick, reactive, ref, shallowRef } from 'vue'
 
 import { PerfRows, FormItem, components } from '../components'

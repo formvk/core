@@ -104,7 +104,7 @@ Columns can therefore use expressions such as <code v-pre>{{$table.records.lengt
 ## Renderer integration
 
 - **Vue**: templates track the reactive accessors from `@formvk/reactive` automatically — bind `table.records`, `table.pagination` or `table.addPopup.visible` directly.
-- **React**: wrap components that read model state with `observer` from `@formvk/reactive-react`; create the model lazily with `useState(() => new TableModel(...))`.
+- **React**: wrap components that read model state with `observer` from `@formvk/react`; create the model lazily with `useState(() => new TableModel(...))`.
 - **Popups**: render based on `visible` and call `onSubmit()` on save; the model closes the popup on success.
 
 See the [API Reference](/en/models/reference) for every option, state field and method.

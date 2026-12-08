@@ -184,7 +184,7 @@ The field is an `ArrayField`, so `push`, `pop`, `insert`, `remove`, `move`, `mov
 
 - **`useField()` throws** outside a `SchemaField` / `RecursionField` subtree — the component must be referenced from a schema, not mounted directly. Use `useField(true)` when absence must be tolerated.
 - **Values do not update** when emitting raw values into `onInput`; use `field.setValue(value)`, or call the injected `onChange(value)` with a raw value.
-- **A component reads state but never re-renders** — it is missing the `observer` wrapper from `@formvk/reactive-react`.
+- **A component reads state but never re-renders** — it is missing the `observer` wrapper from `@formvk/react`.
 - **Named slot props land on native elements** — child nodes with `slot: 'header'` arrive as a regular `header` prop (a React node), not inside a `slots` map. Destructure slot props explicitly instead of spreading the whole props object onto a native tag.
 - **`componentProps.children` has no effect** — when the field has a default slot (`content` or default child nodes), `children` comes from the slot and overrides `componentProps.children`. Express child content through `content` instead; `componentProps.children` is only preserved when there is no default slot at all.
 - **Props are untyped** when no component map is passed; dynamic creators such as `f.Input` also stop existing as typed symbols.
