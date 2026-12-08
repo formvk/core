@@ -1,6 +1,8 @@
 import { observer } from '@formvk/reactive-react'
 import type { ChangeEvent, FocusEvent } from 'react'
 
+import { Input as InputPrimitive } from './ui/input'
+
 export interface InputProps {
   value?: unknown
   type?: string
@@ -21,7 +23,7 @@ export const Input = observer((props: InputProps) => {
   }
 
   return (
-    <input
+    <InputPrimitive
       {...rest}
       className="dr-input"
       type={type ?? 'text'}

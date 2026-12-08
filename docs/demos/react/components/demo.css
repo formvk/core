@@ -10,39 +10,41 @@
  */
 :root {
   --dr-demo-bg: #fff;
-  --dr-demo-bg-soft: #f6f6f7;
-  --dr-demo-text-1: #3c3c43;
-  --dr-demo-text-2: #67676c;
-  --dr-demo-text-3: #929295;
-  --dr-demo-divider: #e2e2e3;
-  --dr-demo-brand: #2563eb;
-  --dr-demo-brand-soft: rgb(37 99 235 / 14%);
+  --dr-demo-bg-soft: #fafafa;
+  --dr-demo-text-1: #1f1f1f;
+  --dr-demo-text-2: #8c8c8c;
+  --dr-demo-text-3: #bfbfbf;
+  --dr-demo-divider: #f0f0f0;
+  --dr-demo-border: #d9d9d9;
+  --dr-demo-brand: #1677ff;
+  --dr-demo-brand-soft: rgb(22 119 255 / 10%);
   --dr-demo-on-brand: #fff;
-  --dr-demo-danger: #e5484d;
-  --dr-demo-default-soft: rgb(142 150 170 / 14%);
+  --dr-demo-danger: #ff4d4f;
+  --dr-demo-default-soft: rgb(0 0 0 / 4%);
   --dr-demo-backdrop: rgb(0 0 0 / 45%);
 }
 
 .dark {
-  --dr-demo-bg: #1b1b1f;
-  --dr-demo-bg-soft: #202127;
-  --dr-demo-text-1: #dfdfd6;
-  --dr-demo-text-2: #98989f;
-  --dr-demo-text-3: #6a6a71;
-  --dr-demo-divider: #2e2e32;
-  --dr-demo-brand: #60a5fa;
-  --dr-demo-brand-soft: rgb(96 165 250 / 16%);
-  --dr-demo-on-brand: #000;
-  --dr-demo-danger: #f66f81;
-  --dr-demo-default-soft: rgb(101 117 133 / 16%);
-  --dr-demo-backdrop: rgb(0 0 0 / 60%);
+  --dr-demo-bg: #141414;
+  --dr-demo-bg-soft: #1f1f1f;
+  --dr-demo-text-1: rgb(255 255 255 / 85%);
+  --dr-demo-text-2: rgb(255 255 255 / 45%);
+  --dr-demo-text-3: rgb(255 255 255 / 25%);
+  --dr-demo-divider: #303030;
+  --dr-demo-border: #424242;
+  --dr-demo-brand: #1677ff;
+  --dr-demo-brand-soft: rgb(22 119 255 / 20%);
+  --dr-demo-on-brand: #fff;
+  --dr-demo-danger: #ff4d4f;
+  --dr-demo-default-soft: rgb(255 255 255 / 8%);
+  --dr-demo-backdrop: rgb(0 0 0 / 45%);
 }
 
 .dr-demo {
   margin: 20px 0;
   padding: 20px 24px;
   border: 1px solid var(--dr-demo-divider);
-  border-radius: 12px;
+  border-radius: 8px;
   background-color: var(--dr-demo-bg-soft);
 }
 
@@ -55,15 +57,15 @@
 }
 
 .dr-field__label {
-  padding-top: 8px;
+  padding-top: 6px;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-weight: 400;
+  line-height: 1.5714;
   color: var(--dr-demo-text-1);
 }
 
 .dr-field__required {
-  margin-left: 2px;
+  margin-right: 4px;
   font-style: normal;
   color: var(--dr-demo-danger);
 }
@@ -85,91 +87,76 @@
   color: var(--dr-demo-danger);
 }
 
-.dr-input,
-.dr-select,
-.dr-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 7px 12px;
-  border: 1px solid var(--dr-demo-divider);
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--dr-demo-text-1);
-  background-color: var(--dr-demo-bg);
-  outline: none;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
-}
+/* shadcn 控件（Input / Textarea / Select）自带尺寸与边框，这里只保留 demo 级定位微调 */
 
-.dr-input:focus,
-.dr-select:focus,
-.dr-textarea:focus {
-  border-color: var(--dr-demo-brand);
-  box-shadow: 0 0 0 3px var(--dr-demo-brand-soft);
-}
-
-.dr-input:disabled,
-.dr-select:disabled,
-.dr-textarea:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.dr-textarea {
-  min-height: 84px;
-  resize: vertical;
-}
-
+/* checkbox 与同一行输入框的文字基线对齐 */
 .dr-checkbox {
-  width: 16px;
-  height: 16px;
-  margin: 8px 0 0;
-  accent-color: var(--dr-demo-brand);
+  margin-top: 8px;
 }
 
 .dr-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 18px;
 }
 
 .dr-btn {
-  padding: 7px 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 15px;
+  border: 1px solid var(--dr-demo-brand);
+  border-radius: 6px;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  /* 亮色主题品牌色较深配白字，暗色主题品牌色为浅蓝需配深字 */
+  font-weight: 400;
+  line-height: 1.5714;
   color: var(--dr-demo-on-brand);
   cursor: pointer;
   background-color: var(--dr-demo-brand);
   transition:
-    opacity 0.2s,
-    background-color 0.2s;
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
 }
 
 .dr-btn:hover {
-  opacity: 0.88;
+  border-color: #4096ff;
+  background-color: #4096ff;
+}
+
+.dr-btn:active {
+  border-color: #0958d9;
+  background-color: #0958d9;
 }
 
 .dr-btn--ghost {
   color: var(--dr-demo-text-1);
-  background-color: transparent;
-  border-color: var(--dr-demo-divider);
+  background-color: var(--dr-demo-bg);
+  border-color: var(--dr-demo-border);
 }
 
 .dr-btn--ghost:hover {
-  border-color: var(--dr-demo-brand);
-  color: var(--dr-demo-brand);
+  border-color: #4096ff;
+  color: #4096ff;
+  background-color: var(--dr-demo-bg);
+}
+
+.dark .dr-btn--ghost,
+.dark .dr-btn--ghost:hover {
+  background-color: transparent;
 }
 
 .dr-btn--danger {
   color: var(--dr-demo-danger);
   background-color: transparent;
+  border-color: transparent;
+}
+
+.dr-btn--danger:hover {
+  color: #ff7875;
+  background-color: rgb(255 77 79 / 6%);
   border-color: transparent;
 }
 
@@ -199,7 +186,7 @@
   padding: 12px 16px;
   margin-bottom: 12px;
   border: 1px dashed var(--dr-demo-divider);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .dr-array__header {
@@ -268,7 +255,7 @@
   align-items: center;
   padding: 30px 10px 10px;
   border: 1px solid var(--dr-demo-divider);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--dr-demo-bg-soft);
 }
 

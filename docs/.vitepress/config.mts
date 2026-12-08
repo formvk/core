@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import swc from '@rollup/plugin-swc'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { withFilter } from 'vite'
@@ -37,10 +38,23 @@ const docsBase =
 // Demo 源文件里的本地组件依赖不会自动进入在线沙箱（StackBlitz / CodeSandbox），
 // 按 demo 文件的实际相对路径（英文 ./components、中文 ../components）同时放入
 // src/components 与 components。这样打开沙箱后相对导入仍能解析，不需要为每个 demo 单独配置模板。
+// shadcn 基础组件位于 components/ui 子目录，因此这里递归收集并保留相对路径。
 function sandboxComponentFiles(dir: string, pattern: RegExp) {
-  const files = readdirSync(dir)
-    .filter(file => pattern.test(file))
-    .map(file => [file, readFileSync(path.join(dir, file), 'utf8')] as const)
+  const files: Array<readonly [string, string]> = []
+
+  function walk(current: string) {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name)
+      if (entry.isDirectory()) {
+        walk(full)
+        continue
+      }
+      if (!pattern.test(entry.name)) continue
+      files.push([path.relative(dir, full).split(path.sep).join('/'), readFileSync(full, 'utf8')])
+    }
+  }
+
+  walk(dir)
 
   return Object.fromEntries(
     files.flatMap(([file, code]) => [
@@ -88,7 +102,7 @@ const codesandboxVuePackageJson = JSON.stringify(
 const stackblitzTemplates = [
   {
     scope: 'vue',
-    files: sandboxComponentFiles(demoComponentsDir, /\.(vue|ts)$/),
+    files: sandboxComponentFiles(demoComponentsDir, /\.(vue|ts|css)$/),
   },
   {
     scope: 'react',
@@ -101,7 +115,7 @@ const codesandboxTemplates = [
   {
     scope: 'vue',
     files: {
-      ...sandboxComponentFiles(demoComponentsDir, /\.(vue|ts)$/),
+      ...sandboxComponentFiles(demoComponentsDir, /\.(vue|ts|css)$/),
       'package.json': codesandboxVuePackageJson,
     },
   },
@@ -399,6 +413,9 @@ export default defineConfig({
     // 文档站同时承载 Vue SFC demo 与 React TSX demo，且会编译 packages 里的 TSX 源码：
     // plugin-react 排除 Vue 包，Vue 包的 .tsx 交给 plugin-vue-jsx，两者互不越界
     plugins: [
+      // Demo 表单 / 弹窗使用 shadcn 组件（Tailwind 类名），入口见 docs/demos/tailwind.css；
+      // 只作为 Vite CSS 插件接入，不额外生成站点级样式
+      tailwindcss(),
       // 源码包使用 2023-11 标准装饰器（如 @shallowRef accessor），
       // 与 packages/*/vite.config.ts 一样交给 SWC 编译，否则客户端与 SSR 产物都会残留装饰器语法。
       // 仅对 packages/*/src 下含装饰器的 .ts 生效：CSS 里的 @media 等也会命中代码正则，

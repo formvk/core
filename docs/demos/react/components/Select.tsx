@@ -1,7 +1,9 @@
 import type { Field } from '@formvk/core'
 import { useField } from '@formvk/react'
 import { observer } from '@formvk/reactive-react'
-import type { ChangeEvent, FocusEvent } from 'react'
+import type { FocusEvent } from 'react'
+
+import { Select as SelectPrimitive, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
 export interface SelectOption {
   label: string
@@ -15,8 +17,8 @@ export interface SelectProps {
   disabled?: boolean
   readOnly?: boolean
   onChange?: (value: unknown) => void
-  onFocus?: (event: FocusEvent<HTMLSelectElement>) => void
-  onBlur?: (event: FocusEvent<HTMLSelectElement>) => void
+  onFocus?: (event: FocusEvent<HTMLElement>) => void
+  onBlur?: (event: FocusEvent<HTMLElement>) => void
 }
 
 function toLabel(value: unknown): string {
@@ -39,33 +41,33 @@ function normalize(source: unknown): SelectOption[] {
 
 export const Select = observer((props: SelectProps) => {
   const field = useField<Field>()
-  const { value, options, placeholder, disabled, onChange, onFocus, onBlur, ...rest } = props
+  const { value, options, placeholder, disabled, readOnly, onChange, onFocus, onBlur } = props
 
   const resolvedOptions = options?.length ? options : normalize(field?.dataSource)
+  // Radix Select 的 value 必须是字符串，这里用下标做稳定映射，选项值保持原类型
+  const selectedIndex = resolvedOptions.findIndex(option => String(option.value) === String(value))
 
-  function handleChange(event: ChangeEvent<HTMLSelectElement>) {
-    onChange?.(event.target.value)
+  function handleChange(next: string) {
+    onChange?.(resolvedOptions[Number(next)]?.value)
   }
 
   return (
-    <select
-      {...rest}
-      className="dr-select"
-      value={(value as string) ?? ''}
-      disabled={disabled}
-      onChange={handleChange}
-      onFocus={onFocus}
-      onBlur={onBlur}
+    <SelectPrimitive
+      value={selectedIndex >= 0 ? String(selectedIndex) : undefined}
+      disabled={disabled || readOnly}
+      onValueChange={handleChange}
     >
-      <option value="" disabled>
-        {placeholder ?? '请选择'}
-      </option>
-      {resolvedOptions.map(option => (
-        <option key={String(option.value)} value={option.value as string}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+      <SelectTrigger className="dr-select" onFocus={onFocus} onBlur={onBlur}>
+        <SelectValue placeholder={placeholder ?? '请选择'} />
+      </SelectTrigger>
+      <SelectContent>
+        {resolvedOptions.map((option, index) => (
+          <SelectItem key={`${String(option.value)}-${index}`} value={String(index)}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </SelectPrimitive>
   )
 })
 

@@ -1,0 +1,112 @@
+/*
+ * Demo 级 Tailwind v4 入口：仅供 docs/demos 下的 Vue / React demo 使用。
+ * 刻意不引入 preflight，避免 tailwind 的全局 reset 污染 VitePress 主题；
+ * 组件所需的最小 reset 收敛到 [data-demo-ui] 作用域内。
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@custom-variant dark (&:is(.dark *));
+
+@source './components';
+@source './react/components';
+
+/*
+ * 色板对齐 antd v5：主色 #1677ff、控制边框 #d9d9d9、文字 #1f1f1f，
+ * 暗色对应 #141414 / #424242 / rgba(255,255,255,.85)。
+ * --radius 取 8px，使 rounded-md=6px（控件）、rounded-lg=8px（弹窗/下拉）。
+ */
+:root {
+  --radius: 0.5rem;
+  --background: #fff;
+  --foreground: #1f1f1f;
+  --card: #fff;
+  --card-foreground: #1f1f1f;
+  --popover: #fff;
+  --popover-foreground: #1f1f1f;
+  --primary: #1677ff;
+  --primary-foreground: #fff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #1f1f1f;
+  --muted: #f5f5f5;
+  --muted-foreground: #8c8c8c;
+  --accent: #f5f5f5;
+  --accent-foreground: #1f1f1f;
+  --destructive: #ff4d4f;
+  --border: #d9d9d9;
+  --input: #d9d9d9;
+  --ring: #1677ff;
+}
+
+.dark {
+  --background: #141414;
+  --foreground: rgb(255 255 255 / 85%);
+  --card: #1f1f1f;
+  --card-foreground: rgb(255 255 255 / 85%);
+  --popover: #1f1f1f;
+  --popover-foreground: rgb(255 255 255 / 85%);
+  --primary: #1677ff;
+  --primary-foreground: #fff;
+  --secondary: #1f1f1f;
+  --secondary-foreground: rgb(255 255 255 / 85%);
+  --muted: #262626;
+  --muted-foreground: rgb(255 255 255 / 45%);
+  --accent: #262626;
+  --accent-foreground: rgb(255 255 255 / 85%);
+  --destructive: #ff4d4f;
+  --border: #424242;
+  --input: #424242;
+  --ring: #1677ff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* preflight 的替代：只重置 shadcn 组件自身，入口统一标记 data-demo-ui */
+@layer base {
+  [data-demo-ui],
+  [data-demo-ui] *,
+  [data-demo-ui] *::before,
+  [data-demo-ui] *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--color-border);
+  }
+
+  [data-demo-ui] :where(button, input, textarea) {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  [data-demo-ui] :where(svg) {
+    display: block;
+    vertical-align: middle;
+  }
+}

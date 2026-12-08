@@ -28,8 +28,8 @@ export const FormItem = observer(function FormItem(props: FormItemProps) {
   return (
     <div className="dr-field">
       <span className="dr-field__label">
-        {title}
         {marked ? <em className="dr-field__required">*</em> : null}
+        {title}
       </span>
       <span className="dr-field__control">
         {children}

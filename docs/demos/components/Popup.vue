@@ -3,6 +3,8 @@ import type { PopupModel } from '@formvk/models'
 import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@formvk/vue'
 
 import { ArrayItems, components, FormItem } from './index'
+import { Button } from './ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 
 const props = withDefaults(
   defineProps<{
@@ -29,61 +31,45 @@ async function onSubmit() {
     // 校验失败时字段自身会展示错误，弹窗保持打开
   }
 }
+
+function onOpenChange(open: boolean) {
+  if (!open) props.model.close()
+}
 </script>
 
 <template>
   <OptionsProvider>
-    <div v-if="model.visible" class="dv-popup">
-      <div class="dv-popup__body">
-        <h4 v-if="title" class="dv-popup__title">{{ title }}</h4>
-        <FormProvider :form="model.form">
-          <SchemaField :schema="schema" />
-        </FormProvider>
-        <div class="dv-popup__actions">
-          <button class="dv-popup__btn" @click="onSubmit">{{ okText }}</button>
-          <button class="dv-popup__btn dv-popup__btn--ghost" @click="model.close()">{{ cancelText }}</button>
+    <Dialog :open="model.visible" @update:open="onOpenChange">
+      <DialogContent class="sm:max-w-[380px]">
+        <DialogHeader>
+          <DialogTitle :class="title ? undefined : 'sr-only'">{{ title ?? '表单' }}</DialogTitle>
+          <DialogDescription class="sr-only">{{ title ?? '表单' }}</DialogDescription>
+        </DialogHeader>
+        <div class="dv-popup">
+          <FormProvider :form="model.form">
+            <SchemaField :schema="schema" />
+          </FormProvider>
         </div>
-      </div>
-    </div>
+        <DialogFooter>
+          <Button variant="outline" @click="model.close()">{{ cancelText }}</Button>
+          <Button @click="onSubmit">{{ okText }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </OptionsProvider>
 </template>
 
 <style>
+/*
+ * 弹窗内部仍按 FormItem 的两列布局排字段；遮罩、面板与按钮统一交给 shadcn Dialog / Button。
+ */
 .dv-popup {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background-color: var(--dv-demo-backdrop, rgb(0 0 0 / 45%));
-}
-
-.dv-popup__body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: min(360px, 100%);
-  padding: 20px;
-  color: var(--dv-demo-text-1, #1e293b);
-  background-color: var(--dv-demo-bg, #fff);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  gap: 14px;
+  padding: 4px 24px 16px;
 }
 
-/* 暗色下加深投影并补一条边框，避免面板与遮罩糊在一起 */
-.dark .dv-popup__body {
-  border: 1px solid var(--dv-demo-divider, #2e2e32);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 60%);
-}
-
-.dv-popup__title {
-  margin: 0;
-  font-size: 16px;
-}
-
-/* Schema 字段布局：文档站由主题提供，这里补齐让在线沙箱同样有样式 */
 .dv-popup .dv-field {
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
@@ -93,17 +79,17 @@ async function onSubmit() {
 }
 
 .dv-popup .dv-field__label {
-  padding-top: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--dv-demo-text-1, #1e293b);
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5714;
+  color: var(--dv-demo-text-1, #1f1f1f);
 }
 
 .dv-popup .dv-field__required {
-  margin-left: 2px;
+  margin-right: 4px;
   font-style: normal;
-  color: var(--dv-demo-danger, #e5484d);
+  color: var(--dv-demo-danger, #ff4d4f);
 }
 
 .dv-popup .dv-field__control {
@@ -115,63 +101,11 @@ async function onSubmit() {
 
 .dv-popup .dv-field__description {
   font-size: 12px;
-  color: var(--dv-demo-text-2, #64748b);
+  color: var(--dv-demo-text-2, #8c8c8c);
 }
 
 .dv-popup .dv-field__error {
   font-size: 12px;
-  color: var(--dv-demo-danger, #e5484d);
-}
-
-.dv-popup .dv-input,
-.dv-popup .dv-select {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 7px 12px;
-  border: 1px solid var(--dv-demo-divider, #e2e8f0);
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--dv-demo-text-1, #1e293b);
-  background-color: var(--dv-demo-bg, #fff);
-  outline: none;
-}
-
-.dv-popup .dv-input:focus,
-.dv-popup .dv-select:focus {
-  border-color: var(--dv-demo-brand, #2563eb);
-  box-shadow: 0 0 0 3px var(--dv-demo-brand-soft, rgb(37 99 235 / 14%));
-}
-
-.dv-popup__actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.dv-popup__btn {
-  padding: 7px 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--dv-demo-on-brand, #fff);
-  cursor: pointer;
-  background-color: var(--dv-demo-brand, #2563eb);
-  transition:
-    opacity 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-
-.dv-popup__btn:hover {
-  opacity: 0.88;
-}
-
-.dv-popup__btn--ghost {
-  color: var(--dv-demo-text-1, #1e293b);
-  background-color: transparent;
-  border-color: var(--dv-demo-divider, #e2e8f0);
+  color: var(--dv-demo-danger, #ff4d4f);
 }
 </style>

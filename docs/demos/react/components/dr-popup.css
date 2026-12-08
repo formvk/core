@@ -1,39 +1,13 @@
+/*
+ * 弹窗内部仍按 FormItem 的两列布局排字段；遮罩、面板与按钮统一交给 shadcn Dialog / Button。
+ */
 .dr-popup {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background-color: var(--dr-demo-backdrop, rgb(0 0 0 / 45%));
-}
-
-.dr-popup__body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: min(360px, 100%);
-  padding: 20px;
-  color: var(--dr-demo-text-1, #1e293b);
-  background-color: var(--dr-demo-bg, #fff);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  gap: 14px;
+  padding: 4px 24px 16px;
 }
 
-/* Dark mode: deepen the shadow and add a border so the panel separates from the mask */
-.dark .dr-popup__body {
-  border: 1px solid var(--dr-demo-divider, #2e2e32);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 60%);
-}
-
-.dr-popup__title {
-  margin: 0;
-  font-size: 16px;
-}
-
-/* Schema field layout: provided by the docs theme on site, repeated here so the
-   online sandbox renders the same layout without the VitePress theme CSS */
 .dr-popup .dr-field {
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
@@ -43,17 +17,17 @@
 }
 
 .dr-popup .dr-field__label {
-  padding-top: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--dr-demo-text-1, #1e293b);
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5714;
+  color: var(--dr-demo-text-1, #1f1f1f);
 }
 
 .dr-popup .dr-field__required {
-  margin-left: 2px;
+  margin-right: 4px;
   font-style: normal;
-  color: var(--dr-demo-danger, #e5484d);
+  color: var(--dr-demo-danger, #ff4d4f);
 }
 
 .dr-popup .dr-field__control {
@@ -65,62 +39,10 @@
 
 .dr-popup .dr-field__description {
   font-size: 12px;
-  color: var(--dr-demo-text-2, #64748b);
+  color: var(--dr-demo-text-2, #8c8c8c);
 }
 
 .dr-popup .dr-field__error {
   font-size: 12px;
-  color: var(--dr-demo-danger, #e5484d);
-}
-
-.dr-popup .dr-input,
-.dr-popup .dr-select {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 7px 12px;
-  border: 1px solid var(--dr-demo-divider, #e2e8f0);
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--dr-demo-text-1, #1e293b);
-  background-color: var(--dr-demo-bg, #fff);
-  outline: none;
-}
-
-.dr-popup .dr-input:focus,
-.dr-popup .dr-select:focus {
-  border-color: var(--dr-demo-brand, #2563eb);
-  box-shadow: 0 0 0 3px var(--dr-demo-brand-soft, rgb(37 99 235 / 14%));
-}
-
-.dr-popup__actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.dr-popup__btn {
-  padding: 7px 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--dr-demo-on-brand, #fff);
-  cursor: pointer;
-  background-color: var(--dr-demo-brand, #2563eb);
-  transition:
-    opacity 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-
-.dr-popup__btn:hover {
-  opacity: 0.88;
-}
-
-.dr-popup__btn--ghost {
-  color: var(--dr-demo-text-1, #1e293b);
-  background-color: transparent;
-  border-color: var(--dr-demo-divider, #e2e8f0);
+  color: var(--dr-demo-danger, #ff4d4f);
 }

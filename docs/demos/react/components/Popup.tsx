@@ -4,6 +4,8 @@ import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@f
 import { observer } from '@formvk/reactive-react'
 
 import { ArrayItems, components, FormItem } from './index'
+import { Button } from './ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 
 import './dr-popup.css'
 
@@ -35,8 +37,6 @@ interface PopupViewProps {
 
 // 响应式读取（visible/form）放在 observer 内层，保证可见态变化时组件重渲染
 const PopupView = observer(({ model, schema, title, okText = '保存', cancelText = '取消' }: PopupViewProps) => {
-  if (!model.visible) return null
-
   async function onSubmit() {
     try {
       await model.onSubmit()
@@ -47,22 +47,27 @@ const PopupView = observer(({ model, schema, title, okText = '保存', cancelTex
 
   return (
     <OptionsProvider>
-      <div className="dr-popup">
-        <div className="dr-popup__body">
-          {title ? <h4 className="dr-popup__title">{title}</h4> : null}
-          <FormProvider form={model.form}>
-            <SchemaField schema={schema} />
-          </FormProvider>
-          <div className="dr-popup__actions">
-            <button type="button" className="dr-popup__btn" onClick={onSubmit}>
-              {okText}
-            </button>
-            <button type="button" className="dr-popup__btn dr-popup__btn--ghost" onClick={() => model.close()}>
-              {cancelText}
-            </button>
+      <Dialog open={model.visible} onOpenChange={open => (!open ? model.close() : undefined)}>
+        <DialogContent className="sm:max-w-[380px]">
+          <DialogHeader>
+            <DialogTitle className={title ? undefined : 'sr-only'}>{title ?? '表单'}</DialogTitle>
+            <DialogDescription className="sr-only">{title ?? '表单'}</DialogDescription>
+          </DialogHeader>
+          <div className="dr-popup">
+            <FormProvider form={model.form}>
+              <SchemaField schema={schema} />
+            </FormProvider>
           </div>
-        </div>
-      </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => model.close()}>
+              {cancelText}
+            </Button>
+            <Button type="button" onClick={onSubmit}>
+              {okText}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </OptionsProvider>
   )
 })

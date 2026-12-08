@@ -57,9 +57,9 @@ async function onReset() {
 .dv-search .dv-field__label {
   padding-top: 0;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--dv-demo-text-1, #1e293b);
+  font-weight: 400;
+  line-height: 1.5714;
+  color: var(--dv-demo-text-1, #1f1f1f);
   white-space: nowrap;
 }
 
@@ -75,47 +75,45 @@ async function onReset() {
   color: var(--dv-demo-danger, #e5484d);
 }
 
-.dv-search .dv-input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 7px 12px;
-  border: 1px solid var(--dv-demo-divider, #e2e8f0);
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--dv-demo-text-1, #1e293b);
-  background-color: var(--dv-demo-bg, #fff);
-  outline: none;
-}
-
-.dv-search .dv-input:focus {
-  border-color: var(--dv-demo-brand, #2563eb);
-  box-shadow: 0 0 0 3px var(--dv-demo-brand-soft, rgb(37 99 235 / 14%));
-}
-
 .dv-search__btn {
-  padding: 7px 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 15px;
+  border: 1px solid var(--dv-demo-brand, #1677ff);
+  border-radius: 6px;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-weight: 400;
+  line-height: 1.5714;
   color: var(--dv-demo-on-brand, #fff);
   cursor: pointer;
-  background-color: var(--dv-demo-brand, #2563eb);
+  background-color: var(--dv-demo-brand, #1677ff);
   transition:
-    opacity 0.2s,
+    background-color 0.2s,
     border-color 0.2s,
     color 0.2s;
 }
 
 .dv-search__btn:hover {
-  opacity: 0.88;
+  border-color: #4096ff;
+  background-color: #4096ff;
 }
 
 .dv-search__btn--ghost {
-  color: var(--dv-demo-text-1, #1e293b);
+  color: var(--dv-demo-text-1, #1f1f1f);
+  background-color: var(--dv-demo-bg, #fff);
+  border-color: var(--dv-demo-border, #d9d9d9);
+}
+
+.dv-search__btn--ghost:hover {
+  border-color: #4096ff;
+  color: #4096ff;
+  background-color: var(--dv-demo-bg, #fff);
+}
+
+.dark .dv-search__btn--ghost,
+.dark .dv-search__btn--ghost:hover {
   background-color: transparent;
-  border-color: var(--dv-demo-divider, #e2e8f0);
 }
 </style>

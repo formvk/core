@@ -1,30 +1,26 @@
 import { observer } from '@formvk/reactive-react'
-import type { ChangeEvent, FocusEvent } from 'react'
+import type { FocusEvent } from 'react'
+
+import { Checkbox as CheckboxPrimitive } from './ui/checkbox'
 
 export interface CheckboxProps {
   value?: unknown
   disabled?: boolean
   readOnly?: boolean
   onChange?: (value: boolean) => void
-  onFocus?: (event: FocusEvent<HTMLInputElement>) => void
-  onBlur?: (event: FocusEvent<HTMLInputElement>) => void
+  onFocus?: (event: FocusEvent<HTMLButtonElement>) => void
+  onBlur?: (event: FocusEvent<HTMLButtonElement>) => void
 }
 
 export const Checkbox = observer((props: CheckboxProps) => {
-  const { value, disabled, readOnly, onChange, onFocus, onBlur, ...rest } = props
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    onChange?.(event.target.checked)
-  }
+  const { value, disabled, readOnly, onChange, onFocus, onBlur } = props
 
   return (
-    <input
-      {...rest}
+    <CheckboxPrimitive
       className="dr-checkbox"
-      type="checkbox"
       checked={!!value}
       disabled={disabled || readOnly}
-      onChange={handleChange}
+      onCheckedChange={checked => onChange?.(checked === true)}
       onFocus={onFocus}
       onBlur={onBlur}
     />

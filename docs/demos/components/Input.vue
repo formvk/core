@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { Input as InputPrimitive } from './ui/input'
+
 // defineModel 展开为 modelValue prop + update:modelValue emit，与适配层的 v-model 契约一致
 const modelRef = defineModel<unknown>()
 
@@ -16,9 +18,9 @@ const emit = defineEmits<{
   blur: [event: FocusEvent]
 }>()
 
-// 原生 input 直接 v-model：IME 拼字等边界交给 vModelText 指令，这里只保留类型转换
+// 原生 input 的值统一为字符串，number 类型在写回表单时转换
 const value = computed({
-  get: () => modelRef.value ?? '',
+  get: () => String(modelRef.value ?? ''),
   set: next => {
     modelRef.value = props.type === 'number' ? (next === '' ? undefined : Number(next)) : next
   },
@@ -26,7 +28,7 @@ const value = computed({
 </script>
 
 <template>
-  <input
+  <InputPrimitive
     v-model="value"
     class="dv-input"
     :type="type ?? 'text'"

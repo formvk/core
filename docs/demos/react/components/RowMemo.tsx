@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { Input } from './Input'
+
 export interface RowMemoProps {
   seed: string
 }
@@ -14,12 +16,7 @@ export function RowMemo(props: RowMemoProps) {
   return (
     <label className="dr-perf-array__memo">
       <span>内部状态</span>
-      <input
-        className="dr-input"
-        value={draft}
-        data-memo-seed={props.seed}
-        onChange={event => setDraft(event.target.value)}
-      />
+      <Input value={draft} onChange={value => setDraft(typeof value === 'string' ? value : '')} />
     </label>
   )
 }

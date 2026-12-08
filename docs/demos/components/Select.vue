@@ -3,6 +3,8 @@ import type { Field } from '@formvk/core'
 import { useField } from '@formvk/vue'
 import { computed } from 'vue'
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
+
 interface Option {
   label: string
   value: unknown
@@ -43,19 +45,27 @@ const resolvedOptions = computed<Option[]>(() => {
   if (props.options?.length) return props.options
   return normalize(field.value?.dataSource)
 })
+
+// reka-ui 的 Select 值统一走字符串，这里用下标做稳定映射，选项值保持原类型
+const selected = computed(() => {
+  const index = resolvedOptions.value.findIndex(option => String(option.value) === String(modelRef.value))
+  return index >= 0 ? String(index) : undefined
+})
+
+function handleChange(next: unknown) {
+  modelRef.value = resolvedOptions.value[Number(next)]?.value
+}
 </script>
 
 <template>
-  <select
-    v-model="modelRef"
-    class="dv-select"
-    :disabled="disabled"
-    @focus="emit('focus', $event)"
-    @blur="emit('blur', $event)"
-  >
-    <option value="" disabled>{{ placeholder ?? '请选择' }}</option>
-    <option v-for="option in resolvedOptions" :key="option.value" :value="option.value">
-      {{ option.label }}
-    </option>
-  </select>
+  <Select :model-value="selected" :disabled="disabled || readOnly" @update:model-value="handleChange">
+    <SelectTrigger class="dv-select" @focus="emit('focus', $event)" @blur="emit('blur', $event)">
+      <SelectValue :placeholder="placeholder ?? '请选择'" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem v-for="(option, index) in resolvedOptions" :key="index" :value="String(index)">
+        {{ option.label }}
+      </SelectItem>
+    </SelectContent>
+  </Select>
 </template>

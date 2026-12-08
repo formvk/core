@@ -1,6 +1,8 @@
 import { observer } from '@formvk/reactive-react'
 import type { ChangeEvent, FocusEvent } from 'react'
 
+import { Textarea as TextareaPrimitive } from './ui/textarea'
+
 export interface TextareaProps {
   value?: unknown
   placeholder?: string
@@ -20,7 +22,7 @@ export const Textarea = observer((props: TextareaProps) => {
   }
 
   return (
-    <textarea
+    <TextareaPrimitive
       {...rest}
       className="dr-textarea"
       rows={rows ?? 3}

@@ -25,8 +25,8 @@ const fieldErrors = computed(() => (field.value?.selfErrors ?? []) as string[])
 <template>
   <div class="dv-field">
     <span class="dv-field__label">
-      {{ props.label ?? fieldTitle }}
       <em v-if="props.required ?? fieldRequired" class="dv-field__required">*</em>
+      {{ props.label ?? fieldTitle }}
     </span>
     <span class="dv-field__control">
       <slot />
