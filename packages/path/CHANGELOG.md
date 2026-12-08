@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.18](https://github.com/formvk/core/compare/v1.2.0-beta.17...v1.2.0-beta.18) (2026-12-08)
+
+**Note:** Version bump only for package @formvk/path
+
 # [1.2.0-beta.17](https://github.com/formvk/core/compare/v1.2.0-beta.16...v1.2.0-beta.17) (2026-12-08)
 
 **Note:** Version bump only for package @formvk/path
