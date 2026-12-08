@@ -1,7 +1,7 @@
 /* oxlint-disable typescript/no-explicit-any -- TableOptions/TableModel 的公开泛型默认值需保持 any：未指定记录、状态或表单值类型时允许任意对象结构，收窄为 Record<string, unknown> 会破坏现有调用方的属性访问 */
 import type { Form, IFormProps } from '@formvk/core'
 import { createForm } from '@formvk/core'
-import { observable, shallowRef } from '@formvk/reactive'
+import { markRaw, observable, shallowRef } from '@formvk/reactive'
 import type { Stringify } from '@formvk/schema'
 import { Schema } from '@formvk/schema'
 import { clone } from '@formvk/shared'
@@ -65,6 +65,7 @@ export interface TableOptions<
  * 只负责数据流转，渲染交给 React / Vue 的表格容器；
  * 开启 `incremental` 后支持分页追加（上拉加载更多）。
  */
+@markRaw
 export class TableModel<
   IRecord extends object = any,
   IState extends object = any,

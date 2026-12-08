@@ -1,3 +1,5 @@
+import { reactive } from '@formvk/reactive'
+
 import type { GeneralField } from '..'
 import {
   createForm,
@@ -756,4 +758,12 @@ test('响应式 values 传入时不会被二次克隆', () => {
   expect(form.values.bb).toEqual(2)
   // 普通对象入参会先克隆，避免外部引用被意外修改
   expect(values.bb).toBeUndefined()
+})
+
+test('Form 与字段实例被 @markRaw 标记，不会被 Vue 响应式代理', () => {
+  const form = attach(createForm())
+  const field = attach(form.createField({ name: 'raw' })!)
+
+  expect(reactive(form)).toBe(form)
+  expect(reactive(field)).toBe(field)
 })

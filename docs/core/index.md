@@ -10,7 +10,7 @@ pnpm add @formvk/core
 import { createForm, onFieldValueChange, onFormSubmit } from '@formvk/core'
 ```
 
-> `@formvk/vue` 导出的 `createForm` 额外调用了 `markRaw`，因此在 Vue 应用中请优先从绑定包导入 `createForm`。effect 钩子与类型守卫只由 `@formvk/core` 导出。
+> `Form` 与字段模型类已通过 `@markRaw` 标记，Vue 不会把实例转换成响应式代理；`@formvk/vue`、`@formvk/react` 也导出 `createForm`，从绑定包导入即可。effect 钩子与类型守卫只由 `@formvk/core` 导出。
 
 ## `createForm`
 

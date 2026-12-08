@@ -25,7 +25,7 @@ import {
 function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 ```
 
-创建表单模型。它被标记为 `markRaw`，Vue 不会把它转换成响应式代理。
+创建表单模型。`Form` 类本身通过 `@markRaw` 标记，Vue 不会把它转换成响应式代理。
 
 常用表单方法：
 

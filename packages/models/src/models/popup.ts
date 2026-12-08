@@ -1,7 +1,7 @@
 /* oxlint-disable typescript/no-explicit-any -- PopupModel 的公开泛型默认值需保持 any：未指定表单值类型时允许任意对象结构，收窄为 Record<string, unknown> 会破坏现有调用方 */
 import type { Form, IFormProps } from '@formvk/core'
 import { createForm } from '@formvk/core'
-import { shallowRef } from '@formvk/reactive'
+import { markRaw, shallowRef } from '@formvk/reactive'
 import { clone } from '@formvk/shared'
 
 export interface PopupOptions<IValues extends object> extends IFormProps<IValues> {}
@@ -10,6 +10,7 @@ export interface PopupOptions<IValues extends object> extends IFormProps<IValues
  * 弹窗表单模型：open 时用传入值重建 form，提交成功后自动关闭。
  * 与 UI 无关，React / Vue 容器可以复用同一实例。
  */
+@markRaw
 export class PopupModel<IValues extends object = any> {
   @shallowRef accessor visible = false
 

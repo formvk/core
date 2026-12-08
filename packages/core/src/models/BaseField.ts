@@ -1,5 +1,5 @@
 /* oxlint-disable typescript/no-explicit-any -- 字段公开访问器 title/description/content/data 与装饰器/组件类型承载用户自定义任意数据，泛型默认值需保持 any 以兼容公开 API 的任意透传 */
-import { action, batch, computed, reactive, shallowRef } from '@formvk/reactive'
+import { action, batch, computed, markRaw, reactive, shallowRef } from '@formvk/reactive'
 import type { FormPathPattern } from '@formvk/shared'
 import { each, FormPath, isFn, isValid, toArr } from '@formvk/shared'
 
@@ -17,6 +17,7 @@ import { LifeCycleTypes } from '../types'
 import type { Form } from './Form'
 import { Query } from './Query'
 
+@markRaw
 export class BaseField<ComponentProps = any, DecoratorProps = any, IRecord extends object = any> {
   @shallowRef accessor title: any = undefined
   @shallowRef accessor description: any = undefined

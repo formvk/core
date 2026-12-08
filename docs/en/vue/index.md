@@ -25,7 +25,7 @@ import {
 function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 ```
 
-Creates a form model. It is marked as `markRaw`, so Vue will not turn it into a reactive proxy.
+Creates a form model. The `Form` class is marked with `@markRaw`, so Vue never turns it into a reactive proxy.
 
 Common form methods:
 

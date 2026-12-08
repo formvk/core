@@ -10,7 +10,7 @@ pnpm add @formvk/core
 import { createForm, onFieldValueChange, onFormSubmit } from '@formvk/core'
 ```
 
-> `@formvk/vue` exports its own `createForm` that additionally calls `markRaw`, so prefer importing `createForm` from the binding package inside apps. Effect hooks and type guards are only exported by `@formvk/core`.
+> `Form` and the field model classes are marked with `@markRaw`, so Vue never turns their instances into reactive proxies. `@formvk/vue` and `@formvk/react` also export `createForm`, so importing it from a binding package works too. Effect hooks and type guards are only exported by `@formvk/core`.
 
 ## `createForm`
 

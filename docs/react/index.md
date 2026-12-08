@@ -48,7 +48,7 @@ React 不会自动追踪响应式读取。在内置组件之外渲染表单或�
 function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 ```
 
-创建表单模型。与 Vue 绑定不同，这里不需要 `markRaw`：React 不会把普通对象转换成响应式代理，`Form` 实例自带装饰过的响应式访问器。
+创建表单模型。`Form` 类已通过 `@markRaw` 标记，Vue 不会把实例转换成响应式代理；React 本身也不会代理普通对象，实例自带装饰过的响应式访问器。
 
 **在哪里创建表单。** 把 `createSchemaOptions` 工厂与 `schema` 放在模块层级 —— 它们是静态的，可以安全共享 —— 表单则在组件内部惰性创建。函数组件每次渲染都会重新执行函数体，因此直接调用 `createForm()` 会在每次渲染时重建模型；而模块级单例会在所有挂载实例之间共享同一份状态，并在卸载后继续保留过期的值。`useState` 的惰性初始化在每个实例中只运行一次，`FormProvider` 会在卸载时销毁模型：
 

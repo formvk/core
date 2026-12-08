@@ -88,6 +88,21 @@ const model = observable({ count: 0 })
 observe(model, ({ path }) => console.log(path)) // ['count']
 ```
 
+需要让对象始终保持原始引用时用 `markRaw`：它会打上 Vue 的 `__v_skip` 标记，之后不会再被 `reactive` / `observable` 代理，非对象入参原样返回。除了函数调用，它也支持 class / field / accessor 装饰器：class 形态标记原型（实例与子类实例都不会被代理）；field 形态只标记初始值，需要每次赋值都保持标记时用 accessor 形态：
+
+```ts
+import { markRaw } from '@formvk/reactive'
+
+const chart = markRaw(createChart())
+
+@markRaw
+class ChartModel {}
+
+class Model {
+  @markRaw accessor options = { theme: 'light' }
+}
+```
+
 ## 派生与 effects
 
 | API                   | 说明                                                     |

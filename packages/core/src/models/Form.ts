@@ -1,5 +1,5 @@
 /* oxlint-disable typescript/no-explicit-any -- 表单公开泛型默认值需保持 any：Form<ValueType> 未显式指定值类型时 values 允许任意结构，createArrayField 默认 Value 为 any[]，收窄会破坏公开 API */
-import { action, autorun, batch, computed, observable, observe, shallow, shallowRef } from '@formvk/reactive'
+import { action, autorun, batch, computed, markRaw, observable, observe, shallow, shallowRef } from '@formvk/reactive'
 import type { Dispose } from '@formvk/reactive'
 import type { FormPathPattern } from '@formvk/shared'
 import { FormPath, globalThisPolyfill, isArr, isObj, isPlainObj, isValid, merge, uid } from '@formvk/shared'
@@ -63,6 +63,7 @@ function getFormDevTools(): IFormDevTools | undefined {
   return (globalThisPolyfill as unknown as Record<string, unknown>)[DEV_TOOLS_HOOK] as IFormDevTools | undefined
 }
 
+@markRaw
 export class Form<ValueType extends object = any> {
   displayName = 'Form'
   id = ''

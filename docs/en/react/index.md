@@ -48,7 +48,7 @@ Built-in components (`SchemaField`, `RecursionField`, `ReactiveField`, `FormCons
 function createForm<T extends object = any>(options?: IFormProps<T>): Form<T>
 ```
 
-Creates a form model. Unlike the Vue binding, no `markRaw` step is needed: React never converts plain objects into reactive proxies, and the `Form` instance carries its own decorated reactive accessors.
+Creates a form model. The `Form` class is marked with `@markRaw`, so Vue never turns its instances into reactive proxies; React never proxies plain objects either, and the instance carries its own decorated reactive accessors.
 
 **Where to create the form.** Keep the `createSchemaOptions` factory and the `schema` at module level — they are static and safely shared — but create the form lazily inside the component. A function component re-runs its body on every render, so a bare `createForm()` would rebuild the model on every render; a module-level singleton would instead share one piece of state across every mounted instance and keep stale values alive after unmount. The `useState` lazy initializer runs exactly once per instance, and `FormProvider` disposes the model on unmount:
 

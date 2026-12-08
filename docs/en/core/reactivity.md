@@ -88,6 +88,21 @@ const model = observable({ count: 0 })
 observe(model, ({ path }) => console.log(path)) // ['count']
 ```
 
+Use `markRaw` when an object must keep its raw reference: it sets Vue's `__v_skip` flag so the object is never wrapped by `reactive` / `observable`; non-object inputs are returned as is. Besides calling it directly, it also works as a class / field / accessor decorator — the class form marks the prototype (instances and subclass instances are never proxied), the field form marks only the initial value, and the accessor form keeps the mark on every assignment:
+
+```ts
+import { markRaw } from '@formvk/reactive'
+
+const chart = markRaw(createChart())
+
+@markRaw
+class ChartModel {}
+
+class Model {
+  @markRaw accessor options = { theme: 'light' }
+}
+```
+
 ## Derivations and effects
 
 | API                   | Description                                                                                    |
