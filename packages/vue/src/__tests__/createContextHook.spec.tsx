@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick, shallowRef } from 'vue'
 import type { ComputedRef } from 'vue'
 
-import { createGetterHook } from '../hocs'
+import { createContextHook } from '../hocs'
 import { PopupProvider, usePopup } from '../hooks/usePopup'
 import { TableProvider, useTable } from '../hooks/useTable'
 
@@ -12,9 +12,9 @@ interface CounterState {
   label: string
 }
 
-const [CounterProvider, useCounter] = createGetterHook<CounterState>('Counter')
+const [CounterProvider, useCounter] = createContextHook<CounterState>('Counter')
 
-describe('createGetterHook', () => {
+describe('createContextHook', () => {
   test('返回 [Provider, useXxx]，支持完整状态 / key / selector 读取', () => {
     const Probe = defineComponent({
       setup() {
@@ -126,8 +126,8 @@ describe('createGetterHook', () => {
     ).toThrow('[formvk] Counter context is not available')
   })
 
-  test('不同 createGetterHook 的上下文互相隔离', () => {
-    const [, useOther] = createGetterHook<CounterState>('Other')
+  test('不同 createContextHook 的上下文互相隔离', () => {
+    const [, useOther] = createContextHook<CounterState>('Other')
 
     const Probe = defineComponent({
       setup() {
@@ -158,8 +158,8 @@ describe('createGetterHook', () => {
       locale?: string
     }
 
-    const [DeepScopeProvider, useDeepScope] = createGetterHook<ScopeState>('DeepScope', true)
-    const [ReplaceScopeProvider, useReplaceScope] = createGetterHook<ScopeState>('ReplaceScope')
+    const [DeepScopeProvider, useDeepScope] = createContextHook<ScopeState>('DeepScope', true)
+    const [ReplaceScopeProvider, useReplaceScope] = createContextHook<ScopeState>('ReplaceScope')
 
     test('deep: true 时嵌套 Provider 惰性合并，内层同名键优先', () => {
       const Probe = defineComponent({
@@ -273,7 +273,7 @@ describe('createGetterHook', () => {
   })
 })
 
-describe('createGetterHook types', () => {
+describe('createContextHook types', () => {
   interface BaseState {
     name: string
     tags: string[]
@@ -282,7 +282,7 @@ describe('createGetterHook types', () => {
     extra: number
   }
 
-  const [TypedProvider, useTyped] = createGetterHook<BaseState>('Typed')
+  const [TypedProvider, useTyped] = createContextHook<BaseState>('Typed')
 
   test('读取重载返回 ComputedRef', () => {
     const TypeProbe = defineComponent({

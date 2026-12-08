@@ -56,10 +56,10 @@ describe('hooks', () => {
     expect(() => mount(UnsafeProbe)).toThrow('[formvk] Form context is not available')
   })
 
-  test('GetterHook 支持 key / selector，Provider 值替换后同步更新', async () => {
+  test('ContextHook 支持 key / selector，Provider 值替换后同步更新', async () => {
     const formRef = shallowRef(createForm({ values: { name: 'Ada' } }))
 
-    const GetterProbe = defineComponent({
+    const ContextProbe = defineComponent({
       setup() {
         const values = useForm('values')
         const name = useForm(state => String(state.values.name))
@@ -72,7 +72,7 @@ describe('hooks', () => {
         setup() {
           return () => (
             <FormContextProvider value={formRef.value}>
-              <GetterProbe />
+              <ContextProbe />
             </FormContextProvider>
           )
         },

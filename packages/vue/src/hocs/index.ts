@@ -1,2 +1,2 @@
-export * from './createGetterHook'
+export * from './createContextHook'
 export * from './connect'

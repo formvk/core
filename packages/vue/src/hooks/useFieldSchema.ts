@@ -1,5 +1,5 @@
 import type { Schema } from '@formvk/schema'
 
-import { createGetterHook } from '../hocs'
+import { createContextHook } from '../hocs'
 
-export const [SchemaProvider, useFieldSchema] = createGetterHook<Schema>('Schema')
+export const [SchemaProvider, useFieldSchema] = createContextHook<Schema>('Schema')

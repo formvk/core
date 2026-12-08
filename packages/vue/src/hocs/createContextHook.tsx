@@ -9,7 +9,7 @@ import type { ComputedRef, DefineComponent, InjectionKey, PropType, Ref } from '
  * - 第二个参数传 true 时按安全模式读取：上下文缺失返回 undefined，而不是抛错；
  * - 泛型 S 可把读取结果收窄为 State 的子类型。
  */
-export interface GetterHook<State> {
+export interface ContextHook<State> {
   <S extends State>(): ComputedRef<S>
   <S extends State>(safe: true): ComputedRef<S | undefined>
   <S extends State, T = unknown>(selector: (state: S) => T): ComputedRef<T>
@@ -18,13 +18,13 @@ export interface GetterHook<State> {
   <S extends State, Key extends keyof S>(key: Key, safe: true): ComputedRef<S[Key] | undefined>
 }
 
-export interface IGetterProviderProps<State> {
+export interface IContextProviderProps<State> {
   value?: State
   /** JSX 子节点在运行时由 jsx-runtime 转为默认插槽，这里仅用于 JSX 类型校验 */
   children?: unknown
 }
 
-export type GetterProvider<State> = DefineComponent<{
+export type ContextProvider<State> = DefineComponent<{
   value: {
     type: PropType<State | undefined>
     default: undefined
@@ -51,10 +51,10 @@ function mergeState<State>(parent: State | undefined, value: State | undefined):
 }
 
 /**
- * 创建一个 Provider + useXxx 的组合，Provider 负责注入状态，useXxx 按 GetterHook 签名读取：
+ * 创建一个 Provider + useXxx 的组合，Provider 负责注入状态，useXxx 按 ContextHook 签名读取：
  *
  * ```ts
- * const [FooProvider, useFoo] = createGetterHook<Foo>('Foo')
+ * const [FooProvider, useFoo] = createContextHook<Foo>('Foo')
  * ```
  *
  * 非安全模式在 Provider 缺失时抛错，避免把未注入状态误当作合法空值向下游传递；
@@ -63,10 +63,10 @@ function mergeState<State>(parent: State | undefined, value: State | undefined):
  * @param name Provider 显示名与错误信息中使用的名称
  * @param deep 为 true 时 Provider 与外层同上下文的值惰性合并（内层同名键优先），否则整体替换
  */
-export function createGetterHook<State>(
+export function createContextHook<State>(
   name: string,
   deep?: boolean
-): readonly [GetterProvider<State>, GetterHook<State>] {
+): readonly [ContextProvider<State>, ContextHook<State>] {
   const key: InjectionKey<Ref<State | undefined>> = Symbol(name)
 
   const Provider = defineComponent({
@@ -88,7 +88,7 @@ export function createGetterHook<State>(
     },
   })
 
-  function useGetter(...args: [target?: unknown, safe?: true]) {
+  function useContextValue(...args: [target?: unknown, safe?: true]) {
     const stateRef = inject(key, undefined)
     // safe 既可能作为唯一参数（useXxx(true)），也可能跟在 selector / key 之后
     const [first, second] = args
@@ -109,5 +109,5 @@ export function createGetterHook<State>(
     })
   }
 
-  return [Provider as unknown as GetterProvider<State>, useGetter as GetterHook<State>] as const
+  return [Provider as unknown as ContextProvider<State>, useContextValue as ContextHook<State>] as const
 }

@@ -1,5 +1,5 @@
 import type { Form } from '@formvk/core'
 
-import { createGetterHook } from '../hocs'
+import { createContextHook } from '../hocs'
 
-export const [FormProvider, useForm] = createGetterHook<Form>('Form')
+export const [FormProvider, useForm] = createContextHook<Form>('Form')

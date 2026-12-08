@@ -1,5 +1,5 @@
 import type { GeneralField } from '@formvk/core'
 
-import { createGetterHook } from '../hocs/createGetterHook'
+import { createContextHook } from '../hocs/createContextHook'
 
-export const [FieldProvider, useField] = createGetterHook<GeneralField>('Field')
+export const [FieldProvider, useField] = createContextHook<GeneralField>('Field')

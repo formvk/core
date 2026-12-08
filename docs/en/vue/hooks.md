@@ -19,7 +19,7 @@ Hooks expose the current form and field to components rendered through `SchemaFi
 
 `useField()` returns a `ComputedRef`: read it through `.value` in `<script setup>`, while templates unwrap it automatically. Unsafe reads throw outside a field subtree; pass `true` explicitly to tolerate absence and get a `ComputedRef<T | undefined>`.
 
-### Getter overloads
+### Context overloads
 
 Every context hook is created by the same getter factory. The returned `ComputedRef` stays reactive and supports the same read styles; the generic parameter narrows the state to a subtype:
 
@@ -33,21 +33,21 @@ const field = useField<ArrayField>() // ComputedRef<ArrayField>: narrowed by gen
 const maybeField = useField<ArrayField>(true) // narrowing + safe read
 ```
 
-### `createGetterHook`
+### `createContextHook`
 
-The built-in `useForm`, `useField`, `useFieldSchema`, `useExpressionScope`, `useTable` and `usePopup` hooks are all created by `createGetterHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
+The built-in `useForm`, `useField`, `useFieldSchema`, `useExpressionScope`, `useTable` and `usePopup` hooks are all created by `createContextHook`. Use it to inject your own state into a subtree — it returns a `[Provider, useXxx]` pair with exactly the same read semantics as the built-in hooks.
 
-The signature is `createGetterHook<State>(name, deep?)`: `name` is used for the provider's display name and error messages; `deep` controls how the provider combines with an outer provider of the same context — `true` merges lazily with the outer context (inner keys win), while omitting it replaces the outer value. The returned provider accepts `value?: State`, and `useXxx` is typed as `GetterHook<State>`, returning `ComputedRef` values.
+The signature is `createContextHook<State>(name, deep?)`: `name` is used for the provider's display name and error messages; `deep` controls how the provider combines with an outer provider of the same context — `true` merges lazily with the outer context (inner keys win), while omitting it replaces the outer value. The returned provider accepts `value?: State`, and `useXxx` is typed as `ContextHook<State>`, returning `ComputedRef` values.
 
 ```ts
-import { createGetterHook } from '@formvk/vue'
+import { createContextHook } from '@formvk/vue'
 
 interface ToolbarState {
   submitting: boolean
   submit: () => void
 }
 
-const [ToolbarProvider, useToolbar] = createGetterHook<ToolbarState>('Toolbar')
+const [ToolbarProvider, useToolbar] = createContextHook<ToolbarState>('Toolbar')
 ```
 
 The provider's `value` is the injected state; omitting it (or passing `undefined`) is equivalent to having no provider. Changes to `value` are reflected in readers:
@@ -61,7 +61,7 @@ The provider's `value` is the injected state; omitting it (or passing `undefined
 The built-in `useExpressionScope` is created with `deep: true`, so nested `ExpressionScope` / `SchemaField` scopes merge lazily with the outer scope:
 
 ```ts
-const [ScopeProvider, useScope] = createGetterHook<Scope>('Scope', true)
+const [ScopeProvider, useScope] = createContextHook<Scope>('Scope', true)
 ```
 
 ```vue
@@ -107,7 +107,7 @@ useToolbar<ExtendedToolbarState>() // ComputedRef<ExtendedToolbarState>
 
 ### Table and popup model contexts
 
-`@formvk/vue` ships contexts for `TableModel` / `PopupModel` from `@formvk/models`, created with the same `createGetterHook` factory:
+`@formvk/vue` ships contexts for `TableModel` / `PopupModel` from `@formvk/models`, created with the same `createContextHook` factory:
 
 | Provider        | Hook         | State type                |
 | --------------- | ------------ | ------------------------- |

@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
  * - 第二个参数传 true 时按安全模式读取：上下文缺失返回 undefined，而不是抛错；
  * - 泛型 S 可把读取结果收窄为 State 的子类型。
  */
-export interface GetterHook<State> {
+export interface ContextHook<State> {
   <S extends State>(): S
   <S extends State>(safe: true): S | undefined
   <S extends State, T = unknown>(selector: (state: S) => T): T
@@ -18,12 +18,12 @@ export interface GetterHook<State> {
   <S extends State, Key extends keyof S>(key: Key, safe: true): S[Key] | undefined
 }
 
-export interface IGetterProviderProps<State> {
+export interface IContextProviderProps<State> {
   value?: State
   children?: ReactNode
 }
 
-export type GetterProvider<State> = (props: IGetterProviderProps<State>) => ReactNode
+export type ContextProvider<State> = (props: IContextProviderProps<State>) => ReactNode
 
 function readState<State, Target>(state: State, target: Target) {
   if (target === undefined) return state
@@ -42,10 +42,10 @@ function mergeState<State>(parent: State | undefined, value: State | undefined):
 }
 
 /**
- * 创建一个 Provider + useXxx 的组合，Provider 负责注入状态，useXxx 按 GetterHook 签名读取：
+ * 创建一个 Provider + useXxx 的组合，Provider 负责注入状态，useXxx 按 ContextHook 签名读取：
  *
  * ```ts
- * const [FooProvider, useFoo] = createGetterHook<Foo>('Foo')
+ * const [FooProvider, useFoo] = createContextHook<Foo>('Foo')
  * ```
  *
  * 非安全模式在 Provider 缺失时抛错，避免把未注入状态误当作合法空值向下游传递；
@@ -54,13 +54,13 @@ function mergeState<State>(parent: State | undefined, value: State | undefined):
  * @param name Provider 显示名与错误信息中使用的名称
  * @param deep 为 true 时 Provider 与外层同上下文的值惰性合并（内层同名键优先），否则整体替换
  */
-export function createGetterHook<State>(
+export function createContextHook<State>(
   name: string,
   deep?: boolean
-): readonly [GetterProvider<State>, GetterHook<State>] {
+): readonly [ContextProvider<State>, ContextHook<State>] {
   const Context = createContext<State | undefined>(undefined)
 
-  function Provider(props: IGetterProviderProps<State>) {
+  function Provider(props: IContextProviderProps<State>) {
     const parent = useContext(Context)
     const value = useMemo(() => (deep ? mergeState(parent, props.value) : props.value), [deep, parent, props.value])
 
@@ -68,7 +68,7 @@ export function createGetterHook<State>(
   }
   Provider.displayName = `${name}Provider`
 
-  function useGetter(...args: [target?: unknown, safe?: true]) {
+  function useContextValue(...args: [target?: unknown, safe?: true]) {
     const state = useContext(Context)
     // safe 既可能作为唯一参数（useXxx(true)），也可能跟在 selector / key 之后
     const [first, second] = args
@@ -86,5 +86,5 @@ export function createGetterHook<State>(
     return readState(state, target)
   }
 
-  return [Provider, useGetter as GetterHook<State>] as const
+  return [Provider, useContextValue as ContextHook<State>] as const
 }

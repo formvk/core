@@ -19,7 +19,7 @@ Hooks 用于在 `SchemaField` / `RecursionField` 渲染的组件中读取当前�
 
 `useField()` 返回 `ComputedRef`：`<script setup>` 里通过 `.value` 读取，模板自动解包。非安全模式在字段子树之外调用时会抛错；需要容错时显式传 `true`，返回 `ComputedRef<T | undefined>`。
 
-### Getter 重载
+### Context 重载
 
 所有上下文 hook 都由同一个 getter 工厂创建，返回的 `ComputedRef` 保持响应式，支持统一的读取方式；泛型参数可把状态收窄为子类型：
 
@@ -33,21 +33,21 @@ const field = useField<ArrayField>() // ComputedRef<ArrayField>：泛型收窄
 const maybeField = useField<ArrayField>(true) // 泛型收窄 + 安全读取
 ```
 
-### `createGetterHook`
+### `createContextHook`
 
-内置的 `useForm`、`useField`、`useFieldSchema`、`useExpressionScope`、`useTable`、`usePopup` 都由 `createGetterHook` 创建。需要向子树注入自定义状态时，用它生成一组 `[Provider, useXxx]`，读取语义与内置 hook 完全一致。
+内置的 `useForm`、`useField`、`useFieldSchema`、`useExpressionScope`、`useTable`、`usePopup` 都由 `createContextHook` 创建。需要向子树注入自定义状态时，用它生成一组 `[Provider, useXxx]`，读取语义与内置 hook 完全一致。
 
-工厂签名为 `createGetterHook<State>(name, deep?)`：`name` 用于 Provider 的组件名与错误信息；`deep` 控制与外层同上下文的合并方式，传 `true` 时惰性合并（内层同名键优先），不传则整体替换。返回的 Provider 接收 `value?: State`，`useXxx` 的类型是 `GetterHook<State>`，读取结果为 `ComputedRef`。
+工厂签名为 `createContextHook<State>(name, deep?)`：`name` 用于 Provider 的组件名与错误信息；`deep` 控制与外层同上下文的合并方式，传 `true` 时惰性合并（内层同名键优先），不传则整体替换。返回的 Provider 接收 `value?: State`，`useXxx` 的类型是 `ContextHook<State>`，读取结果为 `ComputedRef`。
 
 ```ts
-import { createGetterHook } from '@formvk/vue'
+import { createContextHook } from '@formvk/vue'
 
 interface ToolbarState {
   submitting: boolean
   submit: () => void
 }
 
-const [ToolbarProvider, useToolbar] = createGetterHook<ToolbarState>('Toolbar')
+const [ToolbarProvider, useToolbar] = createContextHook<ToolbarState>('Toolbar')
 ```
 
 Provider 的 `value` 就是注入的状态；不传或传 `undefined` 等同于没有 Provider。`value` 变化会同步到读取方：
@@ -61,7 +61,7 @@ Provider 的 `value` 就是注入的状态；不传或传 `undefined` 等同于�
 内置的 `useExpressionScope` 就是以 `deep: true` 创建的，因此嵌套的 `ExpressionScope` / `SchemaField` scope 会与外层惰性合并：
 
 ```ts
-const [ScopeProvider, useScope] = createGetterHook<Scope>('Scope', true)
+const [ScopeProvider, useScope] = createContextHook<Scope>('Scope', true)
 ```
 
 ```vue
@@ -107,7 +107,7 @@ useToolbar<ExtendedToolbarState>() // ComputedRef<ExtendedToolbarState>
 
 ### 表格与弹窗模型上下文
 
-`@formvk/vue` 为 `@formvk/models` 的 `TableModel` / `PopupModel` 内置了上下文，同样由 `createGetterHook` 创建：
+`@formvk/vue` 为 `@formvk/models` 的 `TableModel` / `PopupModel` 内置了上下文，同样由 `createContextHook` 创建：
 
 | Provider        | Hook         | 状态类型                  |
 | --------------- | ------------ | ------------------------- |

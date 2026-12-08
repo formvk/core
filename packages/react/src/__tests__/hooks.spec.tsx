@@ -50,16 +50,16 @@ describe('hooks', () => {
     expect(() => render(<UnsafeFieldProbe />)).toThrow('[formvk] Field context is not available')
   })
 
-  test('GetterHook 支持 key 与 selector 读取', () => {
+  test('ContextHook 支持 key 与 selector 读取', () => {
     const form = createForm({ values: { name: 'Ada' } })
 
-    function GetterProbe() {
+    function ContextProbe() {
       const values = useForm('values')
       const name = useForm(state => String(state.values.name))
       return <div className="getter-probe">{`${String(values.name)}:${name}`}</div>
     }
 
-    const view = mountWithForm(form, <GetterProbe />)
+    const view = mountWithForm(form, <ContextProbe />)
 
     expect(view.container.querySelector('.getter-probe')!.textContent).toBe('Ada:Ada')
   })
