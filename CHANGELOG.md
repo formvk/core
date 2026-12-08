@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.16](https://github.com/formvk/core/compare/v1.2.0-beta.15...v1.2.0-beta.16) (2026-12-08)
+
+### Features
+
+- 新增 markRaw 工具并标记核心类为原始对象 ([469dbfc](https://github.com/formvk/core/commit/469dbfcf2fc63a353045a42f38b9bdc1eec30161))
+- 新增表格弹窗模型上下文及递增加载模式 ([303d444](https://github.com/formvk/core/commit/303d44479fc2330ef8d92867ab98e4a67e43a3d2))
+- **demos:** 基于 shadcn 重构 Demo 表单弹窗与通用组件样式 ([a1a2083](https://github.com/formvk/core/commit/a1a2083620dac29211279df97b3dbee6e04bf472))
+
 # [1.2.0-beta.15](https://github.com/formvk/core/compare/v1.2.0-beta.14...v1.2.0-beta.15) (2026-12-07)
 
 **Note:** Version bump only for package formvk-core
