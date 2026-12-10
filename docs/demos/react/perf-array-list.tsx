@@ -13,24 +13,29 @@ import {
 } from '@formvk/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { countMismatchedLocalState } from '../components/localStateStats'
 import { PerfRows, FormItem, components } from './components'
+import { countMismatchedLocalState } from './components/localStateStats'
 
 type Mode = 'index' | 'recordKey'
 type Metric = 'validateErrors' | 'mismatched' | 'remount'
 
-// 行级 effects：删除行时统计存活字段被重新绑定的次数，用它衡量组件与字段实例的配对是否整体换位
-const lifecycle = { mounts: 0 }
+// Row-level effects: count how often surviving fields are re-bound when a row is removed,
+// which shows whether component/field pairs move together as a whole.
+interface DemoRun {
+  seed: number
+  mounts: number
+}
 
 const ROWS = 100
 const COLS = 10
-// 最后一列是 required 下拉框；每隔 3 行留空一个，制造分散的校验错误
+// The last column is a required select; leave it empty every 3 rows to spread validation errors
 const SELECT_COL = COLS - 1
 const EMPTY_EVERY = 3
+const EMPTY_ROWS = Array.from({ length: ROWS }, (_, row) => row).filter(row => row % EMPTY_EVERY === 1).length
 
 const modeOptions: Array<{ value: Mode; label: string }> = [
-  { value: 'recordKey', label: 'recordKey（id）' },
-  { value: 'index', label: 'index key（下标）' },
+  { value: 'recordKey', label: 'recordKey (id)' },
+  { value: 'index', label: 'index key (position)' },
 ]
 
 const { OptionsProvider, fragment: f } = createSchemaOptions({
@@ -41,11 +46,14 @@ const { OptionsProvider, fragment: f } = createSchemaOptions({
 
 const selectOptions = ['A', 'B', 'C'].map(value => ({ label: value, value }))
 
-let seed = 0
-function buildValues() {
+function createRun(): DemoRun {
+  return { seed: 0, mounts: 0 }
+}
+
+function buildValues(run: DemoRun) {
   return {
     users: Array.from({ length: ROWS }, (_, row) => {
-      const item: Record<string, unknown> = { id: `user-${++seed}` }
+      const item: Record<string, unknown> = { id: `user-${++run.seed}` }
       for (let col = 0; col < COLS; col++) {
         if (col !== SELECT_COL) {
           item[`field${col}`] = `r${row}c${col}`
@@ -59,37 +67,42 @@ function buildValues() {
 }
 
 function buildSchema(mode: Mode): ISchema {
-  // 动态拼装的字段集合：元素统一为 schema creator，保留 f.Object 的值推断与 recordKey 字符串收窄
+  // Dynamically assembled property map: every entry is a schema creator so f.Object keeps
+  // value inference and the recordKey string narrowing
   const properties: Record<string, SchemaCreator> = {
-    // recordKey 必须是 items schema 里声明过的字段；hidden 只影响渲染，不影响取值
+    // recordKey must be declared in the items schema; hidden only affects rendering, not values
     id: f.Input({ hidden: true }),
   }
-  const validator = [{ required: true, message: '必填' }]
+  const validator = [{ required: true, message: 'Required' }]
   for (let col = 0; col < COLS; col++) {
     properties[`field${col}`] =
       col === SELECT_COL
         ? f.Field({
             component: 'Select',
-            // 借用现有 FormItem 装饰器把校验错误直接显示在卡片里
+            // Reuse the existing FormItem decorator to render validation errors inside the card
             decorator: 'FormItem',
             decoratorProps: { label: 'Pick' },
-            componentProps: { options: selectOptions, placeholder: '请选择' },
+            componentProps: { options: selectOptions, placeholder: 'Select' },
             validator,
           })
         : f.Input({ validator })
   }
   return createSchema({
-    users: f.Rows(f.Object(properties), mode === 'recordKey' ? { recordKey: 'id' } : {}),
+    users: f.Rows(f.Object(properties), {
+      ...(mode === 'recordKey' ? { recordKey: 'id' } : {}),
+      componentProps: { memoLabel: 'Local state' },
+    }),
   })
 }
 
-function createDemoForm() {
+function createDemoForm(run: DemoRun) {
   return createForm({
-    values: buildValues(),
+    values: buildValues(run),
     effects() {
-      // 行级 effects：挂载时建立订阅、卸载时清理。删除行后是否重复触发，正是两种 key 的差别
+      // Row-level effects: subscribe on mount, clean up on unmount. Whether removal
+      // retriggers them is exactly the difference between the two key modes
       onFieldMount('users.**', field => {
-        if (isDataField(field)) lifecycle.mounts += 1
+        if (isDataField(field)) run.mounts += 1
       })
     },
   })
@@ -100,16 +113,19 @@ function formatCount(value?: number) {
 }
 
 export default observer(function ValidationAlignmentDemo() {
+  // The mutable run state lives inside the component so remounting the demo starts from zero
+  const [run] = useState(createRun)
   const [mode, setMode] = useState<Mode>('recordKey')
-  const [form, setForm] = useState(() => createDemoForm())
+  const [form, setForm] = useState(() => createDemoForm(run))
   const [schema, setSchema] = useState<ISchema>(() => buildSchema('recordKey'))
-  // 切换模式时给 FormProvider 换 key，整棵子树重新挂载，得到一份干净的表单
+  // Switching modes gives FormProvider a new key so the whole subtree remounts with a clean form
   const [generation, setGeneration] = useState(0)
   const [results, setResults] = useState<Record<Mode, Partial<Record<Metric, number>>>>({
     index: {},
     recordKey: {},
   })
-  // 字段迁移/重挂载发生在渲染与 passive effect 中，用序号让父级 effect 在子级之后读取结果
+  // Field migration/remount happens during render and passive effects; use a sequence number
+  // so the parent effect reads the result after the children
   const [removeSeq, setRemoveSeq] = useState(0)
   const lastModeRef = useRef<Mode>('recordKey')
 
@@ -124,15 +140,15 @@ export default observer(function ValidationAlignmentDemo() {
       ...prev,
       [target]: {
         ...prev[target],
-        remount: lifecycle.mounts,
+        remount: run.mounts,
         mismatched: countMismatchedLocalState(),
       },
     }))
-  }, [removeSeq])
+  }, [removeSeq, run])
 
   function rebuild(next: Mode = mode) {
     setMode(next)
-    setForm(createDemoForm())
+    setForm(createDemoForm(run))
     setSchema(buildSchema(next))
     setGeneration(value => value + 1)
   }
@@ -146,18 +162,18 @@ export default observer(function ValidationAlignmentDemo() {
     try {
       await form.validate()
     } catch {
-      // 校验失败会以 form.errors 抛出，这里只用于展示统计
+      // A failed validation rejects with form.errors; only used for the stats here
     }
     record('validateErrors', form.errors.length, target)
   }
 
   function removeFirst() {
-    // 查询放在事件里执行：渲染期查询会跟踪 form.fields，切换模式时子组件创建字段
-    // 会在渲染过程中反向触发本组件更新（React 的 setState-in-render 告警）
+    // Query inside the event handler: querying during render tracks form.fields, and fields
+    // created by children while switching modes would setState-in-render
     const arrayField = form.query('users').take() as ArrayField | undefined
     if (!arrayField) return
     lastModeRef.current = mode
-    lifecycle.mounts = 0
+    run.mounts = 0
     void arrayField.remove(0)
     setRemoveSeq(value => value + 1)
   }
@@ -179,34 +195,34 @@ export default observer(function ValidationAlignmentDemo() {
               </button>
             ))}
             <span className="dr-perf-hint">
-              {ROWS} 行 × {COLS} 列 · 每 {EMPTY_EVERY} 行留空一个下拉框
+              {ROWS} rows × {COLS} columns · one select left empty every {EMPTY_EVERY} rows
             </span>
           </div>
           <table className="dr-perf-table">
             <thead>
               <tr>
-                <th>操作</th>
+                <th>Action</th>
                 <th>recordKey</th>
                 <th>index key</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>校验失败数</td>
+                <td>Validation errors</td>
                 <td>
                   <strong>{formatCount(results.recordKey.validateErrors)}</strong>
                 </td>
                 <td>{formatCount(results.index.validateErrors)}</td>
               </tr>
               <tr>
-                <td>内部状态错位（删首行后）</td>
+                <td>Internal state misplaced (after deleting the first row)</td>
                 <td>
                   <strong>{formatCount(results.recordKey.mismatched)}</strong>
                 </td>
                 <td>{formatCount(results.index.mismatched)}</td>
               </tr>
               <tr>
-                <td>字段重新绑定（删首行）</td>
+                <td>Field rebindings (after deleting the first row)</td>
                 <td>
                   <strong>{formatCount(results.recordKey.remount)}</strong>
                 </td>
@@ -216,20 +232,23 @@ export default observer(function ValidationAlignmentDemo() {
           </table>
           <div className="dr-actions">
             <button type="button" className="dr-btn" onClick={validateAll}>
-              校验全部
+              Validate all
             </button>
             <button type="button" className="dr-btn dr-btn--danger" onClick={removeFirst}>
-              删除首行
+              Delete first row
             </button>
             <button type="button" className="dr-btn dr-btn--ghost" onClick={() => rebuild()}>
-              重置
+              Reset
             </button>
           </div>
           <p className="dr-perf-note">
-            每 3 行留空一个下拉框。先点击「校验全部」，再点击「删除首行」：校验反馈属于字段实例，两种模式下 33
-            个错误都留在空值行上，不会错位。内部状态输入框只持有组件自己的状态：index key
-            下组件按下标复用，数据前移后输入内容仍停在原位，与新行数据不再匹配；recordKey
-            下组件随数据行移动，内部状态与数据保持一致。「内部状态错位」统计内容与所在行数据不一致的输入框数量；「字段重新绑定」统计删除首行时存活字段被重新绑定的次数。
+            One select is left empty every {EMPTY_EVERY} rows. Click “Validate all”, then “Delete first row”: validation
+            feedback belongs to field instances, so in both modes the {EMPTY_ROWS} errors stay on the empty rows and
+            never get misplaced. The internal-state input only owns component-local state: with index keys the component
+            is reused by position, so its content stays where it was and no longer matches the new row's data; with
+            recordKey the component moves with its data row, keeping internal state in sync. “Internal state misplaced”
+            counts inputs whose content no longer matches the row they render; “Field rebindings” counts how many
+            surviving fields are re-bound when the first row is removed.
           </p>
         </div>
       </FormProvider>

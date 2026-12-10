@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { createForm, FormProvider, createSchema, createSchemaOptions, SchemaField } from '@formvk/vue'
 
-import { ArrayItems, components, FormItem } from '../demos/components'
+import { ArrayItems, components, FormItem } from '../components'
 
 const form = createForm({
   values: { username: '', role: '', subscribe: false, bio: '' },

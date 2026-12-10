@@ -176,6 +176,11 @@
   font-family: var(--vp-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
 }
 
+.dr-result--error {
+  color: var(--dr-demo-danger);
+  border-left-color: var(--dr-demo-danger);
+}
+
 .dr-array {
   display: flex;
   flex-direction: column;

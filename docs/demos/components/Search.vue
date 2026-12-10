@@ -4,10 +4,15 @@ import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@f
 
 import { ArrayItems, components, FormItem } from './index'
 
-const props = defineProps<{
-  model: TableModel
-  schema: ISchema
-}>()
+const props = withDefaults(
+  defineProps<{
+    model: TableModel
+    schema: ISchema
+    searchText?: string
+    resetText?: string
+  }>(),
+  { searchText: '搜索', resetText: '重置' }
+)
 
 const { OptionsProvider } = createSchemaOptions({
   components,
@@ -28,8 +33,8 @@ async function onReset() {
       <FormProvider :form="model.form">
         <SchemaField :schema="schema" />
       </FormProvider>
-      <button class="dv-search__btn" @click="model.onSearch()">搜索</button>
-      <button class="dv-search__btn dv-search__btn--ghost" @click="onReset">重置</button>
+      <button class="dv-search__btn" @click="model.onSearch()">{{ searchText }}</button>
+      <button class="dv-search__btn dv-search__btn--ghost" @click="onReset">{{ resetText }}</button>
     </span>
   </OptionsProvider>
 </template>
@@ -72,7 +77,7 @@ async function onReset() {
 
 .dv-search .dv-field__error {
   font-size: 12px;
-  color: var(--dv-demo-danger, #e5484d);
+  color: var(--dv-demo-danger, #ff4d4f);
 }
 
 .dv-search__btn {

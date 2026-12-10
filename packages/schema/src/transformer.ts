@@ -235,10 +235,10 @@ function getUserReactions(schema: ISchema, options: ISchemaTransformerOptions) {
         reactionConfig.effects = effects?.length ? effects : DefaultFieldEffects
       }
       if (reactionConfig.effects) {
-        // 等价于 formily 的 autorun.memo(..., [])：每个 reaction 只注册一次监听
-        if (!reactionConfig.__effectRegistered) {
-          reactionConfig.__effectRegistered = true
-          const effectTypes = reactionConfig.effects
+        // 等价于 formily 的 autorun.memo(..., [])：同一字段的 reaction 只注册一次监听。
+        // 标记不能落在共享的 reactionConfig 上，否则同一 schema 被多个字段（如数组项）复用时只有第一个字段能注册
+        const effectTypes = reactionConfig.effects
+        autorun.memo(() => {
           untracked(() => {
             each(effectTypes, (type: string) => {
               if (FieldEffects[type]) {
@@ -246,7 +246,7 @@ function getUserReactions(schema: ISchema, options: ISchemaTransformerOptions) {
               }
             })
           })
-        }
+        }, [])
       } else {
         run()
       }

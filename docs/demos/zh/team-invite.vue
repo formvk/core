@@ -103,7 +103,7 @@ const schema = createSchema<TeamInviteValues>({
       ],
     },
   }),
-  seats: f.NumberInput({
+  seats: f.Input({
     title: '席位数',
     description: '可以加入这个团队的人数',
     validator: [

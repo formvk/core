@@ -68,10 +68,3 @@ body {
 .fv-popup__action:active {
   filter: brightness(0.95);
 }
-
-.fv-popup__tip {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--fv-text-muted);
-}

@@ -10,7 +10,7 @@
 pnpm add @formvk/models
 ```
 
-包只依赖 `@formvk/core`、`@formvk/schema`、`@formvk/reactive` 与 `@formvk/shared`，不会引入任何 UI 库。
+包只依赖 `@formvk/core`、`@formvk/schema`、`@formvk/reactive`、`@formvk/shared` 与 `@swc/helpers`，不会引入任何 UI 库。
 
 ## 快速开始
 

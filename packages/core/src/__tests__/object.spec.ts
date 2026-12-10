@@ -91,6 +91,19 @@ test('删除不存在的属性不抛错', async () => {
   expect(field.value).toEqual({ aa: 1 })
 })
 
+test('删除不存在的属性不影响已登记附加属性的清理', () => {
+  const form = attach(createForm())
+  const object = attach(form.createObjectField({ name: 'obj' })!)
+  attach(form.createField({ name: 'cc', basePath: 'obj' }))
+
+  void object.addProperty('cc', 'cc')
+  void object.removeProperty('not-exist')
+  expect(object.value).toEqual({ cc: 'cc' })
+
+  object.setValue({})
+  expect(form.fields['obj.cc']).toBeUndefined()
+})
+
 test('子字段类型变化时补充默认值', () => {
   const form = attach(createForm())
   const object = attach(form.createObjectField({ name: 'obj' })!)

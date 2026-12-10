@@ -217,7 +217,7 @@ test('userReactions with target(runner)', () => {
     }
   )
 
-  expect(mockFn).toBeCalledTimes(1)
+  expect(mockFn).toHaveBeenCalledTimes(1)
   expect(field2.title).toBe(field2Title)
 })
 
@@ -287,7 +287,7 @@ test('userReactions without target(runner)', () => {
     }
   )
 
-  expect(mockFn).toBeCalledTimes(1)
+  expect(mockFn).toHaveBeenCalledTimes(1)
   expect((field1 as unknown as { __target__?: unknown }).__target__).toBe(null)
 })
 
@@ -314,11 +314,11 @@ test('userReactions with condition', () => {
     }
   )
 
-  expect(mockFn).nthCalledWith(1, true)
+  expect(mockFn).toHaveBeenNthCalledWith(1, true)
 
   field1.value = false
 
-  expect(mockFn).nthCalledWith(2, false)
+  expect(mockFn).toHaveBeenNthCalledWith(2, false)
 })
 
 test('userReactions with condition(wrong type)', () => {
@@ -342,7 +342,7 @@ test('userReactions with condition(wrong type)', () => {
     }
   )
 
-  expect(mockFn).nthCalledWith(1, [], [])
+  expect(mockFn).toHaveBeenNthCalledWith(1, [], [])
 })
 
 test('userReactions with condition(array)', () => {
@@ -389,7 +389,7 @@ test('userReactions with condition(array)', () => {
     }
   )
 
-  expect(mockFn).nthCalledWith(1, [field2Value, field1Value, field1Title, field1Description])
+  expect(mockFn).toHaveBeenNthCalledWith(1, [field2Value, field1Value, field1Title, field1Description])
 })
 
 test('userReactions with condition(object)', () => {
@@ -420,7 +420,7 @@ test('userReactions with condition(object)', () => {
     }
   )
 
-  expect(mockFn).nthCalledWith(1, {
+  expect(mockFn).toHaveBeenNthCalledWith(1, {
     key1: field1Title,
     key2: field2Value,
   })
@@ -452,11 +452,34 @@ test('userReactions with user-defined effects', () => {
     }
   )
 
-  expect(mockFn).toBeCalledTimes(1)
-  expect(mockFn).nthCalledWith(1, field2Value)
+  expect(mockFn).toHaveBeenCalledTimes(1)
+  expect(mockFn).toHaveBeenNthCalledWith(1, field2Value)
 
   field2.value = field1Title
-  expect(mockFn).toBeCalledTimes(1)
+  expect(mockFn).toHaveBeenCalledTimes(1)
+})
+
+test('userReactions with effects 在同一 schema 被多个字段复用时都会注册', () => {
+  const mockFn = vi.fn()
+  const schema = new Schema({
+    type: 'string',
+    reactions: {
+      fulfill: {
+        run: 'mockFn($self.value)',
+      },
+      effects: ['onFieldInit'],
+    },
+  } as unknown as ISchema)
+
+  const form = createForm()
+  const field1 = form.createField({ ...schema.toFieldProps({ scope: { mockFn } }), name: 'field1', value: 'a' })!
+  const field2 = form.createField({ ...schema.toFieldProps({ scope: { mockFn } }), name: 'field2', value: 'b' })!
+
+  expect(field1.value).toBe('a')
+  expect(field2.value).toBe('b')
+  expect(mockFn).toHaveBeenCalledTimes(2)
+  expect(mockFn).toHaveBeenNthCalledWith(1, 'a')
+  expect(mockFn).toHaveBeenNthCalledWith(2, 'b')
 })
 
 test('userReactions with function type', () => {

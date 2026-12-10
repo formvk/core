@@ -27,8 +27,8 @@ const SELECT_COL = COLS - 1
 const EMPTY_EVERY = 3
 
 const modeOptions: Array<{ value: Mode; label: string }> = [
-  { value: 'recordKey', label: 'recordKey（id）' },
-  { value: 'index', label: 'index key（下标）' },
+  { value: 'recordKey', label: 'recordKey (id)' },
+  { value: 'index', label: 'index key (position)' },
 ]
 
 const { OptionsProvider, fragment: f } = createSchemaOptions({
@@ -62,7 +62,7 @@ function buildSchema(mode: Mode): ISchema {
     // recordKey 必须是 items schema 里声明过的字段；hidden 只影响渲染，不影响取值
     id: f.Input({ hidden: true }),
   }
-  const validator = [{ required: true, message: '必填' }]
+  const validator = [{ required: true, message: 'Required' }]
   for (let col = 0; col < COLS; col++) {
     properties[`field${col}`] =
       col === SELECT_COL
@@ -71,13 +71,16 @@ function buildSchema(mode: Mode): ISchema {
             // 借用现有 FormItem 装饰器把校验错误直接显示在卡片里
             decorator: 'FormItem',
             decoratorProps: { label: 'Pick' },
-            componentProps: { options: selectOptions, placeholder: '请选择' },
+            componentProps: { options: selectOptions, placeholder: 'Select' },
             validator,
           })
         : f.Input({ validator })
   }
   return createSchema({
-    users: f.Rows(f.Object(properties), mode === 'recordKey' ? { recordKey: 'id' } : {}),
+    users: f.Rows(f.Object(properties), {
+      ...(mode === 'recordKey' ? { recordKey: 'id' } : {}),
+      componentProps: { memoLabel: 'Local state' },
+    }),
   })
 }
 
@@ -156,33 +159,35 @@ function formatCount(value?: number) {
           >
             {{ option.label }}
           </button>
-          <span class="dv-perf-hint"> {{ ROWS }} 行 × {{ COLS }} 列 · 每 {{ EMPTY_EVERY }} 行留空一个下拉框 </span>
+          <span class="dv-perf-hint">
+            {{ ROWS }} rows × {{ COLS }} columns · one select left empty every {{ EMPTY_EVERY }} rows
+          </span>
         </div>
         <table class="dv-perf-table">
           <thead>
             <tr>
-              <th>操作</th>
+              <th>Action</th>
               <th>recordKey</th>
               <th>index key</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>校验失败数</td>
+              <td>Validation errors</td>
               <td>
                 <strong>{{ formatCount(results.recordKey.validateErrors) }}</strong>
               </td>
               <td>{{ formatCount(results.index.validateErrors) }}</td>
             </tr>
             <tr>
-              <td>内部状态错位（删首行后）</td>
+              <td>Internal state misplaced (after deleting the first row)</td>
               <td>
                 <strong>{{ formatCount(results.recordKey.mismatched) }}</strong>
               </td>
               <td>{{ formatCount(results.index.mismatched) }}</td>
             </tr>
             <tr>
-              <td>字段重新绑定（删首行）</td>
+              <td>Field rebindings (after deleting the first row)</td>
               <td>
                 <strong>{{ formatCount(results.recordKey.remount) }}</strong>
               </td>
@@ -191,15 +196,18 @@ function formatCount(value?: number) {
           </tbody>
         </table>
         <div class="dv-actions">
-          <button type="button" class="dv-btn" @click="validateAll">校验全部</button>
-          <button type="button" class="dv-btn dv-btn--danger" @click="removeFirst">删除首行</button>
-          <button type="button" class="dv-btn dv-btn--ghost" @click="rebuild()">重置</button>
+          <button type="button" class="dv-btn" @click="validateAll">Validate all</button>
+          <button type="button" class="dv-btn dv-btn--danger" @click="removeFirst">Delete first row</button>
+          <button type="button" class="dv-btn dv-btn--ghost" @click="rebuild()">Reset</button>
         </div>
         <p class="dv-perf-note">
-          每 3 行留空一个下拉框。先点击「校验全部」，再点击「删除首行」：校验反馈属于字段实例，两种模式下 33
-          个错误都留在空值行上，不会错位。内部状态输入框只持有组件自己的状态：index key
-          下组件按下标复用，数据前移后输入内容仍停在原位，与新行数据不再匹配；recordKey
-          下组件随数据行移动，内部状态与数据保持一致。「内部状态错位」统计内容与所在行数据不一致的输入框数量；「字段重新绑定」统计删除首行时存活字段被重新绑定的次数。
+          One select is left empty every 3 rows. Click “Validate all”, then “Delete first row”: validation feedback
+          belongs to field instances, so in both modes the 33 errors stay on the empty rows and never get misplaced. The
+          internal-state input only owns component-local state: with index keys the component is reused by position, so
+          its content stays where it was and no longer matches the new row's data; with recordKey the component moves
+          with its data row, keeping internal state in sync. “Internal state misplaced” counts inputs whose content no
+          longer matches the row they render; “Field rebindings” counts how many surviving fields are re-bound when the
+          first row is removed.
         </p>
       </div>
     </FormProvider>

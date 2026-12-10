@@ -78,6 +78,21 @@ test('删除数组元素会同步子字段', async () => {
   expect(third.value).toEqual('c')
 })
 
+test('shift 删除首项时同步子字段状态', async () => {
+  const form = attach(createForm())
+  const field = attach(form.createArrayField({ name: 'array', value: ['a', 'b'] })!)
+  const first = attach(form.createField({ name: '0', basePath: 'array' })!)
+  const second = attach(form.createField({ name: '1', basePath: 'array' })!)
+  first.setTitle('first')
+  second.setTitle('second')
+
+  await field.shift()
+  expect(field.value).toEqual(['b'])
+  expect(form.fields['array.0']).toBe(second)
+  expect(form.fields['array.1']).toBeUndefined()
+  expect(form.fields['array.0'].title).toEqual('second')
+})
+
 test('重置数组字段', async () => {
   const form = attach(createForm())
   const field = attach(form.createArrayField({ name: 'array', initialValue: [1, 2] })!)

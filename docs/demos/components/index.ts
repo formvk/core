@@ -1,3 +1,4 @@
+import '../tailwind.css'
 import './demo.css'
 import ArrayItems from './ArrayItems.vue'
 import Checkbox from './Checkbox.vue'
@@ -15,7 +16,6 @@ import Textarea from './Textarea.vue'
  */
 export const components = {
   Input,
-  NumberInput: Input,
   Select,
   Checkbox,
   Textarea,

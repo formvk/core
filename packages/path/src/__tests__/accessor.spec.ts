@@ -249,6 +249,8 @@ test('existIn with a.b.c', () => {
     Path.existIn({ a: { b: { c: { ooo: 123, ccc: 123, kkk: 'ddd' } } } }, 'a.b.c.{aaa:ooo,bbb:[ccc,ddd]}')
   ).toEqual(false)
   expect(Path.existIn({ a: [{}] }, 'a.0')).toEqual(true)
+  expect(Path.existIn(undefined, 'a')).toEqual(false)
+  expect(Path.existIn(null, 'a')).toEqual(false)
 })
 
 test('existIn with start Path', () => {

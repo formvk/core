@@ -27,7 +27,7 @@ export const ArrayItems = observer((props: ArrayItemsProps) => {
     <div className="dr-array">
       {items.map((_item, index) => (
         // 优先使用 recordKey 生成的稳定键，删除/重排时保留行组件实例
-        <div key={field?.getRecordKey(index) ?? index} className="dr-array__item">
+        <div key={field?.getRecordKey(index)} className="dr-array__item">
           <div className="dr-array__header">
             <span>#{index + 1}</span>
             <button type="button" className="dr-btn dr-btn--danger" onClick={() => remove(index)}>

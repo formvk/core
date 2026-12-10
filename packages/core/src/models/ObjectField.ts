@@ -38,13 +38,18 @@ export class ObjectField<
 
   addProperty = (key: string, value: unknown) => {
     this.form.setValuesIn(this.path.concat(key), value)
-    this.additionalProperties.push(key)
+    if (!this.additionalProperties.includes(key)) {
+      this.additionalProperties.push(key)
+    }
     return this.onInput(this.value)
   }
 
   removeProperty = (key: string) => {
     this.form.deleteValuesIn(this.path.concat(key))
-    this.additionalProperties.splice(this.additionalProperties.indexOf(key), 1)
+    const index = this.additionalProperties.indexOf(key)
+    if (index > -1) {
+      this.additionalProperties.splice(index, 1)
+    }
     return this.onInput(this.value)
   }
 

@@ -34,7 +34,7 @@ const schema = createSchema({
     <FormProvider :form="form">
       <div class="dv-demo">
         <SchemaField :schema="schema" />
-        <div class="dv-result">values: {{ JSON.stringify(form.values) }}</div>
+        <div class="dv-result">取值: {{ JSON.stringify(form.values) }}</div>
       </div>
     </FormProvider>
   </OptionsProvider>

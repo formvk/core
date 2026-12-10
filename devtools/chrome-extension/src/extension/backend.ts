@@ -92,11 +92,9 @@ const HOOK = {
     this.hasOpenDevtools = false
   },
   setVm(fieldId: string, formId: string) {
-    if (fieldId) {
-      window.$vm = this.store[formId].fields[fieldId]
-    } else {
-      window.$vm = this.store[formId]
-    }
+    const form = this.store[formId]
+    if (!form) return
+    window.$vm = fieldId ? form.fields[fieldId] : form
   },
   inject(id: string, form: IFormLike) {
     this.hasFormvkInstance = true

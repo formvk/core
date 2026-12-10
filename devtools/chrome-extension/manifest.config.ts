@@ -4,10 +4,11 @@ import { defineManifest } from '@crxjs/vite-plugin'
  * 扩展清单的唯一事实来源，@crxjs 据此驱动整个构建并产出 dist/manifest.json。
  * 路径相对 Vite root（包根）解析：HTML 入口与 src 同级放在包根，故用裸文件名；
  * 脚本位于 src/extension 下，带 src 前缀。icons 在 public 目录，原样拷贝到 dist 且不做哈希。
- * 产物 HTML 与 icons 均落在 dist 根，与 devtools.ts 中硬编码的运行时路径（devpanel.html、icons/*）对齐。
  */
 export const manifest = defineManifest({
   manifest_version: 3,
+  // side_panel 需要 Chrome 114+
+  minimum_chrome_version: '114',
   name: 'Formvk DevTools',
   short_name: 'Formvk DevTools',
   version: '0.1.0',
@@ -43,7 +44,6 @@ export const manifest = defineManifest({
       world: 'MAIN',
     },
   ],
-  devtools_page: 'devtools.html',
   side_panel: {
     default_path: 'sidepanel.html',
   },

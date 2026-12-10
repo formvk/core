@@ -1,4 +1,4 @@
-import type { IPagination } from '..'
+import type { IPagination, ITableResult } from '..'
 import { PopupModel, TableModel } from '..'
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -85,6 +85,31 @@ describe('TableModel', () => {
     new TableModel({ auto: false, search: silent }).onMount()
     await tick()
     expect(silent).not.toHaveBeenCalled()
+  })
+
+  test('过期请求结束不会提前复位 loading', async () => {
+    let resolveFirst!: (value: ITableResult<{ id: number }>) => void
+    let resolveSecond!: (value: ITableResult<{ id: number }>) => void
+    const search = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise<ITableResult<{ id: number }>>(resolve => (resolveFirst = resolve)))
+      .mockImplementationOnce(() => new Promise<ITableResult<{ id: number }>>(resolve => (resolveSecond = resolve)))
+    const model = new TableModel<{ id: number }>({ auto: false, search })
+
+    const first = model.search()
+    await tick()
+    const second = model.search()
+    await tick()
+    expect(model.loading).toBe(true)
+
+    resolveFirst({ records: [{ id: 1 }], pagination: { current: 1, pageSize: 20, total: 1 } })
+    await first
+    expect(model.loading).toBe(true)
+
+    resolveSecond({ records: [{ id: 2 }], pagination: { current: 1, pageSize: 20, total: 1 } })
+    await second
+    expect(model.loading).toBe(false)
+    expect(model.records).toEqual([{ id: 2 }])
   })
 
   test('onAdd 成功后回到第一页并刷新', async () => {

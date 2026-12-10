@@ -25,6 +25,9 @@ export interface TableProps<TRecord> {
   actions?: TableAction<TRecord>[]
   pagination?: TablePagination
   empty?: string
+  actionsTitle?: string
+  prevText?: string
+  nextText?: string
   createText?: string
   toolbar?: ReactNode
   onPageChange?: (current: number) => void
@@ -41,6 +44,9 @@ export function Table<TRecord>({
   actions,
   pagination,
   empty = '暂无数据',
+  actionsTitle = '操作',
+  prevText = '上一页',
+  nextText = '下一页',
   createText,
   toolbar,
   onPageChange,
@@ -58,7 +64,7 @@ export function Table<TRecord>({
             {columns.map(column => (
               <th key={column.key}>{column.title}</th>
             ))}
-            {actions?.length ? <th>操作</th> : null}
+            {actions?.length ? <th>{actionsTitle}</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -110,7 +116,7 @@ export function Table<TRecord>({
                 disabled={pagination.current <= 1}
                 onClick={() => onPageChange?.(pagination.current - 1)}
               >
-                上一页
+                {prevText}
               </button>
               <span>
                 {pagination.current} / {pageCount}
@@ -121,7 +127,7 @@ export function Table<TRecord>({
                 disabled={pagination.current >= pageCount}
                 onClick={() => onPageChange?.(pagination.current + 1)}
               >
-                下一页
+                {nextText}
               </button>
             </>
           ) : null}

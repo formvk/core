@@ -163,10 +163,10 @@ export class TableModel<
       this.loaded = true
       return result
     } finally {
-      if (append) {
-        this.loadingMore = false
-      } else {
+      // 过期请求不能复位新请求的 loading 状态；最新请求结束时统一清理两个标记
+      if (loadId === this.loadId) {
         this.loading = false
+        this.loadingMore = false
       }
     }
   }
@@ -181,7 +181,7 @@ export class TableModel<
     const result = await action?.(values)
     if (result) {
       this.setPagination({ current: 1 })
-      void this.search()
+      void this.search().catch(() => {})
     }
     return result
   }
@@ -227,7 +227,7 @@ export class TableModel<
 
   onMount() {
     if (this.options.auto !== false) {
-      void this.onSearch()
+      void this.onSearch().catch(() => {})
     }
   }
 
@@ -251,7 +251,7 @@ export class TableModel<
       if (cb) {
         await cb()
       } else {
-        void this.search()
+        void this.search().catch(() => {})
       }
     }
     return result

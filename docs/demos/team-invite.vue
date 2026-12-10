@@ -104,7 +104,7 @@ const schema = createSchema<TeamInviteValues>({
       ],
     },
   }),
-  seats: f.NumberInput({
+  seats: f.Input({
     title: 'Seats',
     description: 'How many people can join this team',
     validator: [

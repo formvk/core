@@ -10,7 +10,7 @@
 pnpm add @formvk/models
 ```
 
-The package only depends on `@formvk/core`, `@formvk/schema`, `@formvk/reactive` and `@formvk/shared`, and never pulls in a UI library.
+The package only depends on `@formvk/core`, `@formvk/schema`, `@formvk/reactive`, `@formvk/shared` and `@swc/helpers`, and never pulls in a UI library.
 
 ## Quick start
 

@@ -1,16 +1,32 @@
 {
   "name": "@formvk/validator",
   "version": "1.2.0-beta.18",
+  "description": "Formvk Validator",
+  "keywords": [
+    "form",
+    "formvk",
+    "formvk-validator",
+    "validator"
+  ],
   "license": "MIT",
+  "author": "yiyunwan",
   "files": [
     "dist",
     "CHANGELOG.md"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js"
+  ],
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },

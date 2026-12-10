@@ -47,7 +47,7 @@ const schema = createSchema({
       decorator: 'FormItem',
       // `id` is immutable per row, so it is safe as the rendering key
       recordKey: 'id',
-      componentProps: { createItem: createMember },
+      componentProps: { addText: 'Add member', removeText: 'Remove', createItem: createMember },
     }
   ),
 })

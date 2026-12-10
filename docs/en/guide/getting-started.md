@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js `>= 22.12`
+- Node.js `>= 22.22`
 - `pnpm` as the package manager
 
 ## Install

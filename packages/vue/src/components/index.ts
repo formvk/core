@@ -1,5 +1,6 @@
 export { ExpressionScope } from '../hooks/useExpressionScope'
 export { FormConsumer } from './FormConsumer'
 export { FormProvider } from './FormProvider'
+export { ReactiveField } from './ReactiveField'
 export { RecursionField } from './RecursionField'
 export { createSchemaOptions, SchemaField } from './SchemaField'

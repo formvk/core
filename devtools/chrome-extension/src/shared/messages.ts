@@ -1,5 +1,5 @@
 /**
- * 扩展三层上下文（主世界 backend / 隔离世界 content / devtools 面板）之间的消息约定。
+ * 扩展三层上下文（主世界 backend / 隔离世界 content / 侧边栏面板）之间的消息约定。
  * 主世界与 content script 之间走 window.postMessage，content 与面板之间走 chrome.runtime。
  */
 
@@ -9,7 +9,7 @@ export const HOOK_NAME = '__FORMVK_DEV_TOOLS_HOOK__' as const
 /** window.postMessage 的来源标记，content script 只转发该来源的消息 */
 export const INJECT_SOURCE = '@formvk-devtools-inject-script'
 
-/** devtools 面板与 background service worker 建立长连接的端口名 */
+/** 侧边栏面板与 background service worker 建立长连接的端口名 */
 export const PANEL_CONNECTION = '@formvk-devtools-panel-script'
 
 export type DevtoolsMessageType = 'init' | 'install' | 'update' | 'uninstall'
@@ -31,6 +31,7 @@ export interface FormvkHook {
   hasFormvkInstance: boolean
   store: Record<string, unknown>
   openDevtools: () => void
+  closeDevtools: () => void
   update: () => void
   setVm: (fieldPath: string, formId: string) => void
 }

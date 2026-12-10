@@ -131,17 +131,6 @@ onMounted(() => table.onMount())
   border-bottom: 1px dashed var(--dv-demo-divider);
 }
 
-.dv-incremental__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  font-size: 14px;
-  color: var(--dv-demo-text-1);
-  border-bottom: 1px dashed var(--dv-demo-divider);
-}
-
 .dv-incremental__item:last-child {
   border-bottom: 0;
 }

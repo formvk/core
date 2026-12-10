@@ -59,7 +59,7 @@ const form = createForm<TeamInviteValues>({
 
 ```ts
 const { fragment: f } = createSchemaOptions({
-  components, // Input, NumberInput, Select, Checkbox, Textarea
+  components, // Input, Select, Checkbox, Textarea
   voidComponents: { FormItem },
   arrayComponents: { ArrayItems },
   defaultDecorator: 'FormItem',
@@ -75,7 +75,7 @@ const { fragment: f } = createSchemaOptions({
 The paid-only block (`seats`, `billingEmail`) shares one reaction shape:
 
 ```ts
-seats: f.NumberInput({
+seats: f.Input({
   title: 'Seats',
   reactions: field => {
     const paid = field.form.values.plan !== 'free'

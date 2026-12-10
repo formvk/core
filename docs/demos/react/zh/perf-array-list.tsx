@@ -13,8 +13,8 @@ import {
 } from '@formvk/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { countMismatchedLocalState } from '../../components/localStateStats'
 import { PerfRows, FormItem, components } from '../components'
+import { countMismatchedLocalState } from '../components/localStateStats'
 
 type Mode = 'index' | 'recordKey'
 type Metric = 'validateErrors' | 'mismatched' | 'remount'

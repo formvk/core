@@ -28,7 +28,7 @@ export function isNumberLike(index: unknown): index is number {
   return isNum(index) || /^\d+$/.test(String(index))
 }
 export function isObj(val: unknown): val is object {
-  return typeof val === 'object'
+  return typeof val === 'object' && val !== null
 }
 export const isRegExp = isType<RegExp>('RegExp')
 export function isReactElement(obj: unknown): boolean {

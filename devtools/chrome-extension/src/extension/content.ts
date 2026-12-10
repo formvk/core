@@ -7,12 +7,16 @@ import { INJECT_SOURCE } from '../shared/messages'
 window.addEventListener(
   'message',
   event => {
+    // 只接受当前 window 发出的消息，避免同页 iframe 伪造 backend 消息
+    if (event.source !== window) return
     const { source, ...payload } = event.data ?? {}
     if (source === INJECT_SOURCE) {
-      void chrome.runtime.sendMessage({
-        source,
-        ...payload,
-      })
+      void chrome.runtime
+        .sendMessage({
+          source,
+          ...payload,
+        })
+        .catch(() => {})
     }
   },
   false

@@ -249,7 +249,7 @@ describe('hooks', () => {
     expect(targetB.onMount).toHaveBeenCalledTimes(1)
 
     wrapper.unmount()
-    expect(targetB.onUnmount).toHaveBeenCalled()
+    expect(targetB.onUnmount).toHaveBeenCalledTimes(1)
   })
 
   test('useAttach 目标置空时不报错', async () => {

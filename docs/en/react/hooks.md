@@ -11,7 +11,7 @@ React hooks return **bare values**, not Vue-style refs — there is no `.value` 
 | `useFieldSchema()`     | `Schema`                           | The schema of the current field; read safely with `useFieldSchema(true)`                                        |
 | `useExpressionScope()` | `SchemaScope`                      | The expression scope injected by `ExpressionScope` / `SchemaField`; read safely with `useExpressionScope(true)` |
 | `useFormEffects(fn)`   | `void`                             | Registers `fn(form)` for the lifetime of the component, cleaned up on unmount                                   |
-| `useParentForm()`      | `Form \| ObjectField \| undefined` | The form attached to the nearest field, walking up object-field parents                                         |
+| `useParentForm()`      | `Form \| ObjectField \| undefined` | The nearest parent object field; falls back to the owning form when none is found                               |
 | `useAttach(target)`    | `T \| undefined`                   | Calls `onMount` / `onUnmount` of a model target with the component lifecycle                                    |
 | `useTable()`           | `TableModel`                       | The table model from `TableProvider`; read safely with `useTable(true)`                                         |
 | `usePopup()`           | `PopupModel`                       | The popup model from `PopupProvider`; read safely with `usePopup(true)`                                         |

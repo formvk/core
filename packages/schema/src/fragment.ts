@@ -22,6 +22,9 @@ function isObj(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object'
 }
 
+// 构建产物不会替换 import.meta.env：Node / 浏览器原生 ESM 下该属性不存在，必须可选访问
+const isDev = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV)
+
 function toArr<T>(value?: T | T[]): T[] {
   if (value === undefined) return []
   return Array.isArray(value) ? value : [value]
@@ -183,7 +186,7 @@ export function createFragment<
   }
 
   // dev-only：同名同时登记为 void / array 时运行时按 array > void 静默取 array，这里给出一次显式提示
-  if (import.meta.env.DEV) {
+  if (isDev) {
     const conflictedNames = (options.voidComponentNames ?? []).filter(name =>
       options.arrayComponentNames?.includes(name)
     )
@@ -207,7 +210,7 @@ export function createFragment<
     }
     // field 通道首参是 schema 对象；收到 creator 函数说明调用方按 array 约定 f.X(items) 使用却漏配 arrayComponentNames
     return (schema?: ISchema) => {
-      if (import.meta.env.DEV && isFn(schema) && !misclassifiedWarned.has(type)) {
+      if (isDev && isFn(schema) && !misclassifiedWarned.has(type)) {
         misclassifiedWarned.add(type)
         console.warn(
           `[formvk] Dynamic component "${type}" received a creator as its first argument but is not registered in arrayComponentNames, so it falls back to a field node (type: "string"). Register it in arrayComponentNames if it is an array component.`

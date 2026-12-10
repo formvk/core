@@ -25,9 +25,12 @@ const props = withDefaults(
     actions?: TableAction[]
     pagination?: TablePagination
     empty?: string
+    actionsTitle?: string
+    prevText?: string
+    nextText?: string
     createText?: string
   }>(),
-  { empty: '暂无数据' }
+  { empty: '暂无数据', actionsTitle: '操作', prevText: '上一页', nextText: '下一页' }
 )
 
 const emit = defineEmits<{
@@ -59,7 +62,7 @@ function rowKey(record: TRecord, index: number): unknown {
       <thead>
         <tr>
           <th v-for="column in columns" :key="column.key">{{ column.title }}</th>
-          <th v-if="actions?.length">操作</th>
+          <th v-if="actions?.length">{{ actionsTitle }}</th>
         </tr>
       </thead>
       <tbody>
@@ -89,7 +92,7 @@ function rowKey(record: TRecord, index: number): unknown {
           :disabled="pagination.current <= 1"
           @click="emit('pageChange', pagination.current - 1)"
         >
-          上一页
+          {{ prevText }}
         </button>
         <span>{{ pagination.current }} / {{ pageCount }}</span>
         <button
@@ -97,7 +100,7 @@ function rowKey(record: TRecord, index: number): unknown {
           :disabled="pagination.current >= pageCount"
           @click="emit('pageChange', pagination.current + 1)"
         >
-          下一页
+          {{ nextText }}
         </button>
       </template>
       <button v-if="createText" class="dv-table__btn dv-table__create" @click="emit('create')">{{ createText }}</button>
@@ -109,7 +112,7 @@ function rowKey(record: TRecord, index: number): unknown {
 .dv-table {
   margin-top: 16px;
   font-size: 14px;
-  color: var(--dv-demo-text-1, #1e293b);
+  color: var(--dv-demo-text-1, #1f1f1f);
 }
 
 .dv-table__toolbar {
@@ -129,12 +132,12 @@ function rowKey(record: TRecord, index: number): unknown {
 .dv-table__table td {
   padding: 8px 12px;
   text-align: left;
-  border-bottom: 1px solid var(--dv-demo-divider, #e2e8f0);
+  border-bottom: 1px solid var(--dv-demo-divider, #f0f0f0);
 }
 
 .dv-table__table th {
   font-weight: 500;
-  color: var(--dv-demo-text-2, #64748b);
+  color: var(--dv-demo-text-2, #8c8c8c);
 }
 
 .dv-table__actions {
@@ -142,7 +145,7 @@ function rowKey(record: TRecord, index: number): unknown {
 }
 
 .dv-table__empty {
-  color: var(--dv-demo-text-2, #64748b);
+  color: var(--dv-demo-text-2, #8c8c8c);
 }
 
 .dv-table__footer {
@@ -152,7 +155,7 @@ function rowKey(record: TRecord, index: number): unknown {
   align-items: center;
   margin-top: 14px;
   font-size: 13px;
-  color: var(--dv-demo-text-2, #64748b);
+  color: var(--dv-demo-text-2, #8c8c8c);
 }
 
 .dv-table__btn {
@@ -164,7 +167,7 @@ function rowKey(record: TRecord, index: number): unknown {
   line-height: 1.4;
   color: var(--dv-demo-on-brand, #fff);
   cursor: pointer;
-  background-color: var(--dv-demo-brand, #2563eb);
+  background-color: var(--dv-demo-brand, #1677ff);
   transition:
     opacity 0.2s,
     border-color 0.2s,
@@ -181,13 +184,13 @@ function rowKey(record: TRecord, index: number): unknown {
 }
 
 .dv-table__btn--ghost {
-  color: var(--dv-demo-text-1, #1e293b);
+  color: var(--dv-demo-text-1, #1f1f1f);
   background-color: transparent;
-  border-color: var(--dv-demo-divider, #e2e8f0);
+  border-color: var(--dv-demo-divider, #f0f0f0);
 }
 
 .dv-table__btn--danger {
-  color: var(--dv-demo-danger, #e5484d);
+  color: var(--dv-demo-danger, #ff4d4f);
   background-color: transparent;
 }
 

@@ -20,13 +20,4 @@ export default defineConfig({
       },
     }),
   ]),
-  build: {
-    rolldownOptions: {
-      input: {
-        // devpanel 仅由 devtools.ts 在运行时经 chrome.devtools.panels.create 引用，
-        // 不在 manifest 中，crxjs 不会自动收录，需显式声明为额外 HTML 入口
-        devpanel: new URL('./devpanel.html', import.meta.url).pathname,
-      },
-    },
-  },
 })

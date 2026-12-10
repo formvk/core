@@ -15,9 +15,16 @@ const { OptionsProvider } = createSchemaOptions({
 export interface SearchProps {
   model: TableModel
   schema: ISchema
+  searchText?: string
+  resetText?: string
 }
 
-export const Search = observer(function Search({ model, schema }: SearchProps) {
+export const Search = observer(function Search({
+  model,
+  schema,
+  searchText = '搜索',
+  resetText = '重置',
+}: SearchProps) {
   async function onReset() {
     await model.form.reset()
     await model.resetSearch()
@@ -30,10 +37,10 @@ export const Search = observer(function Search({ model, schema }: SearchProps) {
           <SchemaField schema={schema} />
         </FormProvider>
         <button type="button" className="dr-search__btn" onClick={() => model.onSearch()}>
-          搜索
+          {searchText}
         </button>
         <button type="button" className="dr-search__btn dr-search__btn--ghost" onClick={onReset}>
-          重置
+          {resetText}
         </button>
       </span>
     </OptionsProvider>

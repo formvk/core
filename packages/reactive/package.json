@@ -1,12 +1,12 @@
 {
   "name": "@formvk/reactive",
   "version": "1.2.0-beta.18",
-  "description": "Formvk Shared",
+  "description": "Formvk Reactive",
   "keywords": [
     "form",
     "formvk",
-    "formvk-shared",
-    "shared"
+    "formvk-reactive",
+    "reactive"
   ],
   "license": "MIT",
   "author": "yiyunwan",
@@ -19,6 +19,12 @@
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc --noEmit && vp pack",
     "test": "vp test"

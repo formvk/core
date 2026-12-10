@@ -12,6 +12,8 @@ export interface InputProps {
   onChange?: (value: unknown) => void
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void
+  /** 透传到原生 input，供 RowMemo 记录挂载时的数据 seed */
+  'data-memo-seed'?: string
 }
 
 export const Input = observer((props: InputProps) => {
@@ -22,12 +24,16 @@ export const Input = observer((props: InputProps) => {
     onChange?.(type === 'number' ? (raw === '' ? undefined : Number(raw)) : raw)
   }
 
+  // 原生 input 只接受字符串：仅转换可安全展示的原始类型，其余回退为空串
+  const text =
+    typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value) : ''
+
   return (
     <InputPrimitive
       {...rest}
       className="dr-input"
       type={type ?? 'text'}
-      value={(value as string) ?? ''}
+      value={text}
       placeholder={placeholder}
       disabled={disabled}
       readOnly={readOnly}

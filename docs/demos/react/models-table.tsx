@@ -13,19 +13,10 @@ interface UserRecord {
   role: string
 }
 
-let users: UserRecord[] = [
-  { id: 1, name: 'Alice', role: 'developer' },
-  { id: 2, name: 'Bob', role: 'designer' },
-  { id: 3, name: 'Carol', role: 'pm' },
-  { id: 4, name: 'Dave', role: 'developer' },
-  { id: 5, name: 'Eve', role: 'designer' },
-]
-let nextId = 6
-
 const columns = [
   { key: 'id', title: 'ID' },
-  { key: 'name', title: '姓名' },
-  { key: 'role', title: '角色' },
+  { key: 'name', title: 'Name' },
+  { key: 'role', title: 'Role' },
 ]
 
 const { fragment: f } = createSchemaOptions({
@@ -37,8 +28,8 @@ const { fragment: f } = createSchemaOptions({
 
 const searchSchema = createSchema({
   keyword: f.Input({
-    title: '关键字',
-    componentProps: { placeholder: '按姓名搜索' },
+    title: 'Keyword',
+    componentProps: { placeholder: 'Search by name' },
   }),
 })
 
@@ -46,27 +37,37 @@ const searchSchema = createSchema({
 // while the schema stays stable
 const userSchema = createSchema({
   name: f.Input({
-    title: '姓名',
+    title: 'Name',
     required: true,
-    validator: [{ required: true, message: '请输入姓名' }],
+    validator: [{ required: true, message: 'Name is required' }],
     componentProps: { placeholder: 'Alice' },
   }),
   role: f.Select({
-    title: '角色',
+    title: 'Role',
     required: true,
-    validator: [{ required: true, message: '请选择角色' }],
+    validator: [{ required: true, message: 'Role is required' }],
     componentProps: {
-      placeholder: '请选择角色',
+      placeholder: 'Select a role',
       options: [
-        { label: '开发', value: 'developer' },
-        { label: '设计', value: 'designer' },
-        { label: '产品经理', value: 'pm' },
+        { label: 'Developer', value: 'developer' },
+        { label: 'Designer', value: 'designer' },
+        { label: 'Product Manager', value: 'pm' },
       ],
     },
   }),
 })
 
 function createTable() {
+  // Seed data lives in the component closure, so remounting the demo starts from the same state
+  let users: UserRecord[] = [
+    { id: 1, name: 'Alice', role: 'developer' },
+    { id: 2, name: 'Bob', role: 'designer' },
+    { id: 3, name: 'Carol', role: 'pm' },
+    { id: 4, name: 'Dave', role: 'developer' },
+    { id: 5, name: 'Eve', role: 'designer' },
+  ]
+  let nextId = 6
+
   return new TableModel<UserRecord, {}, { keyword?: string }>({
     pagination: { current: 1, pageSize: 3 },
     searchOptions: { values: { keyword: '' } },
@@ -106,8 +107,8 @@ export default observer(function ModelsTableDemo() {
   }, [table])
 
   const actions = [
-    { label: '编辑', onClick: (record: UserRecord) => table.editPopup.open(record) },
-    { label: '删除', danger: true, onClick: (record: UserRecord) => table.onRemove(record) },
+    { label: 'Edit', onClick: (record: UserRecord) => table.editPopup.open(record) },
+    { label: 'Delete', danger: true, onClick: (record: UserRecord) => table.onRemove(record) },
   ]
 
   return (
@@ -117,15 +118,19 @@ export default observer(function ModelsTableDemo() {
         records={table.records}
         actions={actions}
         pagination={table.pagination}
-        createText="新增"
+        empty="No data"
+        actionsTitle="Actions"
+        prevText="Previous"
+        nextText="Next"
+        createText="New"
         onCreate={() => table.addPopup.open()}
         onPageChange={current => table.onSearch({ ...table.pagination, current })}
-        toolbar={<Search model={table} schema={searchSchema} />}
+        toolbar={<Search model={table} schema={searchSchema} searchText="Search" resetText="Reset" />}
       />
 
-      <Popup model={table.addPopup} schema={userSchema} title="新增用户" />
+      <Popup model={table.addPopup} schema={userSchema} title="New user" okText="Save" cancelText="Cancel" />
 
-      <Popup model={table.editPopup} schema={userSchema} title="编辑用户" />
+      <Popup model={table.editPopup} schema={userSchema} title="Edit user" okText="Save" cancelText="Cancel" />
     </div>
   )
 })

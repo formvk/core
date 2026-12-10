@@ -26,7 +26,7 @@ export default observer(function GettingStartedDemo() {
       <div className="dr-demo">
         <FormProvider form={form}>
           <SchemaField schema={schema} />
-          <div className="dr-result">values: {JSON.stringify(form.values)}</div>
+          <div className="dr-result">取值: {JSON.stringify(form.values)}</div>
         </FormProvider>
       </div>
     </OptionsProvider>

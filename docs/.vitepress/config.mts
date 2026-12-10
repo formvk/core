@@ -6,7 +6,7 @@ import swc from '@rollup/plugin-swc'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import vueJsx from '@vitejs/plugin-vue-jsx'
-import { withFilter } from 'vite'
+import { withFilter } from 'vite-plus'
 import { defineConfig } from 'vitepress'
 import { vitepressDemoPlugin } from 'vitepress-demo-plugin/markdown'
 import llmstxt from 'vitepress-plugin-llms'
@@ -67,60 +67,132 @@ function sandboxComponentFiles(dir: string, pattern: RegExp) {
 const demoComponentsDir = fileURLToPath(new URL('../demos/components', import.meta.url))
 const reactDemoComponentsDir = fileURLToPath(new URL('../demos/react/components', import.meta.url))
 const demosDir = fileURLToPath(new URL('../demos', import.meta.url))
+const reactDemosDir = fileURLToPath(new URL('../demos/react', import.meta.url))
 
-// CodeSandbox 的 Vue 预设把 typescript 写成 latest，而 TS 7 不再提供 lib/typescript.js，
-// 沙箱加载编译器时会直接报错；覆盖 package.json 把版本钉在 5.x。
-// 覆盖后插件不再按 import 自动补依赖，因此在构建期扫描 Vue demo 的裸导入生成依赖表。
-function vueSandboxDependencies(dir: string) {
+// Tailwind v4 入口：Vue / React demo 的 components/index.ts 各自引入，
+// 沙箱里也按同样的相对路径（src/tailwind.css、tailwind.css）提供，保证 shadcn 控件有样式
+const sandboxTailwindCss = readFileSync(path.join(demosDir, 'tailwind.css'), 'utf8')
+const sandboxTailwindFiles = {
+  'tailwind.css': sandboxTailwindCss,
+  'src/tailwind.css': sandboxTailwindCss,
+}
+
+// 扫描 demo 源码里的裸导入生成依赖表：覆盖 demo 与 components 下的组件、
+// 以及 shadcn 控件依赖的 @radix-ui/*、lucide、clsx 等
+function sandboxDependencies(dirs: string[], pattern: RegExp, skip?: RegExp) {
   const names = new Set<string>()
-  for (const entry of readdirSync(dir, { recursive: true })) {
-    const file = String(entry)
-    if (file.startsWith('react/') || !/\.(vue|ts)$/.test(file)) continue
-    const code = readFileSync(path.join(dir, file), 'utf8')
-    for (const match of code.matchAll(/from\s+['"]([^.'"][^'"]*)['"]/g)) {
-      const [first, second] = match[1].split('/')
-      names.add(match[1].startsWith('@') ? `${first}/${second}` : first)
+  for (const dir of dirs) {
+    for (const entry of readdirSync(dir, { recursive: true })) {
+      const file = String(entry)
+      if (skip?.test(file) || !pattern.test(file)) continue
+      const code = readFileSync(path.join(dir, file), 'utf8')
+      for (const match of code.matchAll(/from\s+['"]([^.'"][^'"]*)['"]/g)) {
+        const [first, second] = match[1].split('/')
+        names.add(match[1].startsWith('@') ? `${first}/${second}` : first)
+      }
     }
   }
   return Object.fromEntries([...names].sort().map(name => [name, 'latest']))
 }
 
-const codesandboxVuePackageJson = JSON.stringify(
-  {
-    version: '0.0.0',
-    private: true,
-    dependencies: vueSandboxDependencies(demosDir),
-    devDependencies: {
-      '@vue/cli-plugin-babel': 'latest',
-      typescript: '5.9.3',
+function sandboxPackageJson(dependencies: Record<string, string>, devDependencies: Record<string, string>) {
+  return JSON.stringify(
+    {
+      version: '0.0.0',
+      private: true,
+      scripts: {
+        dev: 'vite',
+        build: 'vite build',
+        preview: 'vite preview',
+      },
+      dependencies,
+      devDependencies,
     },
+    null,
+    2
+  )
+}
+
+// Vue demo：demos 根目录 + components，跳过 react/ 子目录
+const vueSandboxPackageJson = sandboxPackageJson(
+  {
+    ...sandboxDependencies([demosDir], /\.(vue|ts)$/, /^react\//),
+    vue: 'latest',
+    tailwindcss: 'latest',
   },
-  null,
-  2
+  {
+    vite: 'latest',
+    '@vitejs/plugin-vue': 'latest',
+    '@vitejs/plugin-vue-jsx': 'latest',
+    '@tailwindcss/vite': 'latest',
+    // CodeSandbox 的 Vue 预设仍会注入 Vue CLI 相关配置，保留该插件避免切换模板时报错
+    '@vue/cli-plugin-babel': 'latest',
+    // CodeSandbox 的 Vue 预设把 typescript 写成 latest，而 TS 7 不再提供 lib/typescript.js，
+    // 沙箱加载编译器时会直接报错；覆盖 package.json 把版本钉在 5.x
+    typescript: '5.9.3',
+  }
 )
+
+// React demo：react 目录下的 demo 与 components，shadcn 依赖由扫描自动收集
+const reactSandboxPackageJson = sandboxPackageJson(
+  {
+    ...sandboxDependencies([reactDemosDir], /\.(tsx|ts)$/),
+    react: 'latest',
+    'react-dom': 'latest',
+    tailwindcss: 'latest',
+  },
+  {
+    vite: 'latest',
+    '@vitejs/plugin-react': 'latest',
+    '@tailwindcss/vite': 'latest',
+    '@types/react': 'latest',
+    '@types/react-dom': 'latest',
+    typescript: '5.9.3',
+  }
+)
+
+const vueSandboxViteConfig = `import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [vue(), vueJsx(), tailwindcss()],
+})
+`
+
+const reactSandboxViteConfig = `import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
+`
 
 const stackblitzTemplates = [
   {
     scope: 'vue',
-    files: sandboxComponentFiles(demoComponentsDir, /\.(vue|ts|css)$/),
+    files: {
+      ...sandboxComponentFiles(demoComponentsDir, /\.(vue|ts|css)$/),
+      ...sandboxTailwindFiles,
+      'package.json': vueSandboxPackageJson,
+      'vite.config.js': vueSandboxViteConfig,
+    },
   },
   {
     scope: 'react',
-    files: sandboxComponentFiles(reactDemoComponentsDir, /\.(tsx|ts|css)$/),
+    files: {
+      ...sandboxComponentFiles(reactDemoComponentsDir, /\.(tsx|ts|css)$/),
+      ...sandboxTailwindFiles,
+      'package.json': reactSandboxPackageJson,
+      'vite.config.js': reactSandboxViteConfig,
+    },
   },
 ]
 
-// CodeSandbox 与 StackBlitz 共用模板，仅 Vue 需要额外覆盖 package.json
-const codesandboxTemplates = [
-  {
-    scope: 'vue',
-    files: {
-      ...sandboxComponentFiles(demoComponentsDir, /\.(vue|ts|css)$/),
-      'package.json': codesandboxVuePackageJson,
-    },
-  },
-  stackblitzTemplates[1],
-]
+// CodeSandbox 与 StackBlitz 共用同一份文件集，模板配置保持一致
+const codesandboxTemplates = stackblitzTemplates
 
 export default defineConfig({
   title: 'Formvk',
@@ -128,7 +200,10 @@ export default defineConfig({
   lang: 'zh-CN',
   base: docsBase,
   cleanUrls: true,
-  head: [['meta', { name: 'theme-color', content: '#2563eb' }]],
+  head: [
+    ['meta', { name: 'theme-color', content: '#2563eb' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${docsBase}logo.svg` }],
+  ],
   locales: {
     root: {
       label: '简体中文',
@@ -175,6 +250,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    logo: '/logo.svg',
     socialLinks: [{ icon: 'github', link: 'https://github.com/formvk/core' }],
     nav: [
       { text: '指南', link: '/guide/', activeMatch: '^/guide/' },

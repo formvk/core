@@ -7,8 +7,7 @@ import { HOOK_NAME } from '../shared/messages'
 
 /**
  * 工具栏弹窗：展示当前标签页是否检测到 formvk 表单。
- * Chrome 未向扩展开放程序化打开 DevTools 窗口的能力，
- * 因此命中表单时提供按钮，经 sidePanel API 在用户手势下直接打开侧边栏面板。
+ * 命中表单时提供按钮，经 sidePanel API 在用户手势下直接打开侧边栏面板。
  */
 function Popup() {
   const [hasInstance, setHasInstance] = useState<boolean | null>(null)
@@ -68,7 +67,6 @@ function Popup() {
             在侧边栏中打开 Formvk
           </button>
           {openError && <p className="fv-popup__text fv-popup__text--error">{openError}</p>}
-          <p className="fv-popup__tip">也可打开浏览器开发者工具，切换到 Formvk 面板。</p>
         </>
       ) : (
         <p className="fv-popup__text">当前页面未检测到 formvk 表单。</p>

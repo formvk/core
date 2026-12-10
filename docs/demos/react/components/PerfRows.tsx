@@ -2,7 +2,11 @@ import { RecursionField, useField, useFieldSchema, observer, type ArrayField } f
 
 import { RowMemo } from './RowMemo'
 
-export const PerfRows = observer(() => {
+export interface PerfRowsProps {
+  memoLabel?: string
+}
+
+export const PerfRows = observer((props: PerfRowsProps) => {
   const field = useField<ArrayField>()
   const schema = useFieldSchema()
 
@@ -19,7 +23,7 @@ export const PerfRows = observer(() => {
             #{index} · {String(item?.id ?? '')}
           </span>
           {/* 纯内部状态控件，不写回表单；用来观察组件实例是否随数据行移动 */}
-          <RowMemo seed={String(item?.id ?? '')} />
+          <RowMemo seed={String(item?.id ?? '')} label={props.memoLabel} />
           {itemSchema && !Array.isArray(itemSchema) ? <RecursionField schema={itemSchema} name={index} /> : null}
         </div>
       ))}

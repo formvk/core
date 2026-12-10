@@ -12,6 +12,17 @@ import { isArr, isEqual, isFn, isNum, isObj, isRegExp, isStr } from './shared'
 import type { MatcherFunction, Node, Pattern, Segments } from './types'
 
 const pathCache = new Map()
+const CACHE_LIMIT = 1000
+
+function setCache<K, V>(cache: Map<K, V>, key: K, value: V) {
+  if (!cache.has(key) && cache.size >= CACHE_LIMIT) {
+    const oldest = cache.keys().next().value
+    if (oldest !== undefined) {
+      cache.delete(oldest)
+    }
+  }
+  cache.set(key, value)
+}
 
 const isMatcher = Symbol('PATH_MATCHER')
 
@@ -133,6 +144,7 @@ function existIn(segments: Segments, source: any, start: number | Path) {
     const rules = getDestructor(index as string)
     if (!rules) {
       if (i === segments.length - 1) {
+        if (source === undefined || source === null) return false
         return Object.prototype.hasOwnProperty.call(source, index)
       }
 
@@ -439,7 +451,7 @@ export class Path {
       return cache
     }
     const cacheWith = <T extends MatchCacheValue>(value: T): T => {
-      this.matchCache.set(path.entire, value)
+      setCache(this.matchCache, path.entire, value)
       return value
     }
     if (path.isMatchPattern) {
@@ -545,7 +557,7 @@ export class Path {
       if (found) {
         return found
       } else {
-        pathCache.set(path.entire, path)
+        setCache(pathCache, path.entire, path)
         return path
       }
     } else if (isMatcherFunction(path)) {
@@ -558,7 +570,7 @@ export class Path {
         return found
       } else {
         path = new Path(path, base)
-        pathCache.set(key, path)
+        setCache(pathCache, key, path)
         return path
       }
     }

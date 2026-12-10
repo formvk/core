@@ -539,10 +539,7 @@ export function subscribeUpdate(form: Form, pattern: FormPath, callback: unknown
   const id = pattern.toString()
   const current = indexes[id]
   if (isValid(current)) {
-    if (
-      updates[current] &&
-      !updates[current].callbacks.some(fn => (String(fn) === String(callback) ? fn === callback : false))
-    ) {
+    if (updates[current] && !updates[current].callbacks.includes(callback)) {
       updates[current].callbacks.push(callback)
     }
   } else {

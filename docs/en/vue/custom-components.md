@@ -121,7 +121,7 @@ The field is an `ArrayField`, so `push`, `pop`, `insert`, `remove`, `move`, `mov
 ## Common pitfalls
 
 - **`useField()` throws** outside a `SchemaField` / `RecursionField` subtree — the component must be referenced from a schema, not mounted directly. Use `useField(true)` when absence must be tolerated.
-- **Values do not update** when emitting raw values into `onInput`; use `field.setValue(value)` for non-event payloads.
+- **Raw values passed to `onInput` are written to the field directly**; event payloads are read from `target.value` / `target.checked`. `field.setValue(value)` remains available for non-event updates.
 - **Props are untyped** when no component map is passed; dynamic creators such as `f.Input` also stop existing as typed symbols.
 - **Pattern flags** (`disabled`, `readOnly`, `readPretty`) are inherited from the form and parent fields, so components should read them from the field model rather than hard-coding them.
 

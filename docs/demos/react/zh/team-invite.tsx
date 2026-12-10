@@ -70,7 +70,7 @@ const schema = createSchema<TeamInviteValues>({
       ],
     },
   }),
-  seats: f.NumberInput({
+  seats: f.Input({
     title: '席位数',
     description: '可以加入这个团队的人数',
     validator: [
@@ -257,7 +257,7 @@ export default observer(function TeamInviteDemo() {
             </button>
           </div>
           <div className="dr-result">{summary}</div>
-          {error ? <div className="dr-result">{error}</div> : null}
+          {error ? <div className="dr-result dr-result--error">{error}</div> : null}
           {submitted ? (
             <div className="dr-result">
               <pre>{submitted}</pre>

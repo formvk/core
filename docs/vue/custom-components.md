@@ -121,7 +121,7 @@ schema 用 `enum` 声明字段的选项列表。运行时它存放在 `field.dat
 ## 常见问题
 
 - 在 `SchemaField` / `RecursionField` 子树之外，**`useField()` 会抛错** —— 组件必须由 schema 引用，而不是直接挂载；确实需要容错时用 `useField(true)`。
-- 向 `onInput` 抛出原始值时**取值不会更新**；非事件载荷请使用 `field.setValue(value)`。
+- 向 `onInput` 传入原始值时会被直接写入字段值；事件载荷按 `target.value` / `target.checked` 取值。非事件场景也可以使用 `field.setValue(value)`。
 - 不传组件 map 时 **props 没有类型**；`f.Input` 这类动态构造器也不再作为有类型的符号存在。
 - **pattern 标记**（`disabled`、`readOnly`、`readPretty`）会从表单与父字段继承，因此组件应从字段模型读取，而不是硬编码。
 

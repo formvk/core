@@ -4,6 +4,8 @@ import { Input } from './Input'
 
 export interface RowMemoProps {
   seed: string
+  /** 覆盖卡片内的提示文案；默认中文，英文 demo 传入英文文案 */
+  label?: string
 }
 
 /**
@@ -15,8 +17,12 @@ export function RowMemo(props: RowMemoProps) {
 
   return (
     <label className="dr-perf-array__memo">
-      <span>内部状态</span>
-      <Input value={draft} onChange={value => setDraft(typeof value === 'string' ? value : '')} />
+      <span>{props.label ?? '内部状态'}</span>
+      <Input
+        value={draft}
+        data-memo-seed={props.seed}
+        onChange={value => setDraft(typeof value === 'string' ? value : '')}
+      />
     </label>
   )
 }

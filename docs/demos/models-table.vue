@@ -54,8 +54,8 @@ const table = new TableModel<UserRecord, {}, { keyword?: string }>({
 
 const columns = [
   { key: 'id', title: 'ID' },
-  { key: 'name', title: '姓名' },
-  { key: 'role', title: '角色' },
+  { key: 'name', title: 'Name' },
+  { key: 'role', title: 'Role' },
 ]
 
 const { fragment: f } = createSchemaOptions({
@@ -67,37 +67,37 @@ const { fragment: f } = createSchemaOptions({
 
 const searchSchema = createSchema({
   keyword: f.Input({
-    title: '关键字',
-    componentProps: { placeholder: '按姓名搜索' },
+    title: 'Keyword',
+    componentProps: { placeholder: 'Search by name' },
   }),
 })
 
 // 弹窗表单与表格共用一个 schema：PopupModel 每次 open 重建 form，schema 保持稳定
 const userSchema = createSchema({
   name: f.Input({
-    title: '姓名',
+    title: 'Name',
     required: true,
-    validator: [{ required: true, message: '请输入姓名' }],
+    validator: [{ required: true, message: 'Name is required' }],
     componentProps: { placeholder: 'Alice' },
   }),
   role: f.Select({
-    title: '角色',
+    title: 'Role',
     required: true,
-    validator: [{ required: true, message: '请选择角色' }],
+    validator: [{ required: true, message: 'Role is required' }],
     componentProps: {
-      placeholder: '请选择角色',
+      placeholder: 'Select a role',
       options: [
-        { label: '开发', value: 'developer' },
-        { label: '设计', value: 'designer' },
-        { label: '产品经理', value: 'pm' },
+        { label: 'Developer', value: 'developer' },
+        { label: 'Designer', value: 'designer' },
+        { label: 'Product Manager', value: 'pm' },
       ],
     },
   }),
 })
 
 const actions = [
-  { label: '编辑', onClick: (record: UserRecord) => table.editPopup.open(record) },
-  { label: '删除', danger: true, onClick: (record: UserRecord) => table.onRemove(record) },
+  { label: 'Edit', onClick: (record: UserRecord) => table.editPopup.open(record) },
+  { label: 'Delete', danger: true, onClick: (record: UserRecord) => table.onRemove(record) },
 ]
 
 function onPageChange(current: number) {
@@ -114,17 +114,21 @@ onMounted(() => table.onMount())
       :records="table.records"
       :actions="actions"
       :pagination="table.pagination"
-      create-text="新增"
+      empty="No data"
+      actions-title="Actions"
+      prev-text="Previous"
+      next-text="Next"
+      create-text="New"
       @create="table.addPopup.open()"
       @page-change="onPageChange"
     >
       <template #toolbar>
-        <Search :model="table" :schema="searchSchema" />
+        <Search :model="table" :schema="searchSchema" search-text="Search" reset-text="Reset" />
       </template>
     </Table>
 
-    <Popup :model="table.addPopup" :schema="userSchema" title="新增用户" />
+    <Popup :model="table.addPopup" :schema="userSchema" title="New user" ok-text="Save" cancel-text="Cancel" />
 
-    <Popup :model="table.editPopup" :schema="userSchema" title="编辑用户" />
+    <Popup :model="table.editPopup" :schema="userSchema" title="Edit user" ok-text="Save" cancel-text="Cancel" />
   </div>
 </template>

@@ -11,7 +11,7 @@ React hooks 返回的是**裸值**，不是 Vue 风格的 ref，不需要 `.valu
 | `useFieldSchema()`     | `Schema`                           | 当前字段的 schema；安全读取为 `useFieldSchema(true)`                                                   |
 | `useExpressionScope()` | `SchemaScope`                      | 当前子树由 `ExpressionScope` / `SchemaField` 注入的表达式作用域；安全读取为 `useExpressionScope(true)` |
 | `useFormEffects(fn)`   | `void`                             | 在组件生命周期内注册 `fn(form)`，卸载时自动清理                                                        |
-| `useParentForm()`      | `Form \| ObjectField \| undefined` | 最近字段所属的表单，会沿 object 字段父级向上查找                                                       |
+| `useParentForm()`      | `Form \| ObjectField \| undefined` | 最近的 object 父字段；向上找不到时返回所属表单                                                         |
 | `useAttach(target)`    | `T \| undefined`                   | 让模型 target 随组件生命周期调用 `onMount` / `onUnmount`                                               |
 | `useTable()`           | `TableModel`                       | `TableProvider` 提供的表格模型；安全读取为 `useTable(true)`                                            |
 | `usePopup()`           | `PopupModel`                       | `PopupProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                            |

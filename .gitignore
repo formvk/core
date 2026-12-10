@@ -6,3 +6,6 @@ dist
 coverage
 docs/.vitepress/cache
 .vitest/
+.tmp-locale-probe
+.screenshots
+.trae-html-share-packages

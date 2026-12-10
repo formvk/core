@@ -25,7 +25,6 @@ chrome.runtime.onConnect.addListener((port: chrome.runtime.Port) => {
     for (const [tabId, connectedPort] of connections) {
       if (connectedPort === disconnectedPort) {
         connections.delete(tabId)
-        break
       }
     }
   })
@@ -36,5 +35,4 @@ chrome.runtime.onMessage.addListener((request: DevtoolsMessage, sender: chrome.r
   if (tabId !== undefined && connections.has(tabId)) {
     connections.get(tabId)!.postMessage(request)
   }
-  return true
 })
