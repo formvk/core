@@ -427,4 +427,24 @@ describe('createFragment', () => {
     expect(warn).toHaveBeenCalledTimes(1)
     warn.mockRestore()
   })
+
+  test('dev warning: void component called with a creator argument', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const f = createFragment<LooseMap, LooseMap, LooseMap>({ voidComponentNames: ['Card'] })
+
+    // 行为不变：creator 被展开为空对象，子树丢失
+    const schema = f.Card(f.Field({ title: '姓名' }))()
+    expect(schema).toEqual({ type: 'void', component: 'Card' })
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).toContain('Card')
+
+    // 同名再次误用只告警一次
+    f.Card(f.Field())
+    expect(warn).toHaveBeenCalledTimes(1)
+
+    // 对象入参是正常 void 用法，不告警
+    f.Card({ title: '卡片' })
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+  })
 })

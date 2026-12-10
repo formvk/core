@@ -104,7 +104,11 @@ export const ReactiveField = observer((props: IReactiveFieldProps) => {
   // 因为新建字段会写入 fields，不能让这次读取把自身登记成订阅者而在渲染期反向更新。
   const addressField = form ? untracked(() => form.fields[identifier]) : undefined
 
-  // 与 Vue 侧 watch(fieldProps) 重建对齐：地址上没有实例时（首次渲染 / 新增行）才创建
+  // 与 Vue 侧 watch(fieldProps) 重建对齐：地址上没有实例时（首次渲染 / 新增行）才创建。
+  // 创建必须保持渲染期同步：同一个 render 就要读取 value/component，子字段也要靠 form.fields 找到 parent，
+  // 移到 effect 里只能拿到空态。createField 按地址幂等，StrictMode/被丢弃的渲染会复用同一实例；
+  // 渲染期注册与通知对外可见（上游 Formily 同款取舍）：调用方不要在渲染期迭代/query form.fields
+  // （需要时用 untracked 包裹，或放到事件/effect 中），否则同帧新建字段会反向触发本组件更新。
   const field = useMemo(() => {
     if (addressField) return addressField
     if (!form) return undefined

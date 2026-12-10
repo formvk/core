@@ -146,6 +146,23 @@ export function Page() {
 
 `useTable` / `usePopup` support the same getter overloads as other hooks (by key, selector, safe reads) and generic narrowing: `useTable<TableModel<UserRecord>>()`.
 
+## Reading fields during render
+
+Field instances are created synchronously during render, so `value`, `component`, `selfErrors` and other state can be read in the same pass. What you should avoid is **iterating or subscribing to the `form.fields` address map during render** — for example calling `form.query(...)` or `Object.keys(form.fields)` in the render body. Such reads subscribe the component to the whole map, and fields created by children in the same frame will notify it back, triggering React's `Cannot update a component while rendering a different component` warning.
+
+- Reading a single field is fine: reading `field.value` from the instance returned by `useField()` is a normal pattern.
+- When a query is unavoidable, wrap it in `untracked`, or move it into an event handler / effect:
+
+```ts
+import { untracked, useForm } from '@formvk/react'
+
+const form = useForm()
+// List fields during render without subscribing to the address map
+const fields = untracked(() => form.query('users.*').map())
+```
+
+`untracked` only keeps this read out of reactive dependencies; field creation and state sync timing are unchanged.
+
 ## Which hook for which job
 
 | You are building…                                                  | Use                    | Why                                                                                                           |

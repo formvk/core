@@ -9,7 +9,8 @@ export function clone<T>(values: T): T {
     return res as T
   } else if (isPlainObj(values)) {
     const plain = values as Record<string, unknown>
-    if ('$$typeof' in plain && '_owner' in plain) {
+    // React 19 生产构建的元素没有 _owner，只能以 $$typeof 判定
+    if ('$$typeof' in plain) {
       return values
     }
     if (plain['_isAMomentObject']) {

@@ -2,10 +2,10 @@ import { observer } from '@formvk/react'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
 import { useEffect, useState } from 'react'
 
-const state = observable({ count: 0, step: 1 })
-const doubled = computed(() => state.count * 2)
-
 export default observer(function ReactivityDemo() {
+  // state 放在组件内，重新挂载 demo 时会从 0 开始
+  const [state] = useState(() => observable({ count: 0, step: 1 }))
+  const [doubled] = useState(() => computed(() => state.count * 2))
   const [log, setLog] = useState('')
 
   // autorun 与框架无关：在 useEffect 中启动、卸载时清理即可

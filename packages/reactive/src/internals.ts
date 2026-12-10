@@ -39,7 +39,8 @@ export function registerSkip(matcher: SkipMatcher): () => void {
 /** React 元素、Vue VNode 以及自定义跳过判定 */
 export function shouldSkip(v: unknown): boolean {
   if (v === null || typeof v !== 'object') return false
-  if ('$$typeof' in v && '_owner' in v) return true
+  // React 19 生产构建的元素没有 _owner，只能以 $$typeof 判定
+  if ('$$typeof' in v) return true
   if ((v as { __v_isVNode?: boolean }).__v_isVNode === true) return true
   for (const matcher of skipMatchers) {
     if (matcher(v)) return true

@@ -62,8 +62,9 @@ const form = createForm<TeamInviteValues>({
     // Cross-field rules only run when their own field is validated, so changing
     // the plan re-validates the fields whose limits depend on it.
     onFieldValueChange('plan', (_field, form) => {
-      form.validate('seats')
-      form.validate('members')
+      // Validation failures are already shown on the fields; ignore the rejection
+      void form.validate('seats').catch(() => {})
+      void form.validate('members').catch(() => {})
     })
     // A side effect on another field's value is easier to express imperatively:
     // switching invitations off drops the drafted message.

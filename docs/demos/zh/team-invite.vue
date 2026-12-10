@@ -61,8 +61,9 @@ const form = createForm<TeamInviteValues>({
     // 跨字段规则只在自己的字段被校验时执行，
     // 因此切换套餐后要主动重新校验依赖它的字段。
     onFieldValueChange('plan', (_field, form) => {
-      form.validate('seats')
-      form.validate('members')
+      // 校验失败已经展示在字段上，这里忽略 rejection
+      void form.validate('seats').catch(() => {})
+      void form.validate('members').catch(() => {})
     })
     // 对另一个字段“值”的副作用用命令式写法更直接：
     // 关闭邀请邮件时清空还没发出去的文案。

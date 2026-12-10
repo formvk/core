@@ -13,7 +13,8 @@ function isNonNullObject(value: any) {
 
 function isSpecial(value: any) {
   // TODO: use isComplexObject()
-  if ('$$typeof' in value && '_owner' in value) {
+  // React 19 生产构建的元素没有 _owner，只能以 $$typeof 判定
+  if ('$$typeof' in value) {
     return true
   }
   if (value._isAMomentObject) {

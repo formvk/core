@@ -146,6 +146,23 @@ export function Page() {
 
 `useTable` / `usePopup` 支持与其它 hook 相同的 getter 重载（按键读取、selector、安全读取），也可以传泛型收窄：`useTable<TableModel<UserRecord>>()`。
 
+## 渲染期读取字段的约定
+
+字段实例在渲染期同步创建，`value`、`component`、`selfErrors` 等状态都可以在同一个 render 里直接读取。需要避免的是**在渲染期遍历/订阅 `form.fields` 地址表**，例如在 render 里调用 `form.query(...)` 或 `Object.keys(form.fields)`：这类读取会让组件订阅整张地址表，同帧内子组件新建字段时会反向触发本组件更新，React 会报 `Cannot update a component while rendering a different component`。
+
+- 单字段读取不受影响：从 `useField()` 拿到的实例读 `field.value` 是正常用法。
+- 必须查询时，用 `untracked` 包住，或把查询移到事件回调 / effect 中：
+
+```ts
+import { untracked, useForm } from '@formvk/react'
+
+const form = useForm()
+// 渲染期列出字段：包在 untracked 中，不订阅地址表
+const fields = untracked(() => form.query('users.*').map())
+```
+
+`untracked` 只让这次读取不进入响应式依赖；字段的创建与状态同步时机不变。
+
 ## 每个 hook 用在什么场景
 
 | 你要构建…                                         | 使用                   | 原因                                                                                                  |

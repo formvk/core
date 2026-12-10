@@ -4,7 +4,8 @@ import { getType, isArr, isPlainObj } from './checkers'
 import { isEmpty, isValid } from './isEmpty'
 
 function isUnNormalObject(value: any) {
-  if (value?._owner && value?.$$typeof) {
+  // React 19 生产构建的元素没有 _owner，只能以 $$typeof 判定
+  if (value?.$$typeof) {
     return true
   }
   if (value?._isAMomentObject || value?._isJSONSchemaObject) {

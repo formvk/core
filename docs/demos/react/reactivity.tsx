@@ -2,10 +2,10 @@ import { observer } from '@formvk/react'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
 import { useEffect, useState } from 'react'
 
-const state = observable({ count: 0, step: 1 })
-const doubled = computed(() => state.count * 2)
-
 export default observer(function ReactivityDemo() {
+  // State lives inside the component so remounting the demo starts from zero
+  const [state] = useState(() => observable({ count: 0, step: 1 }))
+  const [doubled] = useState(() => computed(() => state.count * 2))
   const [log, setLog] = useState('')
 
   // autorun is framework-agnostic: start it inside useEffect and dispose it on unmount

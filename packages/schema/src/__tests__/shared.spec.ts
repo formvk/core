@@ -6,6 +6,10 @@ import { createDataSource, isExtensionKey, isNoNeedCompileObject } from '../shar
 test('isNoNeedCompileObject', () => {
   expect(isNoNeedCompileObject({})).toBeFalsy()
   expect(isNoNeedCompileObject({ $$typeof: null, _owner: null })).toBeTruthy()
+  // React 19 生产构建的元素没有 _owner
+  expect(
+    isNoNeedCompileObject({ $$typeof: Symbol.for('react.transitional.element'), type: 'div', props: {} })
+  ).toBeTruthy()
   expect(isNoNeedCompileObject({ _isAMomentObject: true })).toBeTruthy()
   expect(isNoNeedCompileObject({ [Symbol.for('__REVA_ACTIONS')]: true })).toBeTruthy()
   expect(isNoNeedCompileObject({ toJSON: () => {} })).toBeTruthy()

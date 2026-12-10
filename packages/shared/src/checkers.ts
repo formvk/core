@@ -32,7 +32,8 @@ export function isObj(val: unknown): val is object {
 }
 export const isRegExp = isType<RegExp>('RegExp')
 export function isReactElement(obj: unknown): boolean {
-  return typeof obj === 'object' && obj !== null && '$$typeof' in obj && '_owner' in obj
+  // React 19 生产构建的元素没有 _owner，只能以 $$typeof 判定
+  return typeof obj === 'object' && obj !== null && '$$typeof' in obj
 }
 export function isHTMLElement(target: unknown): target is EventTarget {
   return Object.prototype.toString.call(target).includes('HTML')

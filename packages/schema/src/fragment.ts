@@ -206,7 +206,16 @@ export function createFragment<
         creator({ ...schema, items, type: 'array', component: type } as unknown as ISchema)
     }
     if (options.voidComponentNames?.includes(type)) {
-      return (schema?: ISchema) => creator({ ...schema, type: 'void', component: type } as unknown as ISchema)
+      // void 通道首参是 schema 对象；收到 creator 函数时展开为空对象，子树会被静默丢弃，这里给出显式提示
+      return (schema?: ISchema) => {
+        if (isDev && isFn(schema) && !misclassifiedWarned.has(type)) {
+          misclassifiedWarned.add(type)
+          console.warn(
+            `[formvk] Void component "${type}" received a creator as its first argument. Void nodes expect a schema object; the creator is ignored and its subtree is lost. Pass f.Object({...}) as the properties instead.`
+          )
+        }
+        return creator({ ...schema, type: 'void', component: type } as unknown as ISchema)
+      }
     }
     // field 通道首参是 schema 对象；收到 creator 函数说明调用方按 array 约定 f.X(items) 使用却漏配 arrayComponentNames
     return (schema?: ISchema) => {

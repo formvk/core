@@ -20,7 +20,10 @@ type Mode = 'index' | 'recordKey'
 type Metric = 'validateErrors' | 'mismatched' | 'remount'
 
 // 行级 effects：删除行时统计存活字段被重新绑定的次数，用它衡量组件与字段实例的配对是否整体换位
-const lifecycle = { mounts: 0 }
+interface DemoRun {
+  seed: number
+  mounts: number
+}
 
 const ROWS = 100
 const COLS = 10
@@ -41,11 +44,14 @@ const { OptionsProvider, fragment: f } = createSchemaOptions({
 
 const selectOptions = ['A', 'B', 'C'].map(value => ({ label: value, value }))
 
-let seed = 0
-function buildValues() {
+function createRun(): DemoRun {
+  return { seed: 0, mounts: 0 }
+}
+
+function buildValues(run: DemoRun) {
   return {
     users: Array.from({ length: ROWS }, (_, row) => {
-      const item: Record<string, unknown> = { id: `user-${++seed}` }
+      const item: Record<string, unknown> = { id: `user-${++run.seed}` }
       for (let col = 0; col < COLS; col++) {
         if (col !== SELECT_COL) {
           item[`field${col}`] = `r${row}c${col}`
@@ -83,13 +89,13 @@ function buildSchema(mode: Mode): ISchema {
   })
 }
 
-function createDemoForm() {
+function createDemoForm(run: DemoRun) {
   return createForm({
-    values: buildValues(),
+    values: buildValues(run),
     effects() {
       // 行级 effects：挂载时建立订阅、卸载时清理。删除行后是否重复触发，正是两种 key 的差别
       onFieldMount('users.**', field => {
-        if (isDataField(field)) lifecycle.mounts += 1
+        if (isDataField(field)) run.mounts += 1
       })
     },
   })
@@ -100,8 +106,10 @@ function formatCount(value?: number) {
 }
 
 export default observer(function ValidationAlignmentDemo() {
+  // 可变运行状态放在组件内，重新挂载 demo 时会从零开始
+  const [run] = useState(createRun)
   const [mode, setMode] = useState<Mode>('recordKey')
-  const [form, setForm] = useState(() => createDemoForm())
+  const [form, setForm] = useState(() => createDemoForm(run))
   const [schema, setSchema] = useState<ISchema>(() => buildSchema('recordKey'))
   // 切换模式时给 FormProvider 换 key，整棵子树重新挂载，得到一份干净的表单
   const [generation, setGeneration] = useState(0)
@@ -124,15 +132,15 @@ export default observer(function ValidationAlignmentDemo() {
       ...prev,
       [target]: {
         ...prev[target],
-        remount: lifecycle.mounts,
+        remount: run.mounts,
         mismatched: countMismatchedLocalState(),
       },
     }))
-  }, [removeSeq])
+  }, [removeSeq, run])
 
   function rebuild(next: Mode = mode) {
     setMode(next)
-    setForm(createDemoForm())
+    setForm(createDemoForm(run))
     setSchema(buildSchema(next))
     setGeneration(value => value + 1)
   }
@@ -157,7 +165,7 @@ export default observer(function ValidationAlignmentDemo() {
     const arrayField = form.query('users').take() as ArrayField | undefined
     if (!arrayField) return
     lastModeRef.current = mode
-    lifecycle.mounts = 0
+    run.mounts = 0
     void arrayField.remove(0)
     setRemoveSeq(value => value + 1)
   }

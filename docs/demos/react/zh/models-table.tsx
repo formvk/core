@@ -13,15 +13,6 @@ interface UserRecord {
   role: string
 }
 
-let users: UserRecord[] = [
-  { id: 1, name: 'Alice', role: 'developer' },
-  { id: 2, name: 'Bob', role: 'designer' },
-  { id: 3, name: 'Carol', role: 'pm' },
-  { id: 4, name: 'Dave', role: 'developer' },
-  { id: 5, name: 'Eve', role: 'designer' },
-]
-let nextId = 6
-
 const columns = [
   { key: 'id', title: 'ID' },
   { key: 'name', title: '姓名' },
@@ -66,6 +57,16 @@ const userSchema = createSchema({
 })
 
 function createTable() {
+  // 种子数据放在组件闭包里，重新挂载 demo 时会回到同样的初始状态
+  let users: UserRecord[] = [
+    { id: 1, name: 'Alice', role: 'developer' },
+    { id: 2, name: 'Bob', role: 'designer' },
+    { id: 3, name: 'Carol', role: 'pm' },
+    { id: 4, name: 'Dave', role: 'developer' },
+    { id: 5, name: 'Eve', role: 'designer' },
+  ]
+  let nextId = 6
+
   return new TableModel<UserRecord, {}, { keyword?: string }>({
     pagination: { current: 1, pageSize: 3 },
     searchOptions: { values: { keyword: '' } },

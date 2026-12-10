@@ -210,7 +210,8 @@ export function traverseSchema(
 export function isNoNeedCompileObject(source: unknown) {
   if (source === null || (typeof source !== 'object' && typeof source !== 'function')) return false
   const record = source as Record<PropertyKey, unknown>
-  if ('$$typeof' in source && '_owner' in source) {
+  // React 19 生产构建的元素没有 _owner，只能以 $$typeof 判定
+  if ('$$typeof' in source) {
     return true
   }
   // Vue VNode / markRaw 对象：内部存在循环引用，且必须保持原始引用
