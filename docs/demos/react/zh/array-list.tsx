@@ -1,14 +1,17 @@
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField } from '@formvk/react'
+import { createForm, createSchema, FormProvider, SchemaField } from '@formvk/react'
 import { useState } from 'react'
 
-import { ArrayItems, components, FormItem } from '../components'
+import { fragment as f, OptionsProvider } from '../components'
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
+interface MemberValues {
+  id?: string
+  name?: string
+  email?: string
+}
+
+interface ArrayListValues {
+  members: MemberValues[]
+}
 
 // 新增行携带稳定 id，recordKey 才能在删除/重排时复用行组件实例
 // 计数器放在工厂闭包里，重新挂载 demo 时会从同样的初始值重新开始
@@ -18,7 +21,7 @@ function createArrayListSchema() {
     return { id: `member-${++memberUid}` }
   }
 
-  return createSchema({
+  return createSchema<ArrayListValues>({
     members: f.ArrayItems(
       f.Object({
         // 隐藏字段，但属于数据模型：recordKey 需要 schema 声明过的 key
@@ -49,7 +52,7 @@ function createArrayListSchema() {
 export default function ArrayListDemo() {
   const [schema] = useState(createArrayListSchema)
   const [form] = useState(() =>
-    createForm({
+    createForm<ArrayListValues>({
       values: {
         members: [{ id: 'member-1', name: 'Alice', email: 'alice@example.com' }],
       },

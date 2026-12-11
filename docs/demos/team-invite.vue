@@ -1,15 +1,8 @@
 <script setup lang="ts">
-import {
-  onFieldValueChange,
-  createForm,
-  createSchema,
-  createSchemaOptions,
-  FormProvider,
-  SchemaField,
-} from '@formvk/vue'
+import { onFieldValueChange, createForm, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { computed, ref } from 'vue'
 
-import { ArrayItems, components, FormItem } from './components'
+import { fragment as f, OptionsProvider } from './components'
 
 type Plan = 'free' | 'pro' | 'enterprise'
 
@@ -74,13 +67,6 @@ const form = createForm<TeamInviteValues>({
       }
     })
   },
-})
-
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
 })
 
 const schema = createSchema<TeamInviteValues>({

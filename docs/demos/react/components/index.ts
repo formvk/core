@@ -1,3 +1,5 @@
+import { createSchemaOptions } from '@formvk/react'
+
 import '../../tailwind.css'
 import './demo.css'
 import { ArrayItems } from './ArrayItems'
@@ -21,5 +23,20 @@ export const components = {
   Checkbox,
   Textarea,
 }
+
+/** Shared OptionsProvider / fragment for regular demos */
+export const { OptionsProvider, fragment } = createSchemaOptions({
+  components,
+  voidComponents: { FormItem },
+  arrayComponents: { ArrayItems },
+  defaultDecorator: 'FormItem',
+})
+
+/** Perf demos render rows through the memoized Rows component without a default decorator */
+export const { OptionsProvider: PerfOptionsProvider, fragment: perfFragment } = createSchemaOptions({
+  components,
+  voidComponents: { FormItem },
+  arrayComponents: { Rows: PerfRows },
+})
 
 export { ArrayItems, Checkbox, Input, PerfRows, Select, Textarea, FormItem }

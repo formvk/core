@@ -175,7 +175,7 @@ const fields = untracked(() => form.query('users.*').map())
 
 页脚工具栏是 `useForm()` 的典型场景 —— 它位于字段下方，负责提交或局部校验：
 
-<<< @/snippets/react/use-form-toolbar.tsx
+<<< @/snippets/zh/react/use-form-toolbar.tsx
 
 所有 hook 都返回裸值。读取它的组件必须用 `observer` 包裹，否则工具栏按钮不会响应 `form.submitting` 的变化。
 

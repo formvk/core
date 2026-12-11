@@ -116,16 +116,18 @@ const RULES: IRegistryRules = {
   uniqueItems(value, rule) {
     if (isValidateEmpty(value)) return ''
     value = toArr(value)
+    // 标量与单元素数组不可能重复
+    if (value.length < 2) return ''
     return value.some((item: unknown, index: number) => {
       for (let i = 0; i < value.length; i++) {
-        if (i !== index && !isEqual(value[i], item)) {
-          return false
+        if (i !== index && isEqual(value[i], item)) {
+          return true
         }
       }
-      return true
+      return false
     })
-      ? ''
-      : rule.message
+      ? rule.message
+      : ''
   },
   maxProperties(value, rule) {
     if (isValidateEmpty(value)) return ''

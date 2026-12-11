@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { createForm, FormProvider, createSchema, createSchemaOptions, SchemaField } from '@formvk/vue'
+import { createForm, FormProvider, createSchema, SchemaField } from '@formvk/vue'
 import { ref } from 'vue'
 
-import { ArrayItems, components, FormItem } from './components'
+import { fragment as f, OptionsProvider } from './components'
 
-const form = createForm({
+interface BasicFormValues {
+  username: string
+  role: string
+  subscribe: boolean
+  bio: string
+}
+
+const form = createForm<BasicFormValues>({
   values: {
     username: '',
     role: '',
@@ -15,13 +22,7 @@ const form = createForm({
 
 const submitted = ref('')
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
-const schema = createSchema({
+const schema = createSchema<BasicFormValues>({
   username: f.Input({
     title: 'Username',
     required: true,

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { TableModel } from '@formvk/models'
-import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@formvk/vue'
+import { FormProvider, type ISchema, SchemaField } from '@formvk/vue'
 
-import { ArrayItems, components, FormItem } from './index'
+import { OptionsProvider } from './index'
 
 const props = withDefaults(
   defineProps<{
@@ -13,13 +13,6 @@ const props = withDefaults(
   }>(),
   { searchText: '搜索', resetText: '重置' }
 )
-
-const { OptionsProvider } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
 
 async function onReset() {
   await props.model.form.reset()
@@ -33,7 +26,7 @@ async function onReset() {
       <FormProvider :form="model.form">
         <SchemaField :schema="schema" />
       </FormProvider>
-      <button class="dv-search__btn" @click="model.onSearch()">{{ searchText }}</button>
+      <button class="dv-search__btn" @click="model.onSearch().catch(() => {})">{{ searchText }}</button>
       <button class="dv-search__btn dv-search__btn--ghost" @click="onReset">{{ resetText }}</button>
     </span>
   </OptionsProvider>

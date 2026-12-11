@@ -54,6 +54,7 @@ export class ArrayField<
   }
 
   protected makeAutoCleanable() {
+    if (this.designable) return
     this.disposers.push(
       reaction(
         () => this.value?.length,

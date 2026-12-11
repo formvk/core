@@ -15,7 +15,12 @@ const items = computed<Record<string, unknown>[]>(() => {
   return Array.isArray(value) ? value : []
 })
 
-const itemSchema = computed(() => schema.value?.items)
+// 支持 JSON Schema 元组 items：按下标取 schema，越界时回退最后一项
+function getItemSchema(index: number) {
+  const items = schema.value?.items
+  if (Array.isArray(items)) return items[index] ?? items[items.length - 1]
+  return items
+}
 
 // 优先使用 recordKey 生成的稳定键；未配置 recordKey 时退回下标
 function getItemKey(index: number): string | number {
@@ -30,7 +35,7 @@ function getItemKey(index: number): string | number {
       <span class="dv-perf-array__index">#{{ index }} · {{ item?.id }}</span>
       <!-- 纯内部状态控件，不写回表单；用来观察组件实例是否随数据行移动 -->
       <RowMemo :seed="String(item?.id ?? '')" :label="props.memoLabel" />
-      <RecursionField :schema="itemSchema" :name="index" />
+      <RecursionField :schema="getItemSchema(index)" :name="index" />
     </div>
   </div>
 </template>
@@ -92,21 +97,8 @@ function getItemKey(index: number): string | number {
   border-radius: 999px;
 }
 
-/* 每行一个持有内部 state 的输入框：key 模式不同，删除后它的内容是否跟着数据走也不同 */
-.dv-perf-array__memo {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 6px;
-  align-items: center;
-  font-size: 11px;
-  color: var(--dv-demo-text-3);
-}
-
-.dv-perf-array__memo .dv-input {
-  flex: 1;
-  padding: 3px 6px;
-  font-size: 12px;
-}
+/* 每行一个持有内部 state 的输入框：key 模式不同，删除后它的内容是否跟着数据走也不同；
+   对应样式跟随 RowMemo 组件自身维护 */
 
 @media (width <= 640px) {
   .dv-perf-array {

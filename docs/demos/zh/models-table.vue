@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { TableModel } from '@formvk/models'
-import { createSchema, createSchemaOptions } from '@formvk/vue'
+import { createSchema } from '@formvk/vue'
 import { onMounted } from 'vue'
 
-import { ArrayItems, components, FormItem } from '../components'
+import { fragment as f } from '../components'
 import Popup from '../components/Popup.vue'
 import Search from '../components/Search.vue'
 import Table from '../components/Table.vue'
@@ -58,13 +58,6 @@ const columns = [
   { key: 'role', title: '角色' },
 ]
 
-const { fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
-
 const searchSchema = createSchema({
   keyword: f.Input({
     title: '关键字',
@@ -101,7 +94,7 @@ const actions = [
 ]
 
 function onPageChange(current: number) {
-  table.onSearch({ ...table.pagination, current })
+  void table.onSearch({ ...table.pagination, current }).catch(() => {})
 }
 
 onMounted(() => table.onMount())

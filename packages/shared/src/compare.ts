@@ -1,12 +1,8 @@
 /* oxlint-disable typescript/no-explicit-any -- fast-deep-equal 移植：深比较需对任意类型入参动态读取 Date/RegExp/Map 等内置属性，入参只能以 any 表达 */
-import { isArr } from './checkers'
+import { isArr, isReactElement } from './checkers'
 import { instOf } from './instanceof'
 const isArray = isArr
 const keyList = Object.keys
-
-/** React 元素判定：React 19 生产构建的元素同样带 $$typeof */
-const isReactElement = (value: unknown) =>
-  Boolean(value) && typeof value === 'object' && '$$typeof' in (value as object)
 
 /* eslint-disable */
 function equal(a: any, b: any) {

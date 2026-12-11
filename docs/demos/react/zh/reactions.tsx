@@ -1,14 +1,7 @@
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField, observer } from '@formvk/react'
+import { createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
 import { useState } from 'react'
 
-import { ArrayItems, components, FormItem } from '../components'
-
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
+import { fragment as f, OptionsProvider } from '../components'
 
 interface SubscribeValues {
   plan?: string
@@ -51,7 +44,9 @@ const schema = createSchema<SubscribeValues>({
 })
 
 export default observer(function ReactionsDemo() {
-  const [form] = useState(() => createForm({ values: { plan: 'free', subscribe: false, email: '', company: '' } }))
+  const [form] = useState(() =>
+    createForm<SubscribeValues>({ values: { plan: 'free', subscribe: false, email: '', company: '' } })
+  )
 
   return (
     <OptionsProvider>

@@ -1,16 +1,16 @@
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField, observer } from '@formvk/react'
+import { createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
 import { useState } from 'react'
 
-import { ArrayItems, components, FormItem } from './components'
+import { fragment as f, OptionsProvider } from './components'
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
+interface SchemaObjectValues {
+  profile: {
+    name: string
+    role: string
+  }
+}
 
-const schema = createSchema({
+const schema = createSchema<SchemaObjectValues>({
   profile: f.Object({
     name: f.Input({ title: 'Name' }),
     role: f.Select({
@@ -26,7 +26,9 @@ const schema = createSchema({
 })
 
 export default observer(function SchemaObjectDemo() {
-  const [form] = useState(() => createForm({ values: { profile: { name: 'Alice', role: 'developer' } } }))
+  const [form] = useState(() =>
+    createForm<SchemaObjectValues>({ values: { profile: { name: 'Alice', role: 'developer' } } })
+  )
 
   return (
     <OptionsProvider>

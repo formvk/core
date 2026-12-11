@@ -1,17 +1,9 @@
 <script setup lang="ts">
 import type { ArrayField, ISchema, SchemaCreator } from '@formvk/vue'
-import {
-  isDataField,
-  onFieldMount,
-  createForm,
-  createSchema,
-  createSchemaOptions,
-  FormProvider,
-  SchemaField,
-} from '@formvk/vue'
+import { isDataField, onFieldMount, createForm, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { nextTick, reactive, ref, shallowRef } from 'vue'
 
-import { PerfRows, FormItem, components } from './components'
+import { perfFragment as f, PerfOptionsProvider as OptionsProvider } from './components'
 import { countMismatchedLocalState } from './components/localStateStats'
 
 type Mode = 'index' | 'recordKey'
@@ -32,12 +24,6 @@ const modeOptions: Array<{ value: Mode; label: string }> = [
   { value: 'recordKey', label: 'recordKey (id)' },
   { value: 'index', label: 'index key (position)' },
 ]
-
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { Rows: PerfRows },
-})
 
 const selectOptions = ['A', 'B', 'C'].map(value => ({ label: value, value }))
 
@@ -101,6 +87,7 @@ function createDemoForm() {
 }
 
 const mode = ref<Mode>('recordKey')
+const rootRef = ref<HTMLElement>()
 const form = shallowRef(createDemoForm())
 const schema = shallowRef<ISchema>(buildSchema('recordKey'))
 // Change FormProvider's key when switching modes so the whole subtree remounts and starts from a clean form
@@ -139,7 +126,7 @@ async function removeFirst() {
   // Field move/remount is scheduled in the next microtask, so wait one more tick before reading results
   await nextTick()
   results[mode.value].remount = lifecycle.mounts
-  results[mode.value].mismatched = countMismatchedLocalState()
+  results[mode.value].mismatched = countMismatchedLocalState(rootRef.value)
 }
 
 function formatCount(value?: number) {
@@ -150,7 +137,7 @@ function formatCount(value?: number) {
 <template>
   <OptionsProvider>
     <FormProvider :key="generation" :form="form">
-      <div class="dv-demo">
+      <div ref="rootRef" class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-perf-toolbar">
           <button

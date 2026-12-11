@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { createForm, FormProvider, createSchema, createSchemaOptions, SchemaField } from '@formvk/vue'
+import { createForm, FormProvider, createSchema, SchemaField } from '@formvk/vue'
 import { ref } from 'vue'
 
-import { ArrayItems, components, FormItem } from './components'
+import { fragment as f, OptionsProvider } from './components'
 
-const form = createForm({
+interface MemberValues {
+  id?: string
+  name?: string
+  email?: string
+}
+
+interface ArrayListValues {
+  members: MemberValues[]
+}
+
+const form = createForm<ArrayListValues>({
   values: {
     members: [{ id: 'member-1', name: 'Alice', email: 'alice@example.com' }],
   },
@@ -12,20 +22,13 @@ const form = createForm({
 
 const submitted = ref('')
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
-
 // New rows carry a stable id so recordKey can keep their component instances across delete/reorder.
 let memberUid = 1
 function createMember() {
   return { id: `member-${++memberUid}` }
 }
 
-const schema = createSchema({
+const schema = createSchema<ArrayListValues>({
   members: f.ArrayItems(
     f.Object({
       // Hidden but part of the item model: recordKey needs a declared key

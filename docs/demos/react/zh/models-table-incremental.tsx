@@ -56,7 +56,7 @@ export default observer(function ModelsTableIncrementalDemo() {
             type="button"
             className="dr-incremental__refresh"
             disabled={table.loading || table.loadingMore}
-            onClick={() => table.onSearch()}
+            onClick={() => void table.onSearch().catch(() => {})}
           >
             {table.loading ? '刷新中…' : '下拉刷新'}
           </button>
@@ -75,7 +75,7 @@ export default observer(function ModelsTableIncrementalDemo() {
           type="button"
           className="dr-incremental__more"
           disabled={table.loading || table.loadingMore || !table.hasMore}
-          onClick={() => table.loadMore()}
+          onClick={() => void table.loadMore().catch(() => {})}
         >
           {table.loadingMore ? '加载中…' : table.hasMore ? '加载更多' : '没有更多了'}
         </button>

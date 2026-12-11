@@ -4,17 +4,17 @@ Hooks expose the current form and field to components rendered through `SchemaFi
 
 ## Hooks
 
-| Hook                   | Returns                                         | Description                                                                                                               |
-| ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `useForm()`            | `ComputedRef<Form>`                             | The nearest form from `FormProvider`; throws without a provider, `useForm(true)` returns `ComputedRef<Form \| undefined>` |
-| `useField<T>()`        | `ComputedRef<T>`                                | The current field from `SchemaField` / `RecursionField`; read safely with `useField<T>(true)`                             |
-| `useFieldSchema()`     | `ComputedRef<Schema>`                           | The schema of the current field; read safely with `useFieldSchema(true)`                                                  |
-| `useExpressionScope()` | `ComputedRef<SchemaScope>`                      | The expression scope injected by `ExpressionScope` / `SchemaField`; read safely with `useExpressionScope(true)`           |
-| `useFormEffects(fn)`   | `void`                                          | Registers `fn(form)` for the lifetime of the component                                                                    |
-| `useParentForm()`      | `ComputedRef<Form \| ObjectField \| undefined>` | The nearest object-field parent, or the owning form when none is found                                                    |
-| `useAttach(ref)`       | `Ref<T>`                                        | Calls `onMount` / `onUnmount` of a model ref with the component lifecycle                                                 |
-| `useTable()`           | `ComputedRef<TableModel>`                       | The table model from `TableProvider`; read safely with `useTable(true)`                                                   |
-| `usePopup()`           | `ComputedRef<PopupModel>`                       | The popup model from `PopupProvider`; read safely with `usePopup(true)`                                                   |
+| Hook                            | Returns                                         | Description                                                                                                               |
+| ------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `useForm()`                     | `ComputedRef<Form>`                             | The nearest form from `FormProvider`; throws without a provider, `useForm(true)` returns `ComputedRef<Form \| undefined>` |
+| `useField<T>()`                 | `ComputedRef<T>`                                | The current field from `SchemaField` / `RecursionField`; read safely with `useField<T>(true)`                             |
+| `useFieldSchema()`              | `ComputedRef<Schema>`                           | The schema of the current field; read safely with `useFieldSchema(true)`                                                  |
+| `useExpressionScope()`          | `ComputedRef<SchemaScope>`                      | The expression scope injected by `ExpressionScope` / `SchemaField`; read safely with `useExpressionScope(true)`           |
+| `useFormEffects(fn \| Ref<fn>)` | `void`                                          | Registers `fn(form)` for the component lifetime; a `Ref` re-registers when it changes                                     |
+| `useParentForm()`               | `ComputedRef<Form \| ObjectField \| undefined>` | The nearest object-field parent, or the owning form when none is found                                                    |
+| `useAttach(ref)`                | `Ref<T>`                                        | Calls `onMount` / `onUnmount` of a model ref with the component lifecycle                                                 |
+| `useTable()`                    | `ComputedRef<TableModel>`                       | The table model from `TableProvider`; read safely with `useTable(true)`                                                   |
+| `usePopup()`                    | `ComputedRef<PopupModel>`                       | The popup model from `PopupProvider`; read safely with `usePopup(true)`                                                   |
 
 `useField()` returns a `ComputedRef`: read it through `.value` in `<script setup>`, while templates unwrap it automatically. Unsafe reads throw outside a field subtree; pass `true` explicitly to tolerate absence and get a `ComputedRef<T | undefined>`.
 
@@ -147,6 +147,8 @@ Child components read it with `const table = useTable()`, which returns `Compute
 | A block that registers form-level effects                          | `useFormEffects()`     | Cleaned up with the component lifecycle                                                                       |
 | Something inside a field subtree that must reach the form          | `useParentForm()`      | Walks up object-field parents                                                                                 |
 | Binding an externally created model to a component                 | `useAttach(ref)`       | Calls `onMount` / `onUnmount` with the lifecycle                                                              |
+
+Besides a plain function, `useFormEffects` also accepts `Ref<fn>`: updating the ref re-registers and immediately runs the new effects. Inline arrow functions are not reactive values and are registered once on mount; put dynamic logic inside the callback.
 
 A footer toolbar is the typical `useForm()` case — it sits below the fields and drives submit or a partial validation. Templates unwrap the computed ref automatically, so no `.value` is needed:
 

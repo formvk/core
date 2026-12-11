@@ -123,6 +123,8 @@ The popup form model. It rebuilds the form on `open` and closes automatically wh
 | `onSubmit()`                    | Submits the form and resolves with the `submit` result                 |
 | `createForm(options?)`          | `protected`; subclasses can override form creation                     |
 
+> `open()` creates a new `form` instance. A wrapping `FormProvider` unmounts the previous form when the instance changes (`useAttach`); if you hold `form` directly without `FormProvider`, call `form.onUnmount()` on the old instance before `open()`.
+
 ## Types
 
 ```ts

@@ -115,19 +115,6 @@ export const isDestructorExpression = isType<DestructorExpressionNode>('Destruct
 
 export const isObjectPattern = isType<ObjectPatternNode>('ObjectPattern')
 
-export const isObjectPatternProperty = isType<ObjectPatternPropertyNode>('ObjectPatternProperty')
-
 export const isArrayPattern = isType<ArrayPatternNode>('ArrayPattern')
 
 export type KeyType = string | number | symbol
-
-export type IAccessors = {
-  get?: (source: unknown, key: KeyType) => unknown
-  set?: (source: unknown, key: KeyType, value: unknown) => unknown
-  has?: (source: unknown, key: KeyType) => boolean
-  delete?: (source: unknown, key: KeyType) => unknown
-}
-
-export type IRegistry = {
-  accessors?: IAccessors
-}

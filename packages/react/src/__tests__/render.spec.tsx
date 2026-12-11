@@ -385,6 +385,29 @@ describe('schema 驱动的字段渲染', () => {
     expect(viewers[1].querySelector('.cp-child')).toBeNull()
   })
 
+  test('无子组件时不覆盖 decoratorProps.children', () => {
+    const form = createForm()
+    const view = mountWithForm(
+      form,
+      <SchemaField
+        components={components}
+        schema={{
+          type: 'object',
+          properties: {
+            empty: {
+              type: 'void',
+              decorator: 'Decorator',
+              decoratorProps: { children: <span className="dp-child">DP</span> },
+            },
+          },
+        }}
+      />
+    )
+
+    // 无 component / content 时 inner 为 null，不能把 decoratorProps.children 覆盖成 null
+    expect(view.container.querySelector('.dp-child')!.textContent).toBe('DP')
+  })
+
   test('connect + mapProps（含 value 删除分支）与 mapReadPretty', async () => {
     const Connected = connect(Text, mapProps({ value: 'value', title: 'title' }), mapReadPretty(ReadPretty))
     const ValueMapped = connect(Text, mapProps({ value: 'text' }))

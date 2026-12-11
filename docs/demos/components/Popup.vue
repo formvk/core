@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="IValues extends object">
 import type { PopupModel } from '@formvk/models'
-import { createSchemaOptions, FormProvider, type ISchema, SchemaField } from '@formvk/vue'
+import { FormProvider, type ISchema, SchemaField } from '@formvk/vue'
 
-import { ArrayItems, components, FormItem } from './index'
+import { OptionsProvider } from './index'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 
@@ -16,13 +16,6 @@ const props = withDefaults(
   }>(),
   { okText: '保存', cancelText: '取消' }
 )
-
-const { OptionsProvider } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
 
 async function onSubmit() {
   try {

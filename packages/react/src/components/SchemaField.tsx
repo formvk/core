@@ -2,12 +2,13 @@ import type { Form } from '@formvk/core'
 import { createFragment, Schema } from '@formvk/schema'
 import type { AnyComponent, ISchema, SchemaKey } from '@formvk/schema'
 import { FormPath, isValid } from '@formvk/shared'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { ExpressionScope } from '../hooks/useExpressionScope'
 import { useField } from '../hooks/useField'
 import { useForm } from '../hooks/useForm'
+import { useIsomorphicLayoutEffect } from '../hooks/useIsomorphicLayoutEffect'
 import { ProvidedSchemaOptionsProvider, useProvidedSchemaOptions } from '../hooks/useProvidedSchemaOptions'
 import { SchemaOptionsProvider } from '../hooks/useSchemaOptions'
 import type {
@@ -123,7 +124,7 @@ export function SchemaField(props: ISchemaFieldProps) {
   const prevSchemaRef = useRef<Schema>(fieldSchema)
   const basePath = props.basePath ? FormPath.parse(props.basePath).toString() : (parent?.address?.toString() ?? '')
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!props.hotReload || !form || prevSchemaRef.current === fieldSchema) return
     const prev = prevSchemaRef.current
     prevSchemaRef.current = fieldSchema

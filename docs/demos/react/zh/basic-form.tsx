@@ -1,16 +1,16 @@
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField, observer } from '@formvk/react'
+import { createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
 import { useState } from 'react'
 
-import { ArrayItems, components, FormItem } from '../components'
+import { fragment as f, OptionsProvider } from '../components'
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
+interface BasicFormValues {
+  username: string
+  role: string
+  subscribe: boolean
+  bio: string
+}
 
-const schema = createSchema({
+const schema = createSchema<BasicFormValues>({
   username: f.Input({
     title: '用户名',
     required: true,
@@ -45,7 +45,7 @@ const schema = createSchema({
 export default observer(function BasicFormDemo() {
   // form 在组件内惰性创建：每个组件实例持有独立表单，卸载时由 FormProvider 清理
   const [form] = useState(() =>
-    createForm({
+    createForm<BasicFormValues>({
       values: {
         username: '',
         role: '',

@@ -25,6 +25,7 @@ export class ObjectField<
   }
 
   protected makeAutoCleanable() {
+    if (this.designable) return
     this.disposers.push(
       reaction(
         () => Object.keys(this.value || {}),

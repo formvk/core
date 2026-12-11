@@ -255,12 +255,14 @@ export const ReactiveField = defineComponent({
           ...toVueEventProps(events),
         }
 
-        const children = Object.keys(mergedSlots).map(name => mergedSlots[name]?.())
+        // 原生标签不接收具名插槽，需要把插槽内容拍平成 children；
+        // 只在字符串标签分支求值，避免 Vue 组件分支把同一插槽执行两遍。
+        const renderNativeChildren = () => Object.keys(mergedSlots).map(name => mergedSlots[name]?.())
 
         // void 字段不绑定值，只保留 schema 声明的处理器
         if (isVoidField(field)) {
           if (originModelUpdate) componentProps['onUpdate:modelValue'] = originModelUpdate
-          if (isStr(Component)) return h(Component, componentProps, children)
+          if (isStr(Component)) return h(Component, componentProps, renderNativeChildren())
           return h(Component as VueComponent, componentProps, mergedSlots)
         }
 
@@ -277,10 +279,10 @@ export const ReactiveField = defineComponent({
                 modelRef.value = value
               },
             }
-            return withDirectives(h(Component, nativeProps, children), [[directive, modelRef.value]])
+            return withDirectives(h(Component, nativeProps, renderNativeChildren()), [[directive, modelRef.value]])
           }
           // file input 的 value 只读，不注入值也不写回
-          if (Component.toLowerCase() === 'input') return h(Component, componentProps, children)
+          if (Component.toLowerCase() === 'input') return h(Component, componentProps, renderNativeChildren())
           // 其余字符串标签（自定义元素等）没有 v-model 语义，保留 value + change 兼容契约
           const originChange = componentProps.onChange as ((event: unknown) => void) | undefined
           componentProps.value = modelRef.value
@@ -288,7 +290,7 @@ export const ReactiveField = defineComponent({
             modelRef.value = event
             originChange?.(event)
           }
-          return h(Component, componentProps, children)
+          return h(Component, componentProps, renderNativeChildren())
         }
 
         return h(

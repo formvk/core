@@ -130,10 +130,6 @@ export const SchemaValidatorMap: Record<string, boolean> = {
   uniqueItems: true,
 }
 
-export const SchemaNormalKeys = Object.keys(SchemaStateMap)
-
-export const SchemaValidatorKeys = Object.keys(SchemaValidatorMap)
-
 export function traverse(target: unknown, visitor: (value: unknown, path: Array<string | number>) => void) {
   const seenObjects: object[] = []
   const root = target

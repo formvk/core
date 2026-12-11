@@ -245,14 +245,14 @@ test('multipleOf', async () => {
 test('uniqueItems', async () => {
   noError(await validate('', { uniqueItems: true }))
   noError(await validate(4, { uniqueItems: true }))
-  hasError(await validate([1, 2], { uniqueItems: true }))
-  hasError(
+  noError(await validate([1, 2], { uniqueItems: true }))
+  noError(
     await validate([{ label: '11', value: '11' }, { label: '11' }], {
       uniqueItems: true,
     })
   )
-  noError(await validate([1, 1], { uniqueItems: true }))
-  noError(
+  hasError(await validate([1, 1], { uniqueItems: true }))
+  hasError(
     await validate(
       [
         { label: '11', value: '11' },

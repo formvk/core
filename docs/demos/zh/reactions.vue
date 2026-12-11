@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { createForm, FormProvider, createSchema, createSchemaOptions, SchemaField } from '@formvk/vue'
+import { createForm, FormProvider, createSchema, SchemaField } from '@formvk/vue'
 
-import { ArrayItems, components, FormItem } from '../components'
+import { fragment as f, OptionsProvider } from '../components'
 
 interface SubscribeValues {
   plan?: string
@@ -10,16 +10,10 @@ interface SubscribeValues {
   company?: string
 }
 
-const form = createForm({
+const form = createForm<SubscribeValues>({
   values: { plan: 'free', subscribe: false, email: '', company: '' },
 })
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
 const schema = createSchema<SubscribeValues>({
   plan: f.Select({
     title: '套餐',

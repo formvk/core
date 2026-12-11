@@ -123,6 +123,8 @@ await table.onSearch() // 下拉刷新：回到第 1 页并替换记录
 | `onSubmit()`                    | 提交表单并返回 `submit` 的结果                      |
 | `createForm(options?)`          | `protected`，子类可覆盖表单创建逻辑                 |
 
+> `open()` 会重建 `form` 实例。包裹模型的 `FormProvider` 会在实例切换时自动卸载旧表单（`useAttach`）；如果直接持有 `form`、不经过 `FormProvider`，请在 `open()` 前自行对旧实例调用 `form.onUnmount()`。
+
 ## 类型
 
 ```ts

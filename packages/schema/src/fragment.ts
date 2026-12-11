@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { isFn, isObj, toArr } from '@formvk/shared'
+
 import type {
   AnyComponent,
   ArraySchema,
@@ -14,21 +16,8 @@ import type {
 } from './fragment-types'
 import type { ISchema, SchemaPatch } from './types'
 
-function isFn(value: unknown): value is (...args: unknown[]) => unknown {
-  return typeof value === 'function'
-}
-
-function isObj(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object'
-}
-
 // 构建产物不会替换 import.meta.env：Node / 浏览器原生 ESM 下该属性不存在，必须可选访问
 const isDev = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV)
-
-function toArr<T>(value?: T | T[]): T[] {
-  if (value === undefined) return []
-  return Array.isArray(value) ? value : [value]
-}
 
 function sortPatches(patches: SchemaPatchInput[]) {
   const prePatches = patches.reduce<SchemaPatch[]>((pre, patch) => {

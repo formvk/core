@@ -1,17 +1,9 @@
 <script setup lang="ts">
 import type { ArrayField, ISchema, SchemaCreator } from '@formvk/vue'
-import {
-  isDataField,
-  onFieldMount,
-  createForm,
-  createSchema,
-  createSchemaOptions,
-  FormProvider,
-  SchemaField,
-} from '@formvk/vue'
+import { isDataField, onFieldMount, createForm, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { nextTick, reactive, ref, shallowRef } from 'vue'
 
-import { PerfRows, FormItem, components } from '../components'
+import { perfFragment as f, PerfOptionsProvider as OptionsProvider } from '../components'
 import { countMismatchedLocalState } from '../components/localStateStats'
 
 type Mode = 'index' | 'recordKey'
@@ -31,12 +23,6 @@ const modeOptions: Array<{ value: Mode; label: string }> = [
   { value: 'recordKey', label: 'recordKey（id）' },
   { value: 'index', label: 'index key（下标）' },
 ]
-
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { Rows: PerfRows },
-})
 
 const selectOptions = ['A', 'B', 'C'].map(value => ({ label: value, value }))
 
@@ -95,6 +81,7 @@ function createDemoForm() {
 }
 
 const mode = ref<Mode>('recordKey')
+const rootRef = ref<HTMLElement>()
 const form = shallowRef(createDemoForm())
 const schema = shallowRef<ISchema>(buildSchema('recordKey'))
 // 切换模式时给 FormProvider 换 key，整棵子树重新挂载，得到一份干净的表单
@@ -133,7 +120,7 @@ async function removeFirst() {
   // 字段迁移/重挂载排在下一个微任务，再等一拍取结果
   await nextTick()
   results[mode.value].remount = lifecycle.mounts
-  results[mode.value].mismatched = countMismatchedLocalState()
+  results[mode.value].mismatched = countMismatchedLocalState(rootRef.value)
 }
 
 function formatCount(value?: number) {
@@ -144,7 +131,7 @@ function formatCount(value?: number) {
 <template>
   <OptionsProvider>
     <FormProvider :key="generation" :form="form">
-      <div class="dv-demo">
+      <div ref="rootRef" class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-perf-toolbar">
           <button

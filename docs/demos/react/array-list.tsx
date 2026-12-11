@@ -1,14 +1,17 @@
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField } from '@formvk/react'
+import { createForm, createSchema, FormProvider, SchemaField } from '@formvk/react'
 import { useState } from 'react'
 
-import { ArrayItems, components, FormItem } from './components'
+import { fragment as f, OptionsProvider } from './components'
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
+interface MemberValues {
+  id?: string
+  name?: string
+  email?: string
+}
+
+interface ArrayListValues {
+  members: MemberValues[]
+}
 
 // New rows carry a stable id so recordKey can keep their component instances across delete/reorder.
 // The counter lives in the factory closure, so remounting the demo restarts from the same values.
@@ -18,7 +21,7 @@ function createArrayListSchema() {
     return { id: `member-${++memberUid}` }
   }
 
-  return createSchema({
+  return createSchema<ArrayListValues>({
     members: f.ArrayItems(
       f.Object({
         // Hidden but part of the item model: recordKey needs a declared key
@@ -49,7 +52,7 @@ function createArrayListSchema() {
 export default function ArrayListDemo() {
   const [schema] = useState(createArrayListSchema)
   const [form] = useState(() =>
-    createForm({
+    createForm<ArrayListValues>({
       values: {
         members: [{ id: 'member-1', name: 'Alice', email: 'alice@example.com' }],
       },

@@ -30,7 +30,7 @@ export class Heart<Payload = unknown, Context = unknown> extends Subscribable<IH
         return buf.concat(item)
       } else {
         if (isArr(item)) {
-          return this.buildLifeCycles(item)
+          return buf.concat(this.buildLifeCycles(item))
         } else if (item !== null && typeof item === 'object') {
           // context 由调用方以任意对象注入，泛型 Context 无约束，经 unknown 桥接收窄
           this.context = item as unknown as Context

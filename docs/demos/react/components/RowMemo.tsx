@@ -2,6 +2,8 @@ import { useState } from 'react'
 
 import { Input } from './Input'
 
+import './dr-row-memo.css'
+
 export interface RowMemoProps {
   seed: string
   /** 覆盖卡片内的提示文案；默认中文，英文 demo 传入英文文案 */
@@ -16,7 +18,7 @@ export function RowMemo(props: RowMemoProps) {
   const [draft, setDraft] = useState(() => props.seed)
 
   return (
-    <label className="dr-perf-array__memo">
+    <label className="dr-row-memo">
       <span>{props.label ?? '内部状态'}</span>
       <Input
         value={draft}

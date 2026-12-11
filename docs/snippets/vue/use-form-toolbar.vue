@@ -8,7 +8,8 @@ const form = useForm()
 
 <template>
   <div class="toolbar">
-    <button type="button" :disabled="form.submitting" @click="form.submit()">Create team</button>
-    <button type="button" @click="form.validate('members.*.email')">Validate invites only</button>
+    <!-- submit / validate reject on validation failure; swallow it to avoid unhandled rejections -->
+    <button type="button" :disabled="form.submitting" @click="form.submit().catch(() => {})">Create team</button>
+    <button type="button" @click="form.validate('members.*.email').catch(() => {})">Validate invites only</button>
   </div>
 </template>

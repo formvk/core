@@ -1,15 +1,7 @@
-import {
-  onFieldValueChange,
-  createForm,
-  createSchema,
-  createSchemaOptions,
-  FormProvider,
-  SchemaField,
-  observer,
-} from '@formvk/react'
+import { onFieldValueChange, createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
 import { useState } from 'react'
 
-import { ArrayItems, components, FormItem } from './components'
+import { fragment as f, OptionsProvider } from './components'
 
 type Plan = 'free' | 'pro' | 'enterprise'
 
@@ -42,12 +34,6 @@ async function ensureEmailAvailable(value: unknown) {
 }
 
 // The schema and the component factory are static, so they stay at module level.
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
 
 const schema = createSchema<TeamInviteValues>({
   teamName: f.Input({

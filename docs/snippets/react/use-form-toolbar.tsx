@@ -7,10 +7,11 @@ export const SubmitBar = observer(() => {
 
   return (
     <div>
-      <button type="button" disabled={form.submitting} onClick={() => form.submit()}>
+      {/* submit / validate reject on validation failure; swallow it to avoid unhandled rejections */}
+      <button type="button" disabled={form.submitting} onClick={() => void form.submit().catch(() => {})}>
         Create team
       </button>
-      <button type="button" onClick={() => form.validate('members.*.email')}>
+      <button type="button" onClick={() => void form.validate('members.*.email').catch(() => {})}>
         Validate invites only
       </button>
     </div>

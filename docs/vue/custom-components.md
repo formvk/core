@@ -114,7 +114,7 @@ schema 用 `enum` 声明字段的选项列表。运行时它存放在 `field.dat
 
 数组组件负责重复项的布局，并用 `RecursionField` 渲染每一项：
 
-<<< @/snippets/vue/array-list.vue
+<<< @/snippets/zh/vue/array-list.vue
 
 该字段是 `ArrayField`，因此可以使用 `push`、`pop`、`insert`、`remove`、`move`、`moveUp` 与 `moveDown`。完整且带样式的实现见[数组列表示例](/vue/examples/array-list)。
 

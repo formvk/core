@@ -1,3 +1,5 @@
+import { createSchemaOptions } from '@formvk/vue'
+
 import '../tailwind.css'
 import './demo.css'
 import ArrayItems from './ArrayItems.vue'
@@ -20,5 +22,20 @@ export const components = {
   Checkbox,
   Textarea,
 }
+
+/** 常规 demo 共用的 OptionsProvider 与 fragment，避免每个 demo 各写一份 createSchemaOptions */
+export const { OptionsProvider, fragment } = createSchemaOptions({
+  components,
+  voidComponents: { FormItem },
+  arrayComponents: { ArrayItems },
+  defaultDecorator: 'FormItem',
+})
+
+/** 性能 demo 专用：用 Rows 渲染行级 memo 组件，不设置默认 decorator */
+export const { OptionsProvider: PerfOptionsProvider, fragment: perfFragment } = createSchemaOptions({
+  components,
+  voidComponents: { FormItem },
+  arrayComponents: { Rows: PerfRows },
+})
 
 export { ArrayItems, Checkbox, Input, PerfRows, Select, Textarea, FormItem }

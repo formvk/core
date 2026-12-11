@@ -18,7 +18,12 @@ const items = computed<unknown[]>(() => {
   return Array.isArray(value) ? value : []
 })
 
-const itemSchema = computed(() => schema.value?.items)
+// 支持 JSON Schema 元组 items：按下标取 schema，越界时回退最后一项
+function getItemSchema(index: number) {
+  const items = schema.value?.items
+  if (Array.isArray(items)) return items[index] ?? items[items.length - 1]
+  return items
+}
 
 // 优先使用 recordKey 生成的稳定键，删除/重排时保留行组件实例
 function getItemKey(index: number): string | number {
@@ -43,7 +48,7 @@ function remove(index: number) {
           {{ props.removeText ?? '删除' }}
         </button>
       </div>
-      <RecursionField :schema="itemSchema" :name="index" />
+      <RecursionField :schema="getItemSchema(index)" :name="index" />
     </div>
     <div>
       <button type="button" class="dv-btn dv-btn--ghost" @click="add">

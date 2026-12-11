@@ -190,6 +190,56 @@ describe('hooks', () => {
     expect(addB).toHaveBeenCalledTimes(1)
   })
 
+  test('useFormEffects 支持 Ref：effects 更新后重新注册并执行新逻辑', async () => {
+    let first = 0
+    let second = 0
+    const firstEffect = () => {
+      onFieldValueChange('*', () => {
+        first++
+      })
+    }
+    const secondEffect = () => {
+      onFieldValueChange('*', () => {
+        second++
+      })
+    }
+    const current = shallowRef<(() => void) | undefined>(firstEffect)
+
+    const EffectsProbe = defineComponent({
+      name: 'EffectsProbe',
+      setup() {
+        useFormEffects(current)
+        return () => <div class="effects-probe" />
+      },
+    })
+
+    const form = createForm()
+    mountWithForm(form, () => (
+      <>
+        <EffectsProbe />
+        <SchemaField
+          components={{ Input }}
+          schema={{
+            type: 'object',
+            properties: {
+              a: { type: 'string', component: 'Input' },
+            },
+          }}
+        />
+      </>
+    ))
+
+    form.setValuesIn('a', 'first')
+    expect(first).toBe(1)
+
+    current.value = secondEffect
+    await nextTick()
+
+    form.setValuesIn('a', 'second')
+    expect(first).toBe(1)
+    expect(second).toBe(1)
+  })
+
   test('useParentForm 响应字段引用替换', async () => {
     const form = createForm()
     const fieldRef = shallowRef<GeneralField | undefined>()

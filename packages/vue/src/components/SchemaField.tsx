@@ -135,15 +135,17 @@ function applyHotReload(form: Form, prev: Schema, next: Schema, basePath: string
   })
 }
 
-function setupHotReload(props: ISchemaFieldProps) {
-  if (!props.hotReload) return
+function renderSchemaField(props: ISchemaFieldProps) {
+  const schemaRef = computed(() => toSchema(props.schema))
 
   const form = useForm(true)
   const parent = useField(true)
 
+  // hotReload 可能在组件存活期间切换，watcher 始终注册，回调内再判断开关
   watch(
     () => props.schema,
     (next, prev) => {
+      if (!props.hotReload) return
       const currentForm = form.value
       if (!currentForm || !prev || !next) return
       const basePath = props.basePath
@@ -153,12 +155,6 @@ function setupHotReload(props: ISchemaFieldProps) {
     },
     { flush: 'pre' }
   )
-}
-
-function renderSchemaField(props: ISchemaFieldProps) {
-  const schemaRef = computed(() => toSchema(props.schema))
-
-  setupHotReload(props)
 
   // OptionsProvider 注入默认 components 与 scope，SchemaField 自身的 props 优先级更高
   const providedOptions = useProvidedSchemaOptions(true)

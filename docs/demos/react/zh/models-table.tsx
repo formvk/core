@@ -1,8 +1,8 @@
 import { TableModel } from '@formvk/models'
-import { createSchema, createSchemaOptions, observer } from '@formvk/react'
+import { createSchema, observer } from '@formvk/react'
 import { useEffect, useState } from 'react'
 
-import { ArrayItems, components, FormItem } from '../components'
+import { fragment as f } from '../components'
 import { Popup } from '../components/Popup'
 import { Search } from '../components/Search'
 import { Table } from '../components/Table'
@@ -18,13 +18,6 @@ const columns = [
   { key: 'name', title: '姓名' },
   { key: 'role', title: '角色' },
 ]
-
-const { fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
 
 const searchSchema = createSchema({
   keyword: f.Input({
@@ -119,7 +112,7 @@ export default observer(function ModelsTableDemo() {
         pagination={table.pagination}
         createText="新增"
         onCreate={() => table.addPopup.open()}
-        onPageChange={current => table.onSearch({ ...table.pagination, current })}
+        onPageChange={current => void table.onSearch({ ...table.pagination, current }).catch(() => {})}
         toolbar={<Search model={table} schema={searchSchema} />}
       />
 

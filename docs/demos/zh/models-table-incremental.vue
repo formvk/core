@@ -48,7 +48,7 @@ onMounted(() => table.onMount())
           type="button"
           class="dv-incremental__refresh"
           :disabled="table.loading || table.loadingMore"
-          @click="table.onSearch()"
+          @click="table.onSearch().catch(() => {})"
         >
           {{ table.loading ? '刷新中…' : '下拉刷新' }}
         </button>
@@ -65,7 +65,7 @@ onMounted(() => table.onMount())
         type="button"
         class="dv-incremental__more"
         :disabled="table.loading || table.loadingMore || !table.hasMore"
-        @click="table.loadMore()"
+        @click="table.loadMore().catch(() => {})"
       >
         {{ table.loadingMore ? '加载中…' : table.hasMore ? '加载更多' : '没有更多了' }}
       </button>

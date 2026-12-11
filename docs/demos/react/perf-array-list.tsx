@@ -1,7 +1,6 @@
 import {
   createForm,
   createSchema,
-  createSchemaOptions,
   FormProvider,
   SchemaField,
   isDataField,
@@ -13,7 +12,7 @@ import {
 } from '@formvk/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { PerfRows, FormItem, components } from './components'
+import { perfFragment as f, PerfOptionsProvider as OptionsProvider } from './components'
 import { countMismatchedLocalState } from './components/localStateStats'
 
 type Mode = 'index' | 'recordKey'
@@ -37,12 +36,6 @@ const modeOptions: Array<{ value: Mode; label: string }> = [
   { value: 'recordKey', label: 'recordKey (id)' },
   { value: 'index', label: 'index key (position)' },
 ]
-
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { Rows: PerfRows },
-})
 
 const selectOptions = ['A', 'B', 'C'].map(value => ({ label: value, value }))
 
@@ -128,6 +121,7 @@ export default observer(function ValidationAlignmentDemo() {
   // so the parent effect reads the result after the children
   const [removeSeq, setRemoveSeq] = useState(0)
   const lastModeRef = useRef<Mode>('recordKey')
+  const rootRef = useRef<HTMLDivElement>(null)
 
   function record(metric: Metric, value: number, target: Mode = mode) {
     setResults(prev => ({ ...prev, [target]: { ...prev[target], [metric]: value } }))
@@ -141,7 +135,7 @@ export default observer(function ValidationAlignmentDemo() {
       [target]: {
         ...prev[target],
         remount: run.mounts,
-        mismatched: countMismatchedLocalState(),
+        mismatched: countMismatchedLocalState(rootRef.current ?? undefined),
       },
     }))
   }, [removeSeq, run])
@@ -181,7 +175,7 @@ export default observer(function ValidationAlignmentDemo() {
   return (
     <OptionsProvider>
       <FormProvider key={generation} form={form}>
-        <div className="dr-demo">
+        <div ref={rootRef} className="dr-demo">
           <SchemaField schema={schema} />
           <div className="dr-perf-toolbar">
             {modeOptions.map(option => (

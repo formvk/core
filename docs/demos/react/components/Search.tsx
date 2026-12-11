@@ -1,16 +1,9 @@
 import type { TableModel } from '@formvk/models'
-import { createSchemaOptions, FormProvider, type ISchema, SchemaField, observer } from '@formvk/react'
+import { FormProvider, type ISchema, SchemaField, observer } from '@formvk/react'
 
-import { ArrayItems, components, FormItem } from './index'
+import { OptionsProvider } from './index'
 
 import './dr-search.css'
-
-const { OptionsProvider } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
 
 export interface SearchProps {
   model: TableModel
@@ -36,7 +29,7 @@ export const Search = observer(function Search({
         <FormProvider form={model.form}>
           <SchemaField schema={schema} />
         </FormProvider>
-        <button type="button" className="dr-search__btn" onClick={() => model.onSearch()}>
+        <button type="button" className="dr-search__btn" onClick={() => void model.onSearch().catch(() => {})}>
           {searchText}
         </button>
         <button type="button" className="dr-search__btn dr-search__btn--ghost" onClick={onReset}>

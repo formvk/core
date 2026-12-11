@@ -1,18 +1,11 @@
 import type { PopupModel } from '@formvk/models'
-import { type Form, createSchemaOptions, FormProvider, type ISchema, SchemaField, observer } from '@formvk/react'
+import { type Form, FormProvider, type ISchema, SchemaField, observer } from '@formvk/react'
 
-import { ArrayItems, components, FormItem } from './index'
+import { OptionsProvider } from './index'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 
 import './dr-popup.css'
-
-const { OptionsProvider } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
 
 /**
  * 弹窗渲染实际依赖的最小结构：只含响应式可见态、form 与提交/关闭方法，

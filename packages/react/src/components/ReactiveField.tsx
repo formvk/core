@@ -154,7 +154,13 @@ export const ReactiveField = observer((props: IReactiveFieldProps) => {
       if (!field!.decoratorType) return inner
       const Decorator = getRawComponent(options?.components, field!.decoratorType)
       const { props: decoratorProps, events } = normalizeProps(getConfiguredProps(field!.decorator))
-      return createElement(Decorator, { ...decoratorProps, ...toReactEventProps(events) }, inner)
+      // 与组件分支同一约定：createElement 仅凭 arguments.length 写入 children，
+      // 无内容时不传第三参，避免覆盖 schema 声明的 decoratorProps.children。
+      return createElement(
+        Decorator,
+        { ...decoratorProps, ...toReactEventProps(events) },
+        ...(inner === undefined || inner === null ? [] : [inner])
+      )
     }
 
     function renderComponent(): ReactNode {

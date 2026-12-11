@@ -1,0 +1,15 @@
+/* RowMemo 私有样式：持有内部 state 的输入框，随组件自身维护 */
+.dr-row-memo {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--dr-demo-text-3);
+}
+
+.dr-row-memo .dr-input {
+  flex: 1;
+  padding: 3px 6px;
+  font-size: 12px;
+}

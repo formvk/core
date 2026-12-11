@@ -83,8 +83,6 @@ export type SchemaReactions<
 
 export type SchemaItems = ISchema | ISchema[]
 
-export type SchemaComponents = Record<string, any>
-
 export interface ISchemaFieldUpdateRequest {
   state?: Stringify<IGeneralFieldState>
   schema?: ISchema

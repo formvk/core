@@ -55,21 +55,8 @@
   border-radius: 999px;
 }
 
-/* 每行一个持有内部 state 的输入框：key 模式不同，删除后它的内容是否跟着数据走也不同 */
-.dr-perf-array__memo {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 6px;
-  align-items: center;
-  font-size: 11px;
-  color: var(--dr-demo-text-3);
-}
-
-.dr-perf-array__memo .dr-input {
-  flex: 1;
-  padding: 3px 6px;
-  font-size: 12px;
-}
+/* 每行一个持有内部 state 的输入框：key 模式不同，删除后它的内容是否跟着数据走也不同；
+   对应样式跟随 RowMemo 组件自身维护 */
 
 @media (width <= 640px) {
   .dr-perf-array {

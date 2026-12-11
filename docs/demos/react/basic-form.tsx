@@ -1,16 +1,16 @@
-import { createForm, createSchema, createSchemaOptions, FormProvider, SchemaField, observer } from '@formvk/react'
+import { createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
 import { useState } from 'react'
 
-import { ArrayItems, components, FormItem } from './components'
+import { fragment as f, OptionsProvider } from './components'
 
-const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components,
-  voidComponents: { FormItem },
-  arrayComponents: { ArrayItems },
-  defaultDecorator: 'FormItem',
-})
+interface BasicFormValues {
+  username: string
+  role: string
+  subscribe: boolean
+  bio: string
+}
 
-const schema = createSchema({
+const schema = createSchema<BasicFormValues>({
   username: f.Input({
     title: 'Username',
     required: true,
@@ -46,7 +46,7 @@ export default observer(function BasicFormDemo() {
   // The form is created lazily inside the component: each instance owns an
   // independent form, and FormProvider cleans it up on unmount
   const [form] = useState(() =>
-    createForm({
+    createForm<BasicFormValues>({
       values: {
         username: '',
         role: '',
