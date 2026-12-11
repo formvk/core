@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.19](https://github.com/formvk/core/compare/v1.2.0-beta.18...v1.2.0-beta.19) (2026-12-11)
+
+### Bug Fixes
+
+- 兼容 React 19 生产构建无 _owner 属性的情况 ([4102806](https://github.com/formvk/core/commit/41028063ad7cc03b0ec8cbba3e2de85315ca3bcf))
+
+### Features
+
+- 新增 useIsomorphicLayoutEffect 适配 SSR 场景 ([3220207](https://github.com/formvk/core/commit/3220207e8c773ed3b967f7cffbab4b2eaa02e97a))
+- **devtools:** 改为按需注入脚本，移除全局常驻注入逻辑 ([8342102](https://github.com/formvk/core/commit/83421029e5cabebe9e9c21c259ca22dd021d49f2))
+
 # [1.2.0-beta.18](https://github.com/formvk/core/compare/v1.2.0-beta.17...v1.2.0-beta.18) (2026-12-08)
 
 **Note:** Version bump only for package @formvk/vue
