@@ -34,3 +34,83 @@ function getItemKey(index: number): string | number {
     </div>
   </div>
 </template>
+
+<style>
+.dv-perf-array {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  max-height: 480px;
+  padding: 8px;
+  margin-top: 16px;
+  overflow: auto;
+  border: 1px solid var(--dv-demo-divider);
+  border-radius: 8px;
+}
+
+/* 每行记录一张卡片：字段两列排布，被校验的下拉框铺满卡片底部 */
+.dv-perf-array__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+  padding: 30px 10px 10px;
+  border: 1px solid var(--dv-demo-divider);
+  border-radius: 8px;
+  background: var(--dv-demo-bg-soft);
+}
+
+.dv-perf-array__row .dv-input,
+.dv-perf-array__row .dv-select {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+/* 卡片里的 FormItem 装饰器改为上下布局，错误信息显示在下拉框下方 */
+.dv-perf-array__row .dv-field {
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  margin-bottom: 0;
+}
+
+.dv-perf-array__row .dv-field__label {
+  padding-top: 0;
+  font-size: 12px;
+}
+
+.dv-perf-array__index {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dv-demo-text-3);
+  background: var(--dv-demo-default-soft);
+  border-radius: 999px;
+}
+
+/* 每行一个持有内部 state 的输入框：key 模式不同，删除后它的内容是否跟着数据走也不同 */
+.dv-perf-array__memo {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--dv-demo-text-3);
+}
+
+.dv-perf-array__memo .dv-input {
+  flex: 1;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+@media (width <= 640px) {
+  .dv-perf-array {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

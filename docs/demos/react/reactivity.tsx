@@ -2,6 +2,8 @@ import { observer } from '@formvk/react'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
 import { useEffect, useState } from 'react'
 
+import './components/demo.css'
+
 export default observer(function ReactivityDemo() {
   // State lives inside the component so remounting the demo starts from zero
   const [state] = useState(() => observable({ count: 0, step: 1 }))

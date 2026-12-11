@@ -160,7 +160,9 @@ export const RecursionField = defineComponent({
               generateSlotsByProperties(true)
             )
       } else if (schema.type === 'array') {
-        content = h(ReactiveField, { fieldType: 'ArrayField', fieldProps: commonFieldProps })
+        content = props.onlyRenderProperties
+          ? resolveEmptySlot(generateSlotsByProperties())
+          : h(ReactiveField, { fieldType: 'ArrayField', fieldProps: commonFieldProps })
       } else if (schema.type === 'void') {
         content = props.onlyRenderProperties
           ? resolveEmptySlot(generateSlotsByProperties())

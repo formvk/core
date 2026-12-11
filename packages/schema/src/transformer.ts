@@ -231,16 +231,15 @@ function getUserReactions(schema: ISchema, options: ISchemaTransformerOptions) {
         })
       }
 
-      if (target) {
-        reactionConfig.effects = effects?.length ? effects : DefaultFieldEffects
-      }
-      if (reactionConfig.effects) {
+      // 不能写回 reactionConfig：它可能是 schema 上共享的普通对象，
+      // 写回会污染 schema.toJSON()，也会让同一 reaction 配置在复用时相互影响
+      const reactions = target ? (effects?.length ? effects : DefaultFieldEffects) : reactionConfig.effects
+      if (reactions) {
         // 等价于 formily 的 autorun.memo(..., [])：同一字段的 reaction 只注册一次监听。
         // 标记不能落在共享的 reactionConfig 上，否则同一 schema 被多个字段（如数组项）复用时只有第一个字段能注册
-        const effectTypes = reactionConfig.effects
         autorun.memo(() => {
           untracked(() => {
-            each(effectTypes, (type: string) => {
+            each(reactions, (type: string) => {
               if (FieldEffects[type]) {
                 FieldEffects[type](field.address, run)
               }

@@ -33,3 +33,10 @@ const checked = computed({
     @blur="emit('blur', $event)"
   />
 </template>
+
+<style>
+/* checkbox 与同一行输入框的文字基线对齐 */
+.dv-checkbox {
+  margin-top: 8px;
+}
+</style>

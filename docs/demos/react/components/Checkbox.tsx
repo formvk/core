@@ -3,6 +3,8 @@ import type { FocusEvent } from 'react'
 
 import { Checkbox as CheckboxPrimitive } from './ui/checkbox'
 
+import './dr-checkbox.css'
+
 export interface CheckboxProps {
   value?: unknown
   disabled?: boolean

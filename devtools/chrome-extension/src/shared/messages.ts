@@ -12,6 +12,14 @@ export const INJECT_SOURCE = '@formvk-devtools-inject-script'
 /** 侧边栏面板与 background service worker 建立长连接的端口名 */
 export const PANEL_CONNECTION = '@formvk-devtools-panel-script'
 
+/**
+ * crxjs standaloneFiles 的稳定产物路径。
+ * 扩展采用按需注入：面板/弹窗打开时用 chrome.scripting.executeScript 注入，
+ * 不再通过 manifest.content_scripts 常驻所有页面。
+ */
+export const CONTENT_SCRIPT_FILE = 'src/extension/content.js'
+export const BACKEND_SCRIPT_FILE = 'src/extension/backend.js'
+
 export type DevtoolsMessageType = 'init' | 'install' | 'update' | 'uninstall'
 
 export interface DevtoolsMessage {

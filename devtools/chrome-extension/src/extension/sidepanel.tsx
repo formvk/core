@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from '../app'
 import type { PanelBridge } from '../app/bridge'
 import type { FormGraph } from '../app/types'
-import { HOOK_NAME, PANEL_CONNECTION } from '../shared/messages'
+import { HOOK_NAME, PANEL_CONNECTION, BACKEND_SCRIPT_FILE, CONTENT_SCRIPT_FILE } from '../shared/messages'
 import type { DevtoolsMessage } from '../shared/messages'
 
 /**
@@ -29,6 +29,19 @@ function injectSetVm(hookName: typeof HOOK_NAME, fieldPath: string, formId: stri
   const hook = window[hookName]
   // 注入会在所有 frame 执行，仅在持有该表单实例的 frame 上操作
   if (hook?.store[formId]) hook.setVm(fieldPath, formId)
+}
+
+/**
+ * 按需注入：先注入隔离世界的消息桥，再注入主世界的钩子，最后打开推送并拉取全量状态。
+ * 任意一步失败（如未获得 activeTab 授权、受限页面）都静默跳过，保持面板可用。
+ */
+async function injectPageScripts(target: chrome.scripting.InjectionTarget) {
+  await chrome.scripting.executeScript({ target, files: [CONTENT_SCRIPT_FILE] }).catch(() => {})
+  await chrome.scripting.executeScript({ target, files: [BACKEND_SCRIPT_FILE], world: 'MAIN' }).catch(() => {})
+  await chrome.scripting
+    .executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
+    .catch(() => {})
+  await chrome.scripting.executeScript({ target, world: 'MAIN', func: injectUpdate, args: [HOOK_NAME] }).catch(() => {})
 }
 
 const Sidepanel = () => {
@@ -61,6 +74,10 @@ const Sidepanel = () => {
       currentTabId = undefined
     }
 
+    // 当前标签页的表单集合与刷新函数，供导航清理时复用
+    let store = new Map<string, FormGraph>()
+    let update = () => {}
+
     const attach = (targetTabId: number) => {
       if (disposed || targetTabId === currentTabId) return
       detach()
@@ -77,16 +94,19 @@ const Sidepanel = () => {
       connection = port
       port.postMessage({ name: 'init', tabId: targetTabId })
 
-      const store = new Map<string, FormGraph>()
-      const update = () => {
+      store = new Map<string, FormGraph>()
+      update = () => {
         if (!disposed && connection === port) setDataSource(Array.from(store.values()))
       }
       const listener = (message: DevtoolsMessage) => {
         if (connection !== port) return
         const { type, id, graph } = message
         if (type === 'init') {
-          store.clear()
-          void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
+          // init 由任意 frame 的 backend 加载时发出（allFrames 下包括 iframe），
+          // 不能在这里清空全部表单；主文档导航时在 handleUpdated 里统一清理
+          void chrome.scripting
+            .executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
+            .catch(() => {})
         } else if (type !== 'uninstall') {
           if (id && graph) {
             try {
@@ -102,9 +122,8 @@ const Sidepanel = () => {
       }
       port.onMessage.addListener(listener)
 
-      // 路由就绪后再标记面板打开，并主动拉取一次全量状态
-      void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
-      void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectUpdate, args: [HOOK_NAME] })
+      // 路由就绪后按需注入页面脚本，再标记面板打开并主动拉取一次全量状态
+      void injectPageScripts(target)
     }
 
     const handleActivated = ({ tabId: activatedTabId, windowId: activatedWindowId }: chrome.tabs.OnActivatedInfo) => {
@@ -113,11 +132,14 @@ const Sidepanel = () => {
     }
 
     const handleUpdated = (updatedTabId: number, changeInfo: chrome.tabs.OnUpdatedInfo) => {
-      // 当前标签页完成导航后页面钩子会重建，重新标记面板打开并拉取全量状态
-      if (updatedTabId !== currentTabId || changeInfo.status !== 'complete') return
-      const target = { tabId: updatedTabId, allFrames: true }
-      void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectOpenDevtools, args: [HOOK_NAME] })
-      void chrome.scripting.executeScript({ target, world: 'MAIN', func: injectUpdate, args: [HOOK_NAME] })
+      // 当前标签页开始导航时先清空旧页面的表单，避免残留；完成后重新拉取
+      if (updatedTabId !== currentTabId) return
+      if (changeInfo.status === 'loading') {
+        store.clear()
+        update()
+      }
+      if (changeInfo.status !== 'complete') return
+      void injectPageScripts({ tabId: updatedTabId, allFrames: true })
     }
 
     // 面板关闭时复位页面里的打开标记

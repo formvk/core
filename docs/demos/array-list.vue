@@ -43,7 +43,7 @@ const schema = createSchema({
     }),
     {
       title: 'Members',
-      // 默认装饰器只作用于 string 字段，array 需要显式声明
+      // The default decorator only applies to string fields; arrays must declare one explicitly
       decorator: 'FormItem',
       // `id` is immutable per row, so it is safe as the rendering key
       recordKey: 'id',

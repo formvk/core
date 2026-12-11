@@ -47,52 +47,6 @@
   background-color: var(--dv-demo-bg-soft);
 }
 
-.dv-field {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 4px 16px;
-  align-items: start;
-  margin-bottom: 14px;
-}
-
-.dv-field__label {
-  padding-top: 6px;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.5714;
-  color: var(--dv-demo-text-1);
-}
-
-.dv-field__required {
-  margin-right: 4px;
-  font-style: normal;
-  color: var(--dv-demo-danger);
-}
-
-.dv-field__control {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.dv-field__description {
-  font-size: 12px;
-  color: var(--dv-demo-text-2);
-}
-
-.dv-field__error {
-  font-size: 12px;
-  color: var(--dv-demo-danger);
-}
-
-/* shadcn 控件（Input / Textarea / Select）自带尺寸与边框，这里只保留 demo 级定位微调 */
-
-/* checkbox 与同一行输入框的文字基线对齐 */
-.dv-checkbox {
-  margin-top: 8px;
-}
-
 .dv-actions {
   display: flex;
   flex-wrap: wrap;
@@ -180,28 +134,6 @@
   border-left-color: var(--dv-demo-danger);
 }
 
-.dv-array {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.dv-array__item {
-  padding: 12px 16px;
-  margin-bottom: 12px;
-  border: 1px dashed var(--dv-demo-divider);
-  border-radius: 8px;
-}
-
-.dv-array__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  font-size: 13px;
-  color: var(--dv-demo-text-2);
-}
-
 .dv-perf-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -238,95 +170,9 @@
   color: var(--dv-demo-brand);
 }
 
-.dv-perf-array {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-  max-height: 480px;
-  padding: 8px;
-  margin-top: 16px;
-  overflow: auto;
-  border: 1px solid var(--dv-demo-divider);
-  border-radius: 8px;
-}
-
-/* 每行记录一张卡片：字段两列排布，被校验的下拉框铺满卡片底部 */
-.dv-perf-array__row {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  align-items: center;
-  padding: 30px 10px 10px;
-  border: 1px solid var(--dv-demo-divider);
-  border-radius: 8px;
-  background: var(--dv-demo-bg-soft);
-}
-
-.dv-perf-array__row .dv-input,
-.dv-perf-array__row .dv-select {
-  padding: 4px 6px;
-  font-size: 12px;
-}
-
-/* 卡片里的 FormItem 装饰器改为上下布局，错误信息显示在下拉框下方 */
-.dv-perf-array__row .dv-field {
-  grid-column: 1 / -1;
-  grid-template-columns: 1fr;
-  gap: 2px;
-  margin-bottom: 0;
-}
-
-.dv-perf-array__row .dv-field__label {
-  padding-top: 0;
-  font-size: 12px;
-}
-
-.dv-perf-array__index {
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  padding: 1px 6px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--dv-demo-text-3);
-  background: var(--dv-demo-default-soft);
-  border-radius: 999px;
-}
-
-/* 每行一个持有内部 state 的输入框：key 模式不同，删除后它的内容是否跟着数据走也不同 */
-.dv-perf-array__memo {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 6px;
-  align-items: center;
-  font-size: 11px;
-  color: var(--dv-demo-text-3);
-}
-
-.dv-perf-array__memo .dv-input {
-  flex: 1;
-  padding: 3px 6px;
-  font-size: 12px;
-}
-
 .dv-perf-note {
   margin-top: 12px;
   font-size: 13px;
   line-height: 1.6;
   color: var(--dv-demo-text-2);
-}
-
-@media (width <= 640px) {
-  .dv-field {
-    grid-template-columns: 1fr;
-  }
-
-  .dv-field__label {
-    padding-top: 0;
-  }
-
-  .dv-perf-array {
-    grid-template-columns: 1fr;
-  }
 }

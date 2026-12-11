@@ -25,8 +25,12 @@
       "import": "./dist/index.js"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "build": "tsc --noEmit && vp pack"
+    "build": "tsc --noEmit && vp pack",
+    "test": "vp test"
   },
   "dependencies": {
     "@formvk/core": "workspace:~",

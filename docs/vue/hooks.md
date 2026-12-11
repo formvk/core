@@ -4,18 +4,17 @@ Hooks 用于在 `SchemaField` / `RecursionField` 渲染的组件中读取当前�
 
 ## Hooks
 
-| Hook                           | 返回                                            | 说明                                                                                                       |
-| ------------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `useForm()`                    | `ComputedRef<Form>`                             | `FormProvider` 提供的最近表单；缺少 Provider 时抛错，`useForm(true)` 返回 `ComputedRef<Form \| undefined>` |
-| `useField<T>()`                | `ComputedRef<T>`                                | `SchemaField` / `RecursionField` 提供的当前字段；安全读取为 `useField<T>(true)`                            |
-| `useFieldSchema()`             | `ComputedRef<Schema>`                           | 当前字段的 schema；安全读取为 `useFieldSchema(true)`                                                       |
-| `useExpressionScope()`         | `ComputedRef<SchemaScope>`                      | 当前子树由 `ExpressionScope` / `SchemaField` 注入的表达式作用域；安全读取为 `useExpressionScope(true)`     |
-| `useFormEffects(fn)`           | `void`                                          | 在组件生命周期内注册 `fn(form)`                                                                            |
-| `useParentForm()`              | `ComputedRef<Form \| ObjectField \| undefined>` | 最近的 object 父字段；向上找不到时返回所属表单                                                             |
-| `useAttach(ref)`               | `Ref<T>`                                        | 让模型 ref 随组件生命周期调用 `onMount` / `onUnmount`                                                      |
-| `useInjectionCleaner(symbols)` | `void`                                          | 清理父级作用域的注入                                                                                       |
-| `useTable()`                   | `ComputedRef<TableModel>`                       | `TableProvider` 提供的表格模型；安全读取为 `useTable(true)`                                                |
-| `usePopup()`                   | `ComputedRef<PopupModel>`                       | `PopupProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                                |
+| Hook                   | 返回                                            | 说明                                                                                                       |
+| ---------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `useForm()`            | `ComputedRef<Form>`                             | `FormProvider` 提供的最近表单；缺少 Provider 时抛错，`useForm(true)` 返回 `ComputedRef<Form \| undefined>` |
+| `useField<T>()`        | `ComputedRef<T>`                                | `SchemaField` / `RecursionField` 提供的当前字段；安全读取为 `useField<T>(true)`                            |
+| `useFieldSchema()`     | `ComputedRef<Schema>`                           | 当前字段的 schema；安全读取为 `useFieldSchema(true)`                                                       |
+| `useExpressionScope()` | `ComputedRef<SchemaScope>`                      | 当前子树由 `ExpressionScope` / `SchemaField` 注入的表达式作用域；安全读取为 `useExpressionScope(true)`     |
+| `useFormEffects(fn)`   | `void`                                          | 在组件生命周期内注册 `fn(form)`                                                                            |
+| `useParentForm()`      | `ComputedRef<Form \| ObjectField \| undefined>` | 最近的 object 父字段；向上找不到时返回所属表单                                                             |
+| `useAttach(ref)`       | `Ref<T>`                                        | 让模型 ref 随组件生命周期调用 `onMount` / `onUnmount`                                                      |
+| `useTable()`           | `ComputedRef<TableModel>`                       | `TableProvider` 提供的表格模型；安全读取为 `useTable(true)`                                                |
+| `usePopup()`           | `ComputedRef<PopupModel>`                       | `PopupProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                                |
 
 `useField()` 返回 `ComputedRef`：`<script setup>` 里通过 `.value` 读取，模板自动解包。非安全模式在字段子树之外调用时会抛错；需要容错时显式传 `true`，返回 `ComputedRef<T | undefined>`。
 

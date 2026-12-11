@@ -16,8 +16,6 @@ React hooks return **bare values**, not Vue-style refs — there is no `.value` 
 | `useTable()`           | `TableModel`                       | The table model from `TableProvider`; read safely with `useTable(true)`                                         |
 | `usePopup()`           | `PopupModel`                       | The popup model from `PopupProvider`; read safely with `usePopup(true)`                                         |
 
-There is no `useInjectionCleaner` hook: context isolation is built into `FormProvider`.
-
 ### Context overloads
 
 Every context hook is created by the same getter factory and supports the same read styles; the generic parameter narrows the state to a subtype:

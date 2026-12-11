@@ -2,6 +2,8 @@ import { observer } from '@formvk/react'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
 import { useEffect, useState } from 'react'
 
+import '../components/demo.css'
+
 export default observer(function ReactivityDemo() {
   // state 放在组件内，重新挂载 demo 时会从 0 开始
   const [state] = useState(() => observable({ count: 0, step: 1 }))

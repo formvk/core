@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import './components/demo.css'
 import { TableModel } from '@formvk/models'
 import { onMounted } from 'vue'
 

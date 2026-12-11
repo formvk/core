@@ -1,23 +1,6 @@
-import swc from '@rollup/plugin-swc'
-import { defineConfig, withFilter } from 'vite-plus'
+import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
-  plugins: [
-    withFilter(
-      swc({
-        swc: {
-          jsc: {
-            parser: { syntax: 'typescript', decorators: true },
-            transform: {
-              decoratorVersion: '2023-11',
-            },
-          },
-        },
-      }),
-      // 仅当文件包含装饰器时才运行此转换
-      { transform: { code: /^\s*@[\w$.]+/m } }
-    ),
-  ],
   fmt: {
     printWidth: 120,
     tabWidth: 2,
@@ -65,7 +48,7 @@ export default defineConfig({
     ],
   },
   staged: {
-    '*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}': ['vp lint --fix', 'vp fmt'],
+    '*.{js,jsx,ts,tsx,vue,mjs,cjs,mts,cts}': ['vp lint --fix', 'vp fmt'],
     '*.{json,jsonc,md,mdx,css,less,scss,html,yml,yaml}': ['vp fmt'],
   },
   test: {

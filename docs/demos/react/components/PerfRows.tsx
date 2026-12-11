@@ -2,6 +2,8 @@ import { RecursionField, useField, useFieldSchema, observer, type ArrayField } f
 
 import { RowMemo } from './RowMemo'
 
+import './dr-perf-rows.css'
+
 export interface PerfRowsProps {
   memoLabel?: string
 }

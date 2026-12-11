@@ -52,3 +52,27 @@ function remove(index: number) {
     </div>
   </div>
 </template>
+
+<style>
+.dv-array {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dv-array__item {
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border: 1px dashed var(--dv-demo-divider);
+  border-radius: 8px;
+}
+
+.dv-array__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--dv-demo-text-2);
+}
+</style>

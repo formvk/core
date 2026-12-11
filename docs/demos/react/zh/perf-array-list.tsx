@@ -30,6 +30,7 @@ const COLS = 10
 // 最后一列是 required 下拉框；每隔 3 行留空一个，制造分散的校验错误
 const SELECT_COL = COLS - 1
 const EMPTY_EVERY = 3
+const EMPTY_ROWS = Array.from({ length: ROWS }, (_, row) => row).filter(row => row % EMPTY_EVERY === 1).length
 
 const modeOptions: Array<{ value: Mode; label: string }> = [
   { value: 'recordKey', label: 'recordKey（id）' },
@@ -234,7 +235,7 @@ export default observer(function ValidationAlignmentDemo() {
             </button>
           </div>
           <p className="dr-perf-note">
-            每 3 行留空一个下拉框。先点击「校验全部」，再点击「删除首行」：校验反馈属于字段实例，两种模式下 33
+            每 3 行留空一个下拉框。先点击「校验全部」，再点击「删除首行」：校验反馈属于字段实例，两种模式下 {EMPTY_ROWS}
             个错误都留在空值行上，不会错位。内部状态输入框只持有组件自己的状态：index key
             下组件按下标复用，数据前移后输入内容仍停在原位，与新行数据不再匹配；recordKey
             下组件随数据行移动，内部状态与数据保持一致。「内部状态错位」统计内容与所在行数据不一致的输入框数量；「字段重新绑定」统计删除首行时存活字段被重新绑定的次数。

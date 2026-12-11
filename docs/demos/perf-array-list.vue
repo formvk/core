@@ -17,14 +17,16 @@ import { countMismatchedLocalState } from './components/localStateStats'
 type Mode = 'index' | 'recordKey'
 type Metric = 'validateErrors' | 'mismatched' | 'remount'
 
-// 行级 effects：删除行时统计存活字段被重新绑定的次数，用它衡量组件与字段实例的配对是否整体换位
+// Row-level effects: count how often surviving fields are re-bound when a row is removed,
+// measuring whether component/field pairs move together as a whole.
 const lifecycle = { mounts: 0 }
 
 const ROWS = 100
 const COLS = 10
-// 最后一列是 required 下拉框；每隔 3 行留空一个，制造分散的校验错误
+// The last column is a required select; leave one empty every 3 rows to spread validation errors
 const SELECT_COL = COLS - 1
 const EMPTY_EVERY = 3
+const EMPTY_ROWS = Array.from({ length: ROWS }, (_, row) => row).filter(row => row % EMPTY_EVERY === 1).length
 
 const modeOptions: Array<{ value: Mode; label: string }> = [
   { value: 'recordKey', label: 'recordKey (id)' },
@@ -57,9 +59,10 @@ function buildValues() {
 }
 
 function buildSchema(mode: Mode): ISchema {
-  // 动态拼装的字段集合：元素统一为 schema creator，保留 f.Object 的值推断与 recordKey 字符串收窄
+  // Dynamically assembled fields: every element is a schema creator, preserving f.Object value inference
+  // and recordKey string narrowing
   const properties: Record<string, SchemaCreator> = {
-    // recordKey 必须是 items schema 里声明过的字段；hidden 只影响渲染，不影响取值
+    // recordKey must be a field declared in the items schema; hidden only affects rendering, not values
     id: f.Input({ hidden: true }),
   }
   const validator = [{ required: true, message: 'Required' }]
@@ -68,7 +71,7 @@ function buildSchema(mode: Mode): ISchema {
       col === SELECT_COL
         ? f.Field({
             component: 'Select',
-            // 借用现有 FormItem 装饰器把校验错误直接显示在卡片里
+            // Reuse the existing FormItem decorator to show validation errors inside the card
             decorator: 'FormItem',
             decoratorProps: { label: 'Pick' },
             componentProps: { options: selectOptions, placeholder: 'Select' },
@@ -88,7 +91,8 @@ function createDemoForm() {
   return createForm({
     values: buildValues(),
     effects() {
-      // 行级 effects：挂载时建立订阅、卸载时清理。删除行后是否重复触发，正是两种 key 的差别
+      // Row-level effects: subscribe on mount and clean up on unmount.
+      // Whether they re-fire after a row is removed is exactly what the two key modes differ on.
       onFieldMount('users.**', field => {
         if (isDataField(field)) lifecycle.mounts += 1
       })
@@ -99,7 +103,7 @@ function createDemoForm() {
 const mode = ref<Mode>('recordKey')
 const form = shallowRef(createDemoForm())
 const schema = shallowRef<ISchema>(buildSchema('recordKey'))
-// 切换模式时给 FormProvider 换 key，整棵子树重新挂载，得到一份干净的表单
+// Change FormProvider's key when switching modes so the whole subtree remounts and starts from a clean form
 const generation = ref(0)
 const results = reactive<Record<Mode, Partial<Record<Metric, number>>>>({
   index: {},
@@ -121,7 +125,7 @@ async function validateAll() {
   try {
     await form.value.validate()
   } catch {
-    // 校验失败会以 form.errors 抛出，这里只用于展示统计
+    // Validation failures are thrown as form.errors; here they are only used for the metrics
   }
   results[mode.value].validateErrors = form.value.errors.length
 }
@@ -132,7 +136,7 @@ async function removeFirst() {
   lifecycle.mounts = 0
   arrayField.remove(0)
   await nextTick()
-  // 字段迁移/重挂载排在下一个微任务，再等一拍取结果
+  // Field move/remount is scheduled in the next microtask, so wait one more tick before reading results
   await nextTick()
   results[mode.value].remount = lifecycle.mounts
   results[mode.value].mismatched = countMismatchedLocalState()
@@ -202,12 +206,12 @@ function formatCount(value?: number) {
         </div>
         <p class="dv-perf-note">
           One select is left empty every 3 rows. Click “Validate all”, then “Delete first row”: validation feedback
-          belongs to field instances, so in both modes the 33 errors stay on the empty rows and never get misplaced. The
-          internal-state input only owns component-local state: with index keys the component is reused by position, so
-          its content stays where it was and no longer matches the new row's data; with recordKey the component moves
-          with its data row, keeping internal state in sync. “Internal state misplaced” counts inputs whose content no
-          longer matches the row they render; “Field rebindings” counts how many surviving fields are re-bound when the
-          first row is removed.
+          belongs to field instances, so in both modes the {{ EMPTY_ROWS }} errors stay on the empty rows and never get
+          misplaced. The internal-state input only owns component-local state: with index keys the component is reused
+          by position, so its content stays where it was and no longer matches the new row's data; with recordKey the
+          component moves with its data row, keeping internal state in sync. “Internal state misplaced” counts inputs
+          whose content no longer matches the row they render; “Field rebindings” counts how many surviving fields are
+          re-bound when the first row is removed.
         </p>
       </div>
     </FormProvider>

@@ -59,7 +59,8 @@ function sandboxComponentFiles(dir: string, pattern: RegExp) {
   return Object.fromEntries(
     files.flatMap(([file, code]) => [
       [`src/components/${file}`, code],
-      [`components/${file}`, code],
+      // 根目录副本与 demo 入口同级，Tailwind 入口在沙箱根目录，需要把 src 副本的相对路径修正一级
+      [`components/${file}`, code.replaceAll("'../../tailwind.css'", "'../tailwind.css'")],
     ])
   )
 }
@@ -77,6 +78,11 @@ const sandboxTailwindFiles = {
   'src/tailwind.css': sandboxTailwindCss,
 }
 
+// 沙箱里的 @formvk/* 固定为仓库当前版本，避免在线示例跑在 npm latest 上
+const formvkVersion = JSON.parse(
+  readFileSync(fileURLToPath(new URL('../../packages/react/package.json', import.meta.url)), 'utf8')
+).version as string
+
 // 扫描 demo 源码里的裸导入生成依赖表：覆盖 demo 与 components 下的组件、
 // 以及 shadcn 控件依赖的 @radix-ui/*、lucide、clsx 等
 function sandboxDependencies(dirs: string[], pattern: RegExp, skip?: RegExp) {
@@ -92,7 +98,9 @@ function sandboxDependencies(dirs: string[], pattern: RegExp, skip?: RegExp) {
       }
     }
   }
-  return Object.fromEntries([...names].sort().map(name => [name, 'latest']))
+  return Object.fromEntries(
+    [...names].sort().map(name => [name, name.startsWith('@formvk/') ? formvkVersion : 'latest'])
+  )
 }
 
 function sandboxPackageJson(dependencies: Record<string, string>, devDependencies: Record<string, string>) {

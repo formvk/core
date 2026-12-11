@@ -1,0 +1,5 @@
+/* Checkbox 私有样式：由 Checkbox.tsx 自身引入 */
+/* checkbox 与同一行输入框的文字基线对齐 */
+.dr-checkbox {
+  margin-top: 8px;
+}

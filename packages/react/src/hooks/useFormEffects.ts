@@ -1,8 +1,11 @@
 import type { Form } from '@formvk/core'
 import { uid } from '@formvk/shared'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { useForm } from './useForm'
+
+// SSR 下没有 layout 阶段，退回 useEffect 避免 React 的 SSR 告警
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 export function useFormEffects(effects?: (form: Form) => void): void {
   const form = useForm(true)
@@ -11,7 +14,8 @@ export function useFormEffects(effects?: (form: Form) => void): void {
   const effectsRef = useRef(effects)
   effectsRef.current = effects
 
-  useEffect(() => {
+  // 字段在 useAttach 的 useEffect 中挂载，layout 阶段先注册才能收到首屏的 onFieldMount
+  useIsomorphicLayoutEffect(() => {
     if (!form || !effectsRef.current) return
     const id = uid()
     form.addEffects(id, target => effectsRef.current?.(target))

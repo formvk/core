@@ -579,6 +579,18 @@ test('devtools 钩子在挂载与卸载时调用', () => {
   delete (globalThis as unknown as Record<string, unknown>)['__FORMVK_DEV_TOOLS_HOOK__']
 })
 
+test('devtools 钩子缺失时登记待注册表单，卸载后移除', () => {
+  const registryKey = '__FORMVK_DEV_TOOLS_FORMS__'
+  delete (globalThis as unknown as Record<string, unknown>)[registryKey]
+  const form = createForm()
+  form.onMount()
+  const registry = (globalThis as unknown as Record<string, unknown>)[registryKey] as Set<unknown>
+  expect(registry.has(form)).toBe(true)
+  form.onUnmount()
+  expect(registry.has(form)).toBe(false)
+  delete (globalThis as unknown as Record<string, unknown>)[registryKey]
+})
+
 test('designable 表单允许重复创建同名字段', () => {
   const form = attach(createForm({ designable: true }))
   const first = attach(form.createField({ name: 'bb', initialValue: 123 })!)

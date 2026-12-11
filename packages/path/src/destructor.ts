@@ -11,6 +11,7 @@ type Mutators = {
 }
 
 const DestructorCache = new Map()
+const CACHE_LIMIT = 1000
 
 function isValid(val: any) {
   return val !== undefined && val !== null
@@ -21,6 +22,11 @@ export function getDestructor(source: string) {
 }
 
 export function setDestructor(source: string, rules: DestructorRules) {
+  // 与 Path 主缓存一致：解构表达式可按内容动态生成，缓存需要有上限
+  if (DestructorCache.size >= CACHE_LIMIT && !DestructorCache.has(source)) {
+    const oldest = DestructorCache.keys().next().value
+    if (oldest !== undefined) DestructorCache.delete(oldest)
+  }
   DestructorCache.set(source, rules)
 }
 

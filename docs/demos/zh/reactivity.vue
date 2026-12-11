@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../components/demo.css'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 

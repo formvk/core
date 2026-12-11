@@ -61,7 +61,7 @@ const schema = createSchema({
 ## API
 
 - **组件** — `FormProvider`、`SchemaField`、`OptionsProvider`、`createSchemaOptions`、`RecursionField`、`ExpressionScope`、`FormConsumer`。
-- **Hooks** — `useForm`、`useField`、`useFieldSchema`、`useAttach`、`useFormEffects`、`useInjectionCleaner`、`useParentForm`。
+- **Hooks** — `useForm`、`useField`、`useFieldSchema`、`useAttach`、`useFormEffects`、`useParentForm`。
 - **辅助函数** — `createForm`、`connect`、`mapProps`、`mapModelValue`、`mapReadPretty`。
 - **Schema** — 重新导出 `@formvk/schema`（`createFragment`、`createSchema`、`ISchema`、表达式类型等）。
 

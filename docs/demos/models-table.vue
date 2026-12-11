@@ -72,7 +72,7 @@ const searchSchema = createSchema({
   }),
 })
 
-// 弹窗表单与表格共用一个 schema：PopupModel 每次 open 重建 form，schema 保持稳定
+// The popup form and the table share one schema: PopupModel rebuilds the form on every open while the schema stays stable
 const userSchema = createSchema({
   name: f.Input({
     title: 'Name',

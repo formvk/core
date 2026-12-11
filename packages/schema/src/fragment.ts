@@ -232,7 +232,8 @@ export function createFragment<
   return new Proxy(fragmentBase, {
     get(target, type, receiver) {
       if (typeof type === 'string') {
-        if (type in target) {
+        // 用 hasOwn 而不是 in：避免 toString/constructor 等原型成员被当成 Fragment 的内置属性
+        if (Object.hasOwn(target, type)) {
           return target[type as keyof typeof target]
         }
         if (type === 'toJSON') {

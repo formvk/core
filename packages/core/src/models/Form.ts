@@ -53,6 +53,7 @@ import { Query } from './Query'
 import { VoidField } from './VoidField'
 
 const DEV_TOOLS_HOOK = '__FORMVK_DEV_TOOLS_HOOK__'
+const DEV_TOOLS_FORMS = '__FORMVK_DEV_TOOLS_FORMS__'
 
 interface IFormDevTools {
   inject: (id: string, form: Form) => void
@@ -61,6 +62,18 @@ interface IFormDevTools {
 
 function getFormDevTools(): IFormDevTools | undefined {
   return (globalThisPolyfill as unknown as Record<string, unknown>)[DEV_TOOLS_HOOK] as IFormDevTools | undefined
+}
+
+// 扩展按需注入：钩子尚未安装时先登记表单，backend 注入后回扫并注册
+function registerPendingForm(form: Form) {
+  const global = globalThisPolyfill as unknown as Record<string, unknown>
+  const forms = (global[DEV_TOOLS_FORMS] ??= new Set<Form>()) as Set<Form>
+  forms.add(form)
+}
+
+function unregisterPendingForm(form: Form) {
+  const forms = (globalThisPolyfill as unknown as Record<string, unknown>)[DEV_TOOLS_FORMS] as Set<Form> | undefined
+  forms?.delete(form)
 }
 
 @markRaw
@@ -539,8 +552,9 @@ export class Form<ValueType extends object = any> {
     this.mounted = true
     this.notify(LifeCycleTypes.ON_FORM_MOUNT)
     const devTools = getFormDevTools()
-    if (devTools && !this.props.designable) {
-      devTools.inject(this.id, this)
+    if (!this.props.designable) {
+      if (devTools) devTools.inject(this.id, this)
+      else registerPendingForm(this)
     }
   }
 
@@ -553,8 +567,9 @@ export class Form<ValueType extends object = any> {
     this.indexes = {}
     this.heart.clear()
     const devTools = getFormDevTools()
-    if (devTools && !this.props.designable) {
-      devTools.unmount(this.id)
+    if (!this.props.designable) {
+      unregisterPendingForm(this)
+      devTools?.unmount(this.id)
     }
   }
 

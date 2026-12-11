@@ -165,6 +165,7 @@ export const ReactiveField = observer((props: IReactiveFieldProps) => {
       const originChange = events.change as ((...args: unknown[]) => void) | undefined
       const originFocus = events.focus as ((...args: unknown[]) => void) | undefined
       const originBlur = events.blur as ((...args: unknown[]) => void) | undefined
+      const isFileInput = Component === 'input' && originProps.type === 'file'
 
       events.change = (...args: unknown[]) => {
         if (!isVoidField(field!)) void field!.onInput(...args)
@@ -187,7 +188,8 @@ export const ReactiveField = observer((props: IReactiveFieldProps) => {
               readOnly: field!.pattern === 'readOnly',
             }),
         ...originProps,
-        ...(isVoidField(field!) ? {} : { value: field!.value }),
+        // 文件输入不能受控：注入 value 会让浏览器抛错，与 Vue 侧跳过 file input 对齐
+        ...(isVoidField(field!) || isFileInput ? {} : { value: field!.value }),
         ...toReactEventProps(events),
       }
 

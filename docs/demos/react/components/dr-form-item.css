@@ -1,0 +1,49 @@
+/* FormItem 私有样式：由 FormItem.tsx 自身引入 */
+.dr-field {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+
+.dr-field__label {
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5714;
+  color: var(--dr-demo-text-1);
+}
+
+.dr-field__required {
+  margin-right: 4px;
+  font-style: normal;
+  color: var(--dr-demo-danger);
+}
+
+.dr-field__control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dr-field__description {
+  font-size: 12px;
+  color: var(--dr-demo-text-2);
+}
+
+.dr-field__error {
+  font-size: 12px;
+  color: var(--dr-demo-danger);
+}
+
+@media (width <= 640px) {
+  .dr-field {
+    grid-template-columns: 1fr;
+  }
+
+  .dr-field__label {
+    padding-top: 0;
+  }
+}

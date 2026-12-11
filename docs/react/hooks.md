@@ -16,8 +16,6 @@ React hooks 返回的是**裸值**，不是 Vue 风格的 ref，不需要 `.valu
 | `useTable()`           | `TableModel`                       | `TableProvider` 提供的表格模型；安全读取为 `useTable(true)`                                            |
 | `usePopup()`           | `PopupModel`                       | `PopupProvider` 提供的弹窗模型；安全读取为 `usePopup(true)`                                            |
 
-没有 `useInjectionCleaner` hook：上下文隔离已经内建在 `FormProvider` 中。
-
 ### Context 重载
 
 所有上下文 hook 都由同一个 getter 工厂创建，支持统一的读取方式；泛型参数可把状态收窄为子类型：

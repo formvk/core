@@ -1,6 +1,8 @@
 import { useField, observer, type Field } from '@formvk/react'
 import type { ReactNode } from 'react'
 
+import './dr-form-item.css'
+
 export interface FormItemProps {
   label?: string
   description?: string

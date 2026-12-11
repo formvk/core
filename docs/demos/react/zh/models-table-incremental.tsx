@@ -2,6 +2,7 @@ import { TableModel } from '@formvk/models'
 import { observer } from '@formvk/react'
 import { useEffect, useState } from 'react'
 
+import '../components/demo.css'
 import '../components/dr-incremental.css'
 
 interface FeedRecord {

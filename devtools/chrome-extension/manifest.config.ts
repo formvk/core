@@ -8,7 +8,7 @@ import { defineManifest } from '@crxjs/vite-plugin'
 export const manifest = defineManifest({
   manifest_version: 3,
   // side_panel 需要 Chrome 114+
-  minimum_chrome_version: '114',
+  minimum_chrome_version: '116',
   name: 'Formvk DevTools',
   short_name: 'Formvk DevTools',
   version: '0.1.0',
@@ -28,27 +28,30 @@ export const manifest = defineManifest({
     service_worker: 'src/extension/background.ts',
     type: 'module',
   },
+  // 说明：以下两条仅作为构建入口，让 crxjs 产出稳定的 IIFE 产物（src/extension/*.js）。
+  // matches 指向保留域名，不会命中任何真实页面；运行时由面板/弹窗通过 chrome.scripting 按需注入。
+  // 不使用 content_scripts + <all_urls> 常驻注入，也不申请 file:// 等主机权限。
   content_scripts: [
     {
-      matches: ['<all_urls>'],
+      matches: ['https://formvk-devtools.invalid/*'],
       js: ['src/extension/content.ts'],
       run_at: 'document_start',
       all_frames: true,
     },
     {
-      matches: ['<all_urls>'],
+      matches: ['https://formvk-devtools.invalid/*'],
       js: ['src/extension/backend.ts'],
       run_at: 'document_start',
       all_frames: true,
-      // backend 运行在页面主世界安装全局钩子，必须是零 import 的自包含 IIFE
       world: 'MAIN',
     },
   ],
   side_panel: {
     default_path: 'sidepanel.html',
   },
-  permissions: ['scripting', 'sidePanel'],
-  host_permissions: ['file://*/*', 'http://*/*', 'https://*/*'],
+  // 按需注入：content/backend 由面板或弹窗通过 chrome.scripting.executeScript 注入当前标签页，
+  // 不再用 content_scripts 常驻所有页面，也不申请 file:// 等主机权限
+  permissions: ['activeTab', 'scripting', 'sidePanel'],
   content_security_policy: {
     extension_pages: "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;",
   },

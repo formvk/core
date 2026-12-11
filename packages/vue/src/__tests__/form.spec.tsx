@@ -74,7 +74,7 @@ describe('FormProvider 与表单上下文', () => {
     expect(wrapper.find('[data-testid="root"]').text()).toBe('Form')
   })
 
-  test('useInjectionCleaner 阻止嵌套 FormProvider 的字段上下文串层', () => {
+  test('嵌套 FormProvider 的字段上下文不会串层', () => {
     const form = createForm()
     const wrapper = mount(
       defineComponent({

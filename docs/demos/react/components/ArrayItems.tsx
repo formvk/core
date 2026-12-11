@@ -1,5 +1,7 @@
 import { RecursionField, useField, useFieldSchema, observer, type ArrayField } from '@formvk/react'
 
+import './dr-array-items.css'
+
 export interface ArrayItemsProps {
   addText?: string
   removeText?: string

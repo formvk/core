@@ -9,19 +9,38 @@ const ExpRE = /^\s*\{\{([\s\S]*)\}\}\s*$/
 /** 编译结果：表达式在运行时求值，静态类型与注册编译器一致 */
 type CompilerResult = ReturnType<typeof Registry.compile>
 
+// oxlint-disable-next-line typescript/no-explicit-any -- 与 new Function 的返回值保持一致，编译结果由调用方声明类型
+type Evaluator = (scope: unknown) => any
+
+const evaluatorCache = new Map<string, Evaluator>()
+const CACHE_LIMIT = 1000
+
+const createEvaluator = (expression: string) => {
+  let evaluator = evaluatorCache.get(expression)
+  if (!evaluator) {
+    // oxlint-disable-next-line typescript/no-implied-eval -- 表达式编译器需要动态求值
+    evaluator = new Function('$root', `with($root) { return (${expression}); }`) as Evaluator
+    // 表达式按内容缓存，避免每次 reactions 求值都重新 new Function；缓存需要有上限
+    if (evaluatorCache.size >= CACHE_LIMIT) {
+      const oldest = evaluatorCache.keys().next().value
+      if (oldest !== undefined) evaluatorCache.delete(oldest)
+    }
+    evaluatorCache.set(expression, evaluator)
+  }
+  return evaluator
+}
+
 const Registry = {
   silent: false,
   compile(expression: string, scope: unknown = {}) {
     if (Registry.silent) {
       try {
-        // oxlint-disable-next-line typescript/no-implied-eval -- 表达式编译器需要动态求值
-        return new Function('$root', `with($root) { return (${expression}); }`)(scope)
+        return createEvaluator(expression)(scope)
       } catch {
         return undefined
       }
     } else {
-      // oxlint-disable-next-line typescript/no-implied-eval -- 表达式编译器需要动态求值
-      return new Function('$root', `with($root) { return (${expression}); }`)(scope)
+      return createEvaluator(expression)(scope)
     }
   },
 }
@@ -71,7 +90,14 @@ export function compile<Source = unknown, Scope = unknown>(source: Source, scope
     if (isStr(source)) {
       return shallowCompile(source, scope)
     } else if (isArr(source)) {
-      return source.map(value => compile(value))
+      if (seenObjects.includes(source)) {
+        return source
+      }
+      const addIndex = seenObjects.length
+      seenObjects.push(source)
+      const results = source.map(value => compile(value))
+      seenObjects.splice(addIndex, 1)
+      return results
     } else if (isPlainObj(source)) {
       if (isNoNeedCompileObject(source)) return source
       if (seenObjects.includes(source)) {

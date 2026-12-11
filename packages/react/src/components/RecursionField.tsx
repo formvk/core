@@ -119,6 +119,7 @@ export function RecursionField(props: IRecursionFieldProps) {
   }
 
   if (fieldSchema.type === 'array') {
+    if (props.onlyRenderProperties) return withSchema(resolveEmptySlot(generateSlots(false)))
     return withSchema(<ReactiveField fieldType="ArrayField" fieldProps={commonFieldProps} />)
   }
 

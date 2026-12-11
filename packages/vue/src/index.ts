@@ -1,4 +1,5 @@
 export * from '@formvk/core'
+export * from '@formvk/reactive'
 export * from '@formvk/schema'
 export * from './components'
 export * from './hocs'
