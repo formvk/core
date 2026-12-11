@@ -4,6 +4,10 @@ import { instOf } from './instanceof'
 const isArray = isArr
 const keyList = Object.keys
 
+/** React 元素判定：React 19 生产构建的元素同样带 $$typeof */
+const isReactElement = (value: unknown) =>
+  Boolean(value) && typeof value === 'object' && '$$typeof' in (value as object)
+
 /* eslint-disable */
 function equal(a: any, b: any) {
   // fast-deep-equal index.js 2.0.1
@@ -88,21 +92,17 @@ function equal(a: any, b: any) {
     }
     // end fast-deep-equal
 
-    // Custom handling for React
+    // React 元素：React 18 的 _owner 含循环引用且与元素本身语义无关，比较时跳过；
+    // React 19 已移除 _owner，$$typeof 仍是元素判定依据
     for (i = length; i-- !== 0;) {
       key = keys[i]
 
-      if (key === '_owner' && a.$$typeof) {
-        // React-specific: avoid traversing React elements' _owner.
-        //  _owner contains circular references
-        // and is not needed when comparing the actual elements (and not their owners)
-        // .$$typeof and ._store on just reasonable markers of a react element
+      if (key === '_owner' && isReactElement(a)) {
         continue
-      } else {
-        // all other properties should be traversed as usual
-        if (!equal(a[key], b[key])) {
-          return false
-        }
+      }
+      // all other properties should be traversed as usual
+      if (!equal(a[key], b[key])) {
+        return false
       }
     }
 

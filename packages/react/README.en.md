@@ -51,7 +51,7 @@ export default function App() {
 - **Hooks** — `useForm`, `useField`, `useFieldSchema`, `useAttach`, `useFormEffects`, `useParentForm`.
 - **Helpers** — `createForm`, `connect`, `mapProps`, `mapReadPretty`.
 - **Schema** — re-exports `@formvk/schema` (`createFragment`, `createSchema`, `ISchema`, expression types, ...).
-- **Reactivity** — re-exports `@formvk/reactive-react` (`observer`, `Observer`, `useObserver`, `useForceUpdate`).
+- **Reactivity** — re-exports `@formvk/reactive-react` (`observer`, `Observer`, `useObserver`).
 
 Components that read observable state directly should be wrapped with `observer`, re-exported here from `@formvk/reactive-react`. `FormConsumer` exposes form state through a render prop.
 

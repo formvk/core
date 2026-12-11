@@ -51,7 +51,7 @@ export default function App() {
 - **Hooks** — `useForm`、`useField`、`useFieldSchema`、`useAttach`、`useFormEffects`、`useParentForm`。
 - **辅助函数** — `createForm`、`connect`、`mapProps`、`mapReadPretty`。
 - **Schema** — 重新导出 `@formvk/schema`（`createFragment`、`createSchema`、`ISchema`、表达式类型等）。
-- **响应式** — 重新导出 `@formvk/reactive-react`（`observer`、`Observer`、`useObserver`、`useForceUpdate`）。
+- **响应式** — 重新导出 `@formvk/reactive-react`（`observer`、`Observer`、`useObserver`）。
 
 直接读取可观察状态的组件需要用 `observer` 包裹（本包已从 `@formvk/reactive-react` 重新导出）。`FormConsumer` 通过 render prop 暴露表单状态。
 

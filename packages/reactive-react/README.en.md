@@ -44,7 +44,6 @@ const Input = observer(MyInput, { forwardRef: true, displayName: 'Input' })
 - `observer(Component, options?)` — memoized wrapper that tracks observable reads and re-renders.
 - `Observer` — component with a render-prop `children`.
 - `useObserver(view, options?)` — run a render function inside the observer tracker.
-- `useForceUpdate()` — force a re-render.
 - Types — `IObserverOptions`, `IObserverProps`, `ReactFC`.
 
 ## Documentation

@@ -2,27 +2,9 @@ import { batch, reactive } from '@formvk/reactive'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 
-import { useForceUpdate } from '../hooks/useForceUpdate'
 import { useObserver } from '../hooks/useObserver'
 
 afterEach(cleanup)
-
-test('useForceUpdate 返回稳定的刷新函数并触发重渲染', () => {
-  const renderCount = vi.fn()
-  let updater: () => void = () => {}
-
-  function Component() {
-    renderCount()
-    updater = useForceUpdate()
-    return <div>强制刷新</div>
-  }
-
-  render(<Component />)
-  expect(renderCount).toHaveBeenCalledTimes(1)
-
-  act(() => updater())
-  expect(renderCount).toHaveBeenCalledTimes(2)
-})
 
 test('useObserver 读取的响应式数据变化时自动重渲染', () => {
   const state = reactive({ count: 0 })

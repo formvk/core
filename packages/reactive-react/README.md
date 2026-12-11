@@ -44,7 +44,6 @@ const Input = observer(MyInput, { forwardRef: true, displayName: 'Input' })
 - `observer(Component, options?)` — 带缓存的包装器，追踪可观察读取并触发重渲染。
 - `Observer` — 以 render prop 作为 `children` 的组件。
 - `useObserver(view, options?)` — 在 observer 的追踪上下文中执行渲染函数。
-- `useForceUpdate()` — 强制重新渲染。
 - 类型 — `IObserverOptions`、`IObserverProps`、`ReactFC`。
 
 ## 文档
