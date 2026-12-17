@@ -12,6 +12,7 @@ function getComponentName(component: ReactComponent): string | undefined {
   return component.displayName ?? component.name
 }
 
+/*#__NO_SIDE_EFFECTS__*/
 export function mapProps<T extends ReactComponent = ReactComponent>(...args: IStateMapper[]) {
   function transform(input: Record<string, unknown>, field: GeneralField) {
     return args.reduce((props, mapper) => {
@@ -49,6 +50,7 @@ export function mapProps<T extends ReactComponent = ReactComponent>(...args: ISt
   }
 }
 
+/*#__NO_SIDE_EFFECTS__*/
 export function mapReadPretty(component: ReactComponent, readPrettyProps?: Record<string, unknown>) {
   return function <T extends ReactComponent>(target: T): T {
     const Read: ReactComponent = observer(props => {
@@ -63,6 +65,7 @@ export function mapReadPretty(component: ReactComponent, readPrettyProps?: Recor
   }
 }
 
+/*#__NO_SIDE_EFFECTS__*/
 export function connect<T extends ReactComponent>(target: T, ...args: IComponentMapper[]): T {
   const Component = args.reduce<ReactComponent>((current, mapper) => mapper(current), target)
   const Connected: ReactComponent = props => createElement(Component, props)

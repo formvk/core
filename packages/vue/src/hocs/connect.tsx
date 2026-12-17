@@ -6,6 +6,7 @@ import { defineComponent, h, markRaw } from 'vue'
 import { useField } from '../hooks/useField'
 import type { IComponentMapper, IStateMapper, VueComponent } from '../types'
 
+/*#__NO_SIDE_EFFECTS__*/
 export function mapProps<T extends VueComponent = VueComponent>(...args: IStateMapper[]) {
   function transform(input: Record<string, unknown>, field: GeneralField) {
     return args.reduce((props, mapper) => {
@@ -72,6 +73,7 @@ export function mapReadPretty(component: VueComponent, readPrettyProps?: Record<
  * - 表单内优先使用内核注入的 `modelValue`，未提供时回退到调用方的同名 prop；
  * - 值变更时同时派发 `update:<prop>` 与 `update:modelValue`，脱离表单时仍可按原协议使用。
  */
+/*#__NO_SIDE_EFFECTS__*/
 export function mapModelValue(prop = 'value') {
   const updateProp = `onUpdate:${prop}`
   return function <T extends VueComponent>(target: T): T {
@@ -100,6 +102,7 @@ export function mapModelValue(prop = 'value') {
   }
 }
 
+/*#__NO_SIDE_EFFECTS__*/
 export function connect<T extends VueComponent>(target: T, ...args: IComponentMapper[]): T {
   const Component = args.reduce((current: VueComponent, mapper) => mapper(current), target as VueComponent)
   return markRaw(

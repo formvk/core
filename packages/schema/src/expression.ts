@@ -272,6 +272,7 @@ function getExpressionFn(expression: string, key: string): (...args: unknown[]) 
   })
 }
 
+/*#__NO_SIDE_EFFECTS__*/
 export function createExpressionFn<T>(expression: string): Expression<T>['fn'] {
   const fn = {} as Expression<T>['fn']
 
@@ -347,6 +348,7 @@ function createExpressionStr(expression: string, isExp = false) {
  * objExp.fn.b('$self', '$event') // {{function __b($event) {} return obj.b($self, $event)}}
  * objExp.fn.b('$self', '$args') // {{function __b(...$args) {} return obj.b($self, ...$args)}}
  */
+/*#__NO_SIDE_EFFECTS__*/
 export function createExpression<T extends object>(expression: string): Expression<T> {
   const obj: Record<string, unknown> = {}
 

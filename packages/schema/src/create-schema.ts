@@ -37,6 +37,7 @@ export function createSchema<
 ): ISchema & {
   _$types$_: [IValues]
 }
+/*#__NO_SIDE_EFFECTS__*/
 export function createSchema(
   properties: Record<string, SchemaCreatorLike | ISchema | null | undefined>,
   patches?: SchemaPatchInput | SchemaPatchInput[]

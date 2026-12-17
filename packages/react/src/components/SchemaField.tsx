@@ -160,6 +160,7 @@ SchemaField.displayName = 'SchemaField'
  * - fragment 包含 Field / Object / Array / Void / transform 与按组件名生成的动态构造器
  * 组件 props、字段值与 scope 类型全部自动推断，无需手写类型参数。
  */
+/*#__NO_SIDE_EFFECTS__*/
 export function createSchemaOptions<
   F extends SchemaReactComponents = SchemaReactComponents,
   V extends SchemaReactComponents = {},

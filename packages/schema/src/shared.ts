@@ -236,6 +236,7 @@ export function isNoNeedCompileObject(source: unknown) {
   return false
 }
 
+/*#__NO_SIDE_EFFECTS__*/
 export function createDataSource(source: unknown[]) {
   return toArr(source).map(item => {
     if (typeof item === 'object') {

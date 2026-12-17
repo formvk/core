@@ -16,6 +16,7 @@ type ObserverComponent<P, Options extends IObserverOptions> = MemoExoticComponen
   >
 >
 
+/*#__NO_SIDE_EFFECTS__*/
 export function observer<P, Options extends IObserverOptions = IObserverOptions>(
   component: ReactFC<P>,
   options?: Options

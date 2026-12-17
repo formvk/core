@@ -31,6 +31,7 @@ import {
 } from './checkers'
 import { createEffectContext, createEffectHook, useEffectForm } from './effective'
 
+/*#__NO_SIDE_EFFECTS__*/
 function createForm<T extends object = any>(options?: IFormProps<T>) {
   return new Form(options)
 }

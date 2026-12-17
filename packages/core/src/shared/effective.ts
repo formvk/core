@@ -7,6 +7,7 @@ import type { AnyFunction } from '../types'
 import { isForm } from './checkers'
 import { GlobalState } from './constants'
 
+/*#__NO_SIDE_EFFECTS__*/
 export function createEffectHook<Payload, Context, HookResult extends AnyFunction>(
   type: string,
   callback?: (payload: Payload, context: Context, ...ctxs: unknown[]) => HookResult
@@ -26,6 +27,7 @@ export function createEffectHook<Payload, Context, HookResult extends AnyFunctio
   }
 }
 
+/*#__NO_SIDE_EFFECTS__*/
 export function createEffectContext<T = any>(defaultValue?: T) {
   let index: number
   return {

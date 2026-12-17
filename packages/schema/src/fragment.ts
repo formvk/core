@@ -95,6 +95,7 @@ function createDefaultDecoratorPatch(decorator: unknown) {
  * 底层 schema 构造器。
  * 默认不内置任何 patch，组件类型由 F / V / A 三个独立组件 map 注入，props 从组件类型中自动提取。
  */
+/*#__NO_SIDE_EFFECTS__*/
 export function createFragment<
   F extends FragmentComponentMap = {},
   V extends FragmentComponentMap = {},

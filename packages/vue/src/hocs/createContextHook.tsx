@@ -63,6 +63,7 @@ function mergeState<State>(parent: State | undefined, value: State | undefined):
  * @param name Provider 显示名与错误信息中使用的名称
  * @param deep 为 true 时 Provider 与外层同上下文的值惰性合并（内层同名键优先），否则整体替换
  */
+/*#__NO_SIDE_EFFECTS__*/
 export function createContextHook<State>(
   name: string,
   deep?: boolean
