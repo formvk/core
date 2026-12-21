@@ -13,9 +13,10 @@ schema 与工厂放模块级，form 在组件内创建：
 import { createSchema, createSchemaOptions } from '@formvk/vue'
 
 import { Input } from './components/Input'
+import { Select } from './components/Select'
 
 export const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components: { Input },
+  components: { Input, Select },
 })
 
 export const schema = createSchema({
@@ -44,6 +45,63 @@ const form = createForm({ values: { name: '' } })
 ```
 
 - `OptionsProvider` 在应用最外层注入一次即可，页面内多个表单、弹窗里的 `SchemaField` 共享同一份默认组件，不要重复包裹。
+
+## scope 与数据源
+
+schema 保持模块级；页面状态、远程选项等动态数据放到响应式 scope，用 `ExpressionScope` 注入，schema 里通过 `{{ $xxx }}` 或 reaction 的 `scope.$xxx` 读取，状态变化时字段自动更新，不需要重建 schema：
+
+```ts
+// schema.ts —— 沿用上文 createSchemaOptions 返回的 f
+export const schema = createSchema({
+  role: f.Select({
+    title: '{{ $roleLabel }}',
+    enum: '{{ $roleOptions }}',
+  }),
+  name: f.Input({
+    title: 'Name',
+    componentProps: { placeholder: '{{ $namePlaceholder }}' },
+    reactions: (field, scope) => {
+      field.required = scope.$roleRequired
+    },
+  }),
+})
+```
+
+```vue
+<!-- App.vue -->
+<script setup lang="ts">
+import { createForm, ExpressionScope, FormProvider, SchemaField } from '@formvk/vue'
+import { reactive } from 'vue'
+
+import { OptionsProvider, schema } from './schema'
+
+const form = createForm({ values: { role: 'admin', name: '' } })
+const scope = reactive({
+  $roleLabel: '角色',
+  $roleOptions: [
+    { label: '管理员', value: 'admin' },
+    { label: '访客', value: 'guest' },
+  ],
+  $namePlaceholder: '请输入姓名',
+  $roleRequired: true,
+})
+</script>
+
+<template>
+  <OptionsProvider>
+    <FormProvider :form="form">
+      <ExpressionScope :value="scope">
+        <SchemaField :schema="schema" />
+      </ExpressionScope>
+    </FormProvider>
+  </OptionsProvider>
+</template>
+```
+
+- `ExpressionScope` 必须放在 `FormProvider` 内部：`FormProvider` 会重置内层表达式作用域，外层 `ExpressionScope` 不会生效。
+- 选项统一写在 `enum`（支持 `{ label, value }`），运行时落到 `field.dataSource`；控件读 `field.dataSource`，或由桥接层 `mapProps({ dataSource: 'options' })` 映射成 `options`，不要在 schema 里写 `componentProps.options`。
+- 接口返回选项后直接更新 `scope.$roleOptions`，`field.dataSource` 会自动更新。
+- 静态的工具函数、常量也可以放在 `createSchemaOptions({ components, scope })` 里；组件内随状态变化的数据用 `ExpressionScope` + `reactive`。
 
 ## 自定义字段控件
 
@@ -109,6 +167,7 @@ useFormEffects(() => {
 ## Vue 注意事项
 
 - 组件必须由 `SchemaField` / `RecursionField` 引用，`useField()` 才有值。
+- 自定义组件需要读取 scope 时用 `useExpressionScope()`，返回 `ComputedRef`。
 - 在 `<script setup>` 里创建 form 会随组件实例创建，路由切走再回来不会残留旧值。
 - 数组项使用 `RecursionField` + `schema.items`，不要手动创建字段。
 - 具名插槽以 slot 函数 map 传入，装饰器只接收默认插槽。

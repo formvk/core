@@ -13,9 +13,10 @@ schema 与工厂放模块级，form 在组件内惰性创建：
 import { createSchema, createSchemaOptions } from '@formvk/react'
 
 import { Input } from './components/Input'
+import { Select } from './components/Select'
 
 export const { OptionsProvider, fragment: f } = createSchemaOptions({
-  components: { Input },
+  components: { Input, Select },
 })
 
 export const schema = createSchema({
@@ -47,6 +48,66 @@ export function App() {
 
 - 不要在渲染期直接 `createForm`，每次渲染都会重建字段图。
 - schema / `createSchemaOptions` 结果引用保持稳定；`hotReload` 只在开发环境开启。
+
+## scope 与数据源
+
+schema 保持模块级；页面状态、远程选项等动态数据放到响应式 scope，用 `ExpressionScope` 注入，schema 里通过 `{{ $xxx }}` 或 reaction 的 `scope.$xxx` 读取，状态变化时字段自动更新，不需要重建 schema：
+
+```ts
+// schema.ts —— 沿用上文 createSchemaOptions 返回的 f
+export const schema = createSchema({
+  role: f.Select({
+    title: '{{ $roleLabel }}',
+    enum: '{{ $roleOptions }}',
+  }),
+  name: f.Input({
+    title: 'Name',
+    componentProps: { placeholder: '{{ $namePlaceholder }}' },
+    reactions: (field, scope) => {
+      field.required = scope.$roleRequired
+    },
+  }),
+})
+```
+
+```tsx
+// App.tsx
+import { createForm, ExpressionScope, FormProvider, SchemaField, reactive } from '@formvk/react'
+import { useState } from 'react'
+
+import { OptionsProvider, schema } from './schema'
+
+export function App() {
+  const [form] = useState(() => createForm({ values: { role: 'admin', name: '' } }))
+  const [scope] = useState(() =>
+    reactive({
+      $roleLabel: 'Role',
+      $roleOptions: [
+        { label: 'Admin', value: 'admin' },
+        { label: 'Guest', value: 'guest' },
+      ],
+      $namePlaceholder: 'Enter your name',
+      $roleRequired: true,
+    })
+  )
+
+  return (
+    <OptionsProvider>
+      <FormProvider form={form}>
+        <ExpressionScope value={scope}>
+          <SchemaField schema={schema} />
+        </ExpressionScope>
+      </FormProvider>
+    </OptionsProvider>
+  )
+}
+```
+
+- `ExpressionScope` 必须放在 `FormProvider` 内部：`FormProvider` 会重置内层表达式作用域，外层 `ExpressionScope` 不会生效。
+- `reactive` 从 `@formvk/react`（或 `@formvk/reactive`）导入，并用 `useState` 固定为实例级引用；不要每次渲染新建 scope 对象。
+- 选项统一写在 `enum`（支持 `{ label, value }`），运行时落到 `field.dataSource`；控件读 `field.dataSource`，或由桥接层 `mapProps({ dataSource: 'options' })` 映射成 `options`，不要在 schema 里写 `componentProps.options`。
+- 接口返回选项后更新 `scope.$roleOptions`，`field.dataSource` 会自动更新。
+- 静态的工具函数、常量也可以放在 `createSchemaOptions({ components, scope })` 里。
 
 ## 自定义字段控件
 
@@ -126,6 +187,7 @@ export const Footer = observer(function Footer() {
 ## React 注意事项
 
 - 组件必须由 `SchemaField` / `RecursionField` 引用，`useField()` 才有值。
+- 自定义组件需要读取 scope 时用 `useExpressionScope()`；读取其中响应式值的组件同样要包 `observer`。
 - 具名插槽会变成同名 props，不是 `slots` map；不要把整个 props 展开到原生元素。
 - 测试里 `fireEvent.change` 必须带 `{ target: { value } }`，否则 React 合成事件不触发。
 - 异步更新用 `await act(async () => ...)` 包住。

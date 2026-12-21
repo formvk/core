@@ -41,6 +41,21 @@ pnpm add @formvk/vue vue
 pnpm add @formvk/core @formvk/schema @formvk/validator
 ```
 
+## Use with AI agents
+
+The repository ships two [Agent Skills](https://github.com/formvk/core/tree/main/skills). Install them with the [skills CLI](https://skills.sh):
+
+```bash
+# install all skills
+npx skills add formvk/core
+
+# install only the form development skill
+npx skills add formvk/core --skill formvk-form-dev
+```
+
+- `formvk-form-dev`: build forms, validation, reactions, array fields and custom controls in Vue 3 / React.
+- `formvk-component-bridge`: adapt a UI library into formvk fields, decorators and array components.
+
 ## Quick start
 
 ### React

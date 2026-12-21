@@ -41,6 +41,21 @@ pnpm add @formvk/vue vue
 pnpm add @formvk/core @formvk/schema @formvk/validator
 ```
 
+## 与 AI Agent 配合使用
+
+仓库内置两个 [Agent Skills](https://github.com/formvk/core/tree/main/skills)，通过 [skills CLI](https://skills.sh) 安装：
+
+```bash
+# 安装全部 skill
+npx skills add formvk/core
+
+# 只安装表单开发 skill
+npx skills add formvk/core --skill formvk-form-dev
+```
+
+- `formvk-form-dev`：在 Vue 3 / React 中构建表单、校验、联动、数组字段与自定义控件。
+- `formvk-component-bridge`：把 UI 组件库适配成 formvk 字段、装饰器与数组组件。
+
 ## 快速开始
 
 ### React

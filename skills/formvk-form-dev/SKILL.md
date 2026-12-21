@@ -1,6 +1,6 @@
 ---
 name: formvk-form-dev
-description: Build forms with formvk in Vue or React apps. Use when creating schemas, validation, reactions, array fields, or custom field controls. Do not use for developing the formvk library itself.
+description: Build forms with formvk in Vue or React apps. Use when creating schemas, validation, reactions, array fields, or custom field controls. Prefer module-level schemas, pass dynamic data through scope, and use enum/field.dataSource for options. Do not use for developing the formvk library itself.
 ---
 
 # Formvk 表单开发
@@ -34,6 +34,43 @@ description: Build forms with formvk in Vue or React apps. Use when creating sch
 - form 是有状态模型：React 用 `useState(() => createForm(...))` 惰性创建；Vue 在 `<script setup>` 中创建。
 - `FormProvider` 提供 form，`SchemaField` 消费 schema，字段组件通过 `useField()` 读取当前字段。
 - `OptionsProvider` 在应用最外层注入一次就够了，树下所有 `SchemaField` 共享同一份组件映射与 `scope`，不要在每个渲染点重复包裹。
+
+## 最优路线
+
+按下面的优先级选实现方式：能静态就不动态，能走 `scope` 就不要重建 schema。
+
+1. **schema 放模块级，只构建一次。** `createSchemaOptions` 与 `createSchema` 写在独立模块或文件顶部的模块作用域，组件里只创建 form、提供 scope。
+   - 不要在 React 渲染函数 / `useMemo` 里按组件状态重建 schema，也不要在 Vue `<script setup>` 里按实例重新拼装。
+   - 多个页面、弹窗复用同一份 schema；不同实例通过各自的 form 与 scope 区分。
+2. **schema 与组件/页面的数据交互走 `scope`，不要动态拼装 schema。** label、placeholder、权限、远程选项等运行时数据通过 `scope` 注入，在 schema 里用表达式 `{{ $xxx }}` 或 reaction 的第二个参数 `scope.$xxx` 读取。scope 变化会自动重算，schema 引用保持稳定。
+   - 静态工具 / 常量：`createSchemaOptions({ components, scope })` 或 `SchemaField` 的 `scope` prop。
+   - 组件内会变化的响应式数据：用 `ExpressionScope` 包裹并传入响应式对象（Vue 用 `reactive`，React 用 `@formvk/reactive` 的 `reactive`），写法见 [Vue 速查](references/vue.md#scope-与数据源) 与 [React 速查](references/react.md#scope-与数据源)。
+3. **选项数据用 `enum`，运行时读 `field.dataSource`。** schema 里写 `enum: [...]`（支持 `{ label, value }`），不要写 `componentProps: { options: [...] }`。运行时统一落在 `field.dataSource`，控件直接读 `field.dataSource`，或由桥接层 `mapProps({ dataSource: 'options' })` 映射。选项来自接口时写成 `enum: '{{ $options }}'`，由 scope 注入，数据更新后 `field.dataSource` 自动更新。
+4. **字段状态用 schema 顶层键，不要复制进 `componentProps`。** `title`、`description`、`required`、`disabled` / `readOnly` / `readPretty`、`visible`、`default` 写在字段 schema 上，由字段模型统一管理，组件通过 `useField()` 读取。
+
+```ts
+// schema.ts —— 模块级，只构建一次；f 来自 createSchemaOptions，Select 已在组件 map 注册
+export const schema = createSchema({
+  plan: f.Select({
+    title: '{{ $planLabel }}',
+    enum: '{{ $planOptions }}',
+  }),
+  seats: f.Input<number>({
+    title: 'Seats',
+    componentProps: { placeholder: '{{ $seatPlaceholder }}' },
+    reactions: (field, scope) => {
+      field.required = field.record.plan === 'pro' && scope.$enforceSeats
+    },
+  }),
+})
+```
+
+```ts
+// ❌ 在组件里按状态重建 schema
+const schema = computed(() => createSchema({ plan: f.Select({ componentProps: { options: planOptions.value } }) }))
+// ❌ 把选项塞进 componentProps，而不是 enum / field.dataSource
+f.Select({ componentProps: { options: planOptions } })
+```
 
 ## 组件 map 与 `f.Input`
 
@@ -88,7 +125,7 @@ const schema = createSchema({
 - `f.Field()` 默认 `type: 'string'`；`f.Object(properties)`、`f.Array(items)`、`f.Void(properties, schema?)` 分别对应 object / array / void 节点。
 - 数组项 creator 作为 `f.Array` 的第一个参数；注册数组组件后用 `f.ArrayItems(items, schema?)`。
 - `component` 与 `decorator` 填组件 map 的键名，也可直接填组件引用。
-- 下拉数据源用 `enum: [...]`，运行时落到 `field.dataSource`；Select 控件一般叫 `options`，这层差异由桥接包的 `mapProps({ dataSource: 'options' })` 吸收，写 schema 时不用改键名。
+- 下拉数据源优先用 `enum: [...]`（支持 `{ label, value }`），运行时落到 `field.dataSource`，不要写 `componentProps.options`；Select 控件一般叫 `options`，这层差异由桥接包的 `mapProps({ dataSource: 'options' })` 吸收，写 schema 时不用改键名。
 - `defaultDecorator` 只给「有 title 且未声明 decorator 的 string 字段」补装饰器；void / object / array 必须显式声明。
 
 ## 校验
@@ -215,6 +252,10 @@ const schema = createSchema({
 
 ## 常见坑
 
+- 把 `createSchema` / `createSchemaOptions` 写进组件渲染或 `computed`，状态一变就重建 schema，导致字段反复重建、scope 也无法生效。
+- 用 `componentProps.options` 维护下拉选项，而不是 `enum` / `field.dataSource`，选项与字段模型脱节，桥接层的 `dataSource` 映射也用不上。
+- 把 `title`、`required`、`disabled` 等字段状态再复制进 `componentProps`，同一状态出现两份来源。
+- 动态 scope 不要每次渲染新建普通对象：用 `reactive` 对象并保持引用稳定（Vue 在 `<script setup>` 中创建，React 用 `useState(() => reactive(...))`）。
 - 没声明组件 map 就没有 `f.Input`，`componentProps` 也没有类型。
 - `f.Input` 默认 `string`，数字字段忘记写 `f.Input<number>` 会得到错误的值类型。
 - `f.ArrayItems` 必须先注册 `arrayComponents`，且第一个参数是数组项 creator。
