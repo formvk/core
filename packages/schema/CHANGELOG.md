@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.20](https://github.com/formvk/core/compare/v1.2.0-beta.19...v1.2.0-beta.20) (2026-12-21)
+
+### Performance Improvements
+
+- 添加纯函数标记以优化编译效果 ([1185b6d](https://github.com/formvk/core/commit/1185b6d10dd7737021ca7d997c56ad2e3b8628a3))
+
 # [1.2.0-beta.19](https://github.com/formvk/core/compare/v1.2.0-beta.18...v1.2.0-beta.19) (2026-12-11)
 
 ### Bug Fixes

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.2.0-beta.20](https://github.com/formvk/core/compare/v1.2.0-beta.19...v1.2.0-beta.20) (2026-12-21)
+
+### Features
+
+- 实现 scope 懒合并，保留原型链与响应式更新 ([860143e](https://github.com/formvk/core/commit/860143e4660e82bd40c7c9c6c8b81ba07e12ecb1))
+
 # [1.2.0-beta.19](https://github.com/formvk/core/compare/v1.2.0-beta.18...v1.2.0-beta.19) (2026-12-11)
 
 ### Features
