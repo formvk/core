@@ -1,7 +1,7 @@
 import type { Form } from '@formvk/core'
 import { createFragment, Schema } from '@formvk/schema'
 import type { AnyComponent, ISchema, SchemaKey } from '@formvk/schema'
-import { FormPath, isValid } from '@formvk/shared'
+import { FormPath, isValid, lazyMerge } from '@formvk/shared'
 import { useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -111,7 +111,7 @@ export function SchemaField(props: ISchemaFieldProps) {
   const options = useMemo<ISchemaFieldRuntimeOptions>(
     () => ({
       components: { ...providedOptions?.components, ...props.components },
-      scope: { ...providedOptions?.scope, ...props.scope },
+      scope: lazyMerge(providedOptions?.scope ?? {}, props.scope ?? {}),
     }),
     [providedOptions, props.components, props.scope]
   )

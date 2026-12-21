@@ -2,7 +2,7 @@
 import type { Form } from '@formvk/core'
 import { createFragment, Schema } from '@formvk/schema'
 import type { AnyComponent, ISchema, SchemaKey } from '@formvk/schema'
-import { FormPath, isValid } from '@formvk/shared'
+import { FormPath, isValid, lazyMerge } from '@formvk/shared'
 import type { FormPathPattern } from '@formvk/shared'
 import { computed, defineComponent, watch } from 'vue'
 import type { PropType } from 'vue'
@@ -161,7 +161,7 @@ function renderSchemaField(props: ISchemaFieldProps) {
 
   const optionsRef = computed(() => ({
     components: { ...providedOptions.value?.components, ...props.components },
-    scope: { ...providedOptions.value?.scope, ...props.scope },
+    scope: lazyMerge(providedOptions.value?.scope ?? {}, props.scope ?? {}),
   }))
 
   const scopeRef = computed(() => optionsRef.value.scope)

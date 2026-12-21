@@ -173,6 +173,17 @@ describe('TableModel', () => {
     expect(columns[0].title).toBe('formvk')
     expect(columns[1].title).toBe(0)
   })
+
+  test('compile 懒合并 scope，保留原型链与 getter', () => {
+    const model = new TableModel<{ id: number }, { keyword: string }>({
+      auto: false,
+      state: { keyword: 'formvk' },
+      search: async () => [],
+    })
+    const scope = Object.create({ $suffix: '!' }) as object
+    const columns = model.compile([{ title: '{{$state.keyword + $suffix}}', dataIndex: 'id' }], scope)
+    expect(columns[0].title).toBe('formvk!')
+  })
 })
 
 describe('TableModel incremental 模式', () => {

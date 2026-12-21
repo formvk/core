@@ -4,7 +4,7 @@ import { createForm } from '@formvk/core'
 import { markRaw, observable, shallowRef } from '@formvk/reactive'
 import type { Stringify } from '@formvk/schema'
 import { Schema } from '@formvk/schema'
-import { clone } from '@formvk/shared'
+import { clone, lazyMerge } from '@formvk/shared'
 
 import type { IPagination, ITableResult } from '../types'
 import type { PopupOptions } from './popup'
@@ -258,10 +258,12 @@ export class TableModel<
   }
 
   compile<T>(columns: Stringify<T>[], scope: object = {}): T[] {
-    return Schema.compile(columns, {
-      ...scope,
-      $table: this,
-      $state: this.state,
-    })
+    return Schema.compile(
+      columns,
+      lazyMerge(scope, {
+        $table: this,
+        $state: this.state,
+      })
+    )
   }
 }

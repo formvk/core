@@ -76,6 +76,34 @@ describe('ExpressionScope', () => {
     expect(wrapper.find('[data-testid="target"]').attributes('placeholder')).toBe('v2')
   })
 
+  test('SchemaField scope 懒合并：响应式 scope 属性变化会更新表达式', async () => {
+    const form = createForm()
+    const scope = reactive({ $label: 'v1' })
+    const wrapper = mountWithForm(form, () => (
+      <SchemaField
+        components={{ Input }}
+        scope={scope}
+        schema={{
+          type: 'object',
+          properties: {
+            target: {
+              type: 'string',
+              component: 'Input',
+              componentProps: { placeholder: '{{$label}}' },
+            },
+          },
+        }}
+      />
+    ))
+
+    expect(wrapper.find('[data-testid="target"]').attributes('placeholder')).toBe('v1')
+
+    scope.$label = 'v2'
+    await nextTick()
+
+    expect(wrapper.find('[data-testid="target"]').attributes('placeholder')).toBe('v2')
+  })
+
   test('useExpressionScope 读取当前作用域', () => {
     const ScopeReader = defineComponent({
       setup() {
