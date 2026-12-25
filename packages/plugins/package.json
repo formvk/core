@@ -57,9 +57,9 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.14",
-    "@babel/types": "^7.29.14",
-    "magic-string": "^1.4.5",
+    "@babel/parser": "^7.29.21",
+    "@babel/types": "^7.29.20",
+    "magic-string": "^1.5.3",
     "unplugin": "^3.8.0"
   }
 }

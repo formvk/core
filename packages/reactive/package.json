@@ -33,6 +33,6 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@vue/reactivity": "^3.5.0"
+    "@vue/reactivity": "^3.5.48"
   }
 }

@@ -40,7 +40,7 @@
     "@formvk/shared": "workspace:~"
   },
   "devDependencies": {
-    "vue": "^3.5.0"
+    "vue": "^3.5.48"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
