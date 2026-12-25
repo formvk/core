@@ -355,6 +355,7 @@ export default defineConfig({
             { text: '绑定概览', link: '/react/' },
             { text: 'Hooks 与组件辅助', link: '/react/hooks' },
             { text: '自定义组件', link: '/react/custom-components' },
+            { text: 'React Compiler 兼容', link: '/react/react-compiler' },
           ],
         },
         {
@@ -439,6 +440,7 @@ export default defineConfig({
             { text: 'Bindings Overview', link: '/en/react/' },
             { text: 'Hooks & Component Helpers', link: '/en/react/hooks' },
             { text: 'Custom Components', link: '/en/react/custom-components' },
+            { text: 'React Compiler Compatibility', link: '/en/react/react-compiler' },
           ],
         },
         {

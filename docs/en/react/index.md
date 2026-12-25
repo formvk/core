@@ -42,6 +42,8 @@ React does not track reactive reads automatically. A component that renders form
 
 Built-in components (`SchemaField`, `RecursionField`, `ReactiveField`, `FormConsumer`) are already wrapped, and components produced by `connect` / `mapProps` / `mapReadPretty` are wrapped automatically.
 
+When your app enables React Compiler, `observer` components need to opt out of compilation — see [React Compiler Compatibility](/en/react/react-compiler).
+
 ## `createForm`
 
 ```ts

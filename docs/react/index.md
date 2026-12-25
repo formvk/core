@@ -42,6 +42,8 @@ React 不会自动追踪响应式读取。在内置组件之外渲染表单或�
 
 内置组件（`SchemaField`、`RecursionField`、`ReactiveField`、`FormConsumer`）已经包裹好，`connect` / `mapProps` / `mapReadPretty` 产出的组件也会自动包裹。
 
+应用开启 React Compiler 时，`observer` 组件需要跳过编译，详见 [React Compiler 兼容](/react/react-compiler)。
+
 ## `createForm`
 
 ```ts
