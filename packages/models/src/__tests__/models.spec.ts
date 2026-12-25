@@ -156,7 +156,11 @@ describe('TableModel', () => {
     expect(model.pagination.current).toBe(1)
     expect(search).toHaveBeenCalledWith(
       expect.objectContaining({ keyword: 'formvk' }),
-      expect.objectContaining({ current: 1 })
+      expect.objectContaining({ current: 1 }),
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+        requestId: expect.any(Number),
+      })
     )
   })
 
@@ -356,5 +360,127 @@ describe('TableModel incremental 模式', () => {
 
     expect(loadingStates).toEqual([true])
     expect(model.loading).toBe(false)
+  })
+})
+
+describe('TableModel 接入 createFetch', () => {
+  test('search 第三个参数提供 signal，新搜索会 abort 旧请求', async () => {
+    const signals: AbortSignal[] = []
+    let resolveFirst!: (value: { id: number }[]) => void
+    let resolveSecond!: (value: { id: number }[]) => void
+    const search = vi
+      .fn()
+      .mockImplementationOnce((_values, _pagination, context) => {
+        signals.push(context.signal)
+        return new Promise<{ id: number }[]>(resolve => (resolveFirst = resolve))
+      })
+      .mockImplementationOnce((_values, _pagination, context) => {
+        signals.push(context.signal)
+        return new Promise<{ id: number }[]>(resolve => (resolveSecond = resolve))
+      })
+    const model = new TableModel<{ id: number }>({ auto: false, search })
+
+    const first = model.search()
+    await tick()
+    expect(signals).toHaveLength(1)
+    const firstSignal = signals[0]
+    const second = model.search()
+    await tick()
+    expect(signals).toHaveLength(2)
+    expect(firstSignal.aborted).toBe(true)
+    await expect(first).resolves.toBeUndefined()
+
+    // service 忽略 abort 并迟到 resolve，也不能覆盖新结果
+    resolveFirst([{ id: 1 }])
+    resolveSecond([{ id: 2 }])
+    await second
+    expect(model.records).toEqual([{ id: 2 }])
+    expect(model.loading).toBe(false)
+  })
+
+  test('loadMore 期间发起 onSearch 会切换 loading / loadingMore 并取消追加', async () => {
+    let resolveMore!: (value: { id: number }[]) => void
+    let resolveRefresh!: (value: { id: number }[]) => void
+    const search = vi
+      .fn()
+      .mockResolvedValueOnce([{ id: 1 }])
+      .mockImplementationOnce(() => new Promise(resolve => (resolveMore = resolve)))
+      .mockImplementationOnce(() => new Promise(resolve => (resolveRefresh = resolve)))
+    const model = new TableModel<{ id: number }>({
+      auto: false,
+      incremental: true,
+      pagination: { pageSize: 1 },
+      search,
+    })
+
+    await model.search()
+    const more = model.loadMore()
+    expect(model.loadingMore).toBe(true)
+    expect(model.loading).toBe(false)
+
+    const refresh = model.onSearch()
+    await tick()
+    expect(model.loading).toBe(true)
+    expect(model.loadingMore).toBe(false)
+
+    resolveMore([{ id: 2 }])
+    await expect(more).resolves.toBeUndefined()
+    expect(model.records).toEqual([{ id: 1 }])
+
+    resolveRefresh([{ id: 3 }])
+    await refresh
+    expect(model.records).toEqual([{ id: 3 }])
+    expect(model.loading).toBe(false)
+    expect(model.loadingMore).toBe(false)
+  })
+
+  test('searchOptions.fetch 支持 retry 与生命周期回调，且不污染搜索表单', async () => {
+    const search = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce([{ id: 1 }])
+    const onRetry = vi.fn()
+    const onSuccess = vi.fn()
+    const model = new TableModel<{ id: number }, Record<string, unknown>, { keyword?: string }>({
+      auto: false,
+      search,
+      searchOptions: {
+        values: { keyword: 'formvk' },
+        fetch: {
+          retry: { times: 1, delay: 0 },
+          onRetry,
+          onSuccess,
+        },
+      },
+    })
+    expect(model.form.values).toEqual({ keyword: 'formvk' })
+
+    await model.search()
+
+    expect(search).toHaveBeenCalledTimes(2)
+    expect(onRetry).toHaveBeenCalledTimes(1)
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(model.records).toEqual([{ id: 1 }])
+  })
+
+  test('onUnmount 取消进行中的搜索并复位 loading', async () => {
+    let contextSignal: AbortSignal | undefined
+    let resolveSearch!: (value: { id: number }[]) => void
+    const search = vi.fn((_values, _pagination, context) => {
+      contextSignal = context.signal
+      return new Promise<{ id: number }[]>(resolve => (resolveSearch = resolve))
+    })
+    const model = new TableModel<{ id: number }>({ auto: false, search })
+
+    const pending = model.search()
+    await tick()
+    expect(model.loading).toBe(true)
+    expect(contextSignal).toBeDefined()
+    model.onUnmount()
+
+    expect(contextSignal?.aborted).toBe(true)
+    await expect(pending).resolves.toBeUndefined()
+    expect(model.loading).toBe(false)
+    resolveSearch([])
   })
 })

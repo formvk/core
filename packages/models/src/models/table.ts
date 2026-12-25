@@ -1,14 +1,59 @@
 /* oxlint-disable typescript/no-explicit-any -- TableOptions/TableModel 的公开泛型默认值需保持 any：未指定记录、状态或表单值类型时允许任意对象结构，收窄为 Record<string, unknown> 会破坏现有调用方的属性访问 */
 import type { Form, IFormProps } from '@formvk/core'
 import { createForm } from '@formvk/core'
-import { markRaw, observable, shallowRef } from '@formvk/reactive'
+import { computed, markRaw, observable, shallowRef } from '@formvk/reactive'
 import type { Stringify } from '@formvk/schema'
 import { Schema } from '@formvk/schema'
 import { clone, lazyMerge } from '@formvk/shared'
 
 import type { IPagination, ITableResult } from '../types'
+import { isFetchError } from '../utils/fetch'
+import type { FetchInfo, FetchModel, FetchRetryOptions } from './fetch'
+import { createFetch } from './fetch'
 import type { PopupOptions } from './popup'
 import { PopupModel } from './popup'
+
+export interface TableSearchParams<ISearchValues extends object = any> {
+  values: ISearchValues
+  pagination: IPagination
+  append: boolean
+}
+
+export type TableSearchResult<IRecord extends object = any> = ITableResult<IRecord> | false | void | IRecord[]
+
+export interface TableSearchContext {
+  signal: AbortSignal
+  requestId: number
+}
+
+export interface TableSearchFetchOptions<IRecord extends object = any, ISearchValues extends object = any> {
+  timeout?: number
+  retry?: number | FetchRetryOptions
+  debounce?: number
+  dedupe?: boolean
+  key?: (params: TableSearchParams<ISearchValues>) => string
+  signal?: AbortSignal
+  onBefore?: (info: FetchInfo<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>) => void | Promise<void>
+  onSuccess?: (
+    data: TableSearchResult<IRecord>,
+    info: FetchInfo<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>
+  ) => void
+  onError?: (error: unknown, info: FetchInfo<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>) => void
+  onFinally?: (info: FetchInfo<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>) => void
+  onRetry?: (error: unknown, info: FetchInfo<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>) => void
+  onCancel?: (info: FetchInfo<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>) => void
+}
+
+export interface TableSearchOptions<
+  ISearchValues extends object = any,
+  IRecord extends object = any,
+> extends IFormProps<ISearchValues> {
+  /**
+   * 表格搜索请求配置：复用 createFetch 的超时、重试、防抖、dedupe 与生命周期回调。
+   * mode 固定为 latest，缓存与轮询由 TableModel 内部管理。
+   */
+  fetch?: TableSearchFetchOptions<IRecord, ISearchValues>
+}
 
 export interface TableOptions<
   IRecord extends object = any,
@@ -22,9 +67,14 @@ export interface TableOptions<
    * 搜索方法
    * @param values 搜索表单数据
    * @param pagination 分页数据
+   * @param context 请求上下文，可通过 signal 取消底层请求
    * @returns 表格数据
    */
-  search?: (values: ISearchValues, pagination: IPagination) => Promise<ITableResult<IRecord> | false | void | IRecord[]>
+  search?: (
+    values: ISearchValues,
+    pagination: IPagination,
+    context?: TableSearchContext
+  ) => Promise<TableSearchResult<IRecord>>
   /**
    * 编辑方法
    * @param values 编辑表单数据
@@ -50,7 +100,7 @@ export interface TableOptions<
   auto?: boolean
   addOptions?: PopupOptions<IAddValues>
   editOptions?: PopupOptions<IEditValues>
-  searchOptions?: IFormProps<ISearchValues>
+  searchOptions?: TableSearchOptions<ISearchValues, IRecord>
   pagination?: Partial<IPagination>
   /**
    * 递增模式：开启后可用 `loadMore()` 加载下一页并追加记录，适合移动端上拉加载更多；
@@ -89,11 +139,15 @@ export class TableModel<
 
   @shallowRef accessor records: IRecord[] = []
 
-  /** 首屏 / 下拉刷新加载中 */
-  @shallowRef accessor loading = false
+  /** 首屏 / 下拉刷新加载中，由内部搜索请求状态派生 */
+  @computed get loading(): boolean {
+    return this.searchFetch.loading && this.searchFetch.params?.append !== true
+  }
 
-  /** 上拉加载更多进行中 */
-  @shallowRef accessor loadingMore = false
+  /** 上拉加载更多进行中，由内部搜索请求状态派生 */
+  @computed get loadingMore(): boolean {
+    return this.searchFetch.loading && this.searchFetch.params?.append === true
+  }
 
   /** 是否还有下一页，仅在 incremental 模式下用于控制 loadMore */
   @shallowRef accessor hasMore = true
@@ -102,15 +156,33 @@ export class TableModel<
 
   private loadId = 0
 
+  private searchFetch: FetchModel<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>
+
   @shallowRef accessor addPopup: PopupModel<IAddValues>
 
   @shallowRef accessor editPopup: PopupModel<IEditValues>
 
   constructor(public options: TableOptions<IRecord, IState, ISearchValues, IEditValues, IAddValues>) {
-    this.form = createForm<ISearchValues>(options.searchOptions)
+    const { fetch: searchFetchOptions, ...searchFormOptions } = options.searchOptions ?? {}
+    this.form = createForm<ISearchValues>(searchFormOptions)
     this.addPopup = new PopupModel(values => this.onAdd(values), options.addOptions)
     this.editPopup = new PopupModel(values => this.onEdit(values), options.editOptions)
     this.state = options.state || ({} as IState)
+    this.searchFetch = createFetch<TableSearchResult<IRecord>, TableSearchParams<ISearchValues>>(
+      async ({ values, pagination }, context) =>
+        this.options.search?.(values, pagination, {
+          signal: context.signal,
+          requestId: context.requestId,
+        }),
+      {
+        ...searchFetchOptions,
+        auto: false,
+        mode: 'latest',
+        keepPreviousData: true,
+        cacheTime: 0,
+        staleTime: 0,
+      }
+    )
     this.setPagination(options.pagination)
   }
 
@@ -131,13 +203,8 @@ export class TableModel<
       current: this.pagination.current + 1,
     }
     const pagination = append ? nextPagination : this.pagination
-    if (append) {
-      this.loadingMore = true
-    } else {
-      this.loading = true
-    }
     try {
-      const result = await this.options.search?.(values, pagination)
+      const result = await this.searchFetch.execute({ values, pagination, append })
       // 已有更新的加载（如下拉刷新）发起时，丢弃过期结果
       if (loadId !== this.loadId || !result) {
         return result
@@ -162,12 +229,12 @@ export class TableModel<
       }
       this.loaded = true
       return result
-    } finally {
-      // 过期请求不能复位新请求的 loading 状态；最新请求结束时统一清理两个标记
-      if (loadId === this.loadId) {
-        this.loading = false
-        this.loadingMore = false
+    } catch (error) {
+      // 被更新请求取代的旧搜索静默返回 undefined，保持原有“过期结果丢弃”的调用习惯
+      if (isFetchError(error, 'CANCELED')) {
+        return undefined
       }
+      throw error
     }
   }
 
@@ -229,6 +296,10 @@ export class TableModel<
     if (this.options.auto !== false) {
       void this.onSearch().catch(() => {})
     }
+  }
+
+  onUnmount() {
+    this.searchFetch.onUnmount()
   }
 
   async onAdd(values: IAddValues) {

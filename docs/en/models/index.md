@@ -43,9 +43,11 @@ table.onMount()
 ```
 
 - When `search` returns an array, `total` is derived from its length; when it returns an object, its `pagination` is merged.
+- The optional third argument of `search` is `{ signal, requestId }`; pass `signal` into `fetch` / `axios` so pagination, refresh or unmount truly aborts the underlying request.
+- `searchOptions.fetch` reuses `createFetch` timeout, retry, debounce, dedupe and lifecycle hooks; search uses the `latest` concurrency strategy internally.
 - When `add` / `edit` returns `true`, the table refreshes and jumps back to the first page; the matching `PopupModel` closes automatically.
 - When `remove` returns `true`, the table refreshes; pass a second argument to replace the built-in `search` with a custom callback.
-- `onMount` triggers one search by default. Set `auto: false` to load manually once routing or permissions are ready.
+- `onMount` triggers one search by default. Set `auto: false` to load manually once routing or permissions are ready; `onUnmount()` cancels in-flight searches.
 
 #### Incremental mode
 
@@ -73,6 +75,36 @@ The demo below simulates mobile interactions with a native list: pull-to-refresh
 <demo vue="../../demos/models-table-incremental.vue" stackblitz="true" />
 
 <demo react="../../demos/react/models-table-incremental.tsx" stackblitz="true" />
+
+### `createFetch`
+
+`createFetch(service, options)` wraps any async service in a reactive request model that never requests automatically by default. It fits detail pages, remote search and dropdown data sources, and backs `TableModel` search internally.
+
+```ts
+import { createFetch } from '@formvk/models'
+import axios from 'axios'
+
+const detail = createFetch(
+  async (id: string, { signal }) => {
+    const { data } = await axios.get<User>(`/api/users/${id}`, { signal })
+    return data
+  },
+  {
+    mode: 'latest',
+    timeout: 8_000,
+    retry: { times: 2, delay: 300, factor: 2 },
+    cacheTime: 60_000,
+    staleTime: 10_000,
+  }
+)
+
+await detail.execute('42')
+```
+
+- The first argument is the request function, the second is the configuration; `data` / `error` / `status` / `loading` are reactive and work directly in Vue templates and React `observer`.
+- `mode` supports `latest` (default, cancels the previous request) / `parallel` (concurrent, per-call results, latest request owns state) / `queue` (serial); `dedupe` shares in-flight requests by key.
+- Compose `timeout`, `retry` / `retryIf`, `debounce`, `polling`, `cacheTime` / `staleTime`, `mutate` and lifecycle hooks as needed.
+- Pass `context.signal` to axios or `fetch` so cancellation, timeout and retry abort the real request; even if the service ignores `signal`, the model races against abort/timeout and discards late responses.
 
 ### `PopupModel`
 

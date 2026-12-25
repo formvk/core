@@ -43,9 +43,11 @@ table.onMount()
 ```
 
 - `search` 返回数组时自动按条数计算 `total`，返回对象时合并其 `pagination`。
+- `search` 的第三个可选参数是 `{ signal, requestId }`，直接交给 `fetch` / `axios` 即可在翻页、刷新或卸载时真正取消底层请求。
+- `searchOptions.fetch` 复用 `createFetch` 的超时、重试、防抖、dedupe 与生命周期回调；搜索内部固定 `latest` 并发策略。
 - `add` / `edit` 返回 `true` 时自动刷新，并回到第一页；对应弹窗由 `PopupModel` 自动关闭。
 - `remove` 返回 `true` 时刷新；传入第二个参数可以用自定义回调替代内置的 `search`。
-- `onMount` 默认触发一次搜索，`auto: false` 时跳过，便于在路由或权限就绪后手动加载。
+- `onMount` 默认触发一次搜索，`auto: false` 时跳过，便于在路由或权限就绪后手动加载；`onUnmount()` 会取消进行中的搜索。
 
 #### 递增模式
 
@@ -73,6 +75,36 @@ await table.onSearch() // 下拉刷新：替换为第一页
 <demo vue="../demos/zh/models-table-incremental.vue" stackblitz="true" />
 
 <demo react="../demos/react/zh/models-table-incremental.tsx" stackblitz="true" />
+
+### `createFetch`
+
+`createFetch(service, options)` 把任意异步接口封装成响应式请求模型，默认不自动请求；适合详情页、远程搜索、下拉数据源等独立接口场景。`TableModel` 的搜索也复用了它。
+
+```ts
+import { createFetch } from '@formvk/models'
+import axios from 'axios'
+
+const detail = createFetch(
+  async (id: string, { signal }) => {
+    const { data } = await axios.get<User>(`/api/users/${id}`, { signal })
+    return data
+  },
+  {
+    mode: 'latest',
+    timeout: 8_000,
+    retry: { times: 2, delay: 300, factor: 2 },
+    cacheTime: 60_000,
+    staleTime: 10_000,
+  }
+)
+
+await detail.execute('42')
+```
+
+- 第一个参数是请求函数，第二个参数是配置；模型状态 `data` / `error` / `status` / `loading` 均为响应式，Vue 模板与 React `observer` 可直接读取。
+- `mode` 支持 `latest`（默认，取消旧请求）/ `parallel`（并行，各自返回结果，最新请求写入状态）/ `queue`（串行排队）；`dedupe` 可合并同 key 进行中请求。
+- `timeout`、`retry` / `retryIf`、`debounce`、`polling`、`cacheTime` / `staleTime`、`mutate` 与完整生命周期钩子可按需组合。
+- 与 axios 或原生 `fetch` 配合时把 `context.signal` 传给底层请求，取消、超时与重试才能真正中止网络请求；即使底层忽略 `signal`，模型也会通过竞态及时结束并丢弃迟到响应。
 
 ### `PopupModel`
 
