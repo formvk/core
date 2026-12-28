@@ -1,14 +1,10 @@
 import { createSchemaOptions } from '@formvk/react'
 
-import '../../tailwind.css'
+import '@formvk/shadcn-react/styles.css'
+import { Input, Select, Checkbox, ArrayItems, FormItem, Textarea } from '@formvk/shadcn-react'
+
 import './demo.css'
-import { ArrayItems } from './ArrayItems'
-import { Checkbox } from './Checkbox'
-import { FormItem } from './FormItem'
-import { Input } from './Input'
 import { PerfRows } from './PerfRows'
-import { Select } from './Select'
-import { Textarea } from './Textarea'
 
 /**
  * Flat name → component map: passed to createSchemaOptions for fragment type

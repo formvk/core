@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@formvk/shadcn-vue'
 import type { ArrayField, ISchema, SchemaCreator } from '@formvk/vue'
 import { isDataField, onFieldMount, createForm, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { nextTick, reactive, ref, shallowRef } from 'vue'
@@ -140,16 +141,15 @@ function formatCount(value?: number) {
       <div ref="rootRef" class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-perf-toolbar">
-          <button
+          <Button
             v-for="option in modeOptions"
             :key="option.value"
             type="button"
-            class="dv-btn"
-            :class="{ 'dv-btn--ghost': option.value !== mode }"
+            :variant="option.value !== mode ? 'outline' : 'default'"
             @click="switchMode(option.value)"
           >
             {{ option.label }}
-          </button>
+          </Button>
           <span class="dv-perf-hint">
             {{ ROWS }} rows × {{ COLS }} columns · one select left empty every {{ EMPTY_EVERY }} rows
           </span>
@@ -187,9 +187,9 @@ function formatCount(value?: number) {
           </tbody>
         </table>
         <div class="dv-actions">
-          <button type="button" class="dv-btn" @click="validateAll">Validate all</button>
-          <button type="button" class="dv-btn dv-btn--danger" @click="removeFirst">Delete first row</button>
-          <button type="button" class="dv-btn dv-btn--ghost" @click="rebuild()">Reset</button>
+          <Button type="button" @click="validateAll">Validate all</Button>
+          <Button type="button" variant="danger" @click="removeFirst">Delete first row</Button>
+          <Button type="button" variant="outline" @click="rebuild()">Reset</Button>
         </div>
         <p class="dv-perf-note">
           One select is left empty every 3 rows. Click “Validate all”, then “Delete first row”: validation feedback

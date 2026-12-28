@@ -24,21 +24,21 @@
   background: var(--dr-demo-bg-soft);
 }
 
-.dr-perf-array__row .dr-input,
-.dr-perf-array__row .dr-select {
+.dr-perf-array__row input[data-slot='control'],
+.dr-perf-array__row [role='combobox'] {
   padding: 4px 6px;
   font-size: 12px;
 }
 
 /* 卡片里的 FormItem 装饰器改为上下布局，错误信息显示在下拉框下方 */
-.dr-perf-array__row .dr-field {
+.dr-perf-array__row [data-slot='form-item'] {
   grid-column: 1 / -1;
   grid-template-columns: 1fr;
   gap: 2px;
   margin-bottom: 0;
 }
 
-.dr-perf-array__row .dr-field__label {
+.dr-perf-array__row [data-slot='label'] {
   padding-top: 0;
   font-size: 12px;
 }

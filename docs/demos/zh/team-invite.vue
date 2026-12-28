@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@formvk/shadcn-vue'
 import { onFieldValueChange, createForm, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { computed, ref } from 'vue'
 
@@ -233,11 +234,11 @@ function onReset() {
       <div class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-actions">
-          <button type="button" class="dv-btn dv-btn--ghost" @click="assignMemberRoleToAll">全部设为「成员」</button>
-          <button type="button" class="dv-btn" :disabled="form.submitting" @click="onSubmit">
+          <Button type="button" variant="outline" @click="assignMemberRoleToAll">全部设为「成员」</Button>
+          <Button type="button" :disabled="form.submitting" @click="onSubmit">
             {{ form.submitting ? '创建中…' : '创建团队' }}
-          </button>
-          <button type="button" class="dv-btn dv-btn--ghost" @click="onReset">重置</button>
+          </Button>
+          <Button type="button" variant="outline" @click="onReset">重置</Button>
         </div>
         <div class="dv-result">{{ summary }}</div>
         <div v-if="error" class="dv-result">{{ error }}</div>

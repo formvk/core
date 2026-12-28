@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import '../components/demo.css'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
+
+import '@formvk/shadcn-vue/styles.css'
+import '../components/demo.css'
+import { Button } from '@formvk/shadcn-vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const state = observable({ count: 0, step: 1 })
@@ -36,11 +39,11 @@ function addTwice() {
       <strong>{{ doubled }}</strong>
     </p>
     <div class="dv-actions">
-      <button class="dv-btn" @click="increment">+{{ state.step }}</button>
-      <button class="dv-btn dv-btn--ghost" @click="addTwice">batch +2</button>
-      <button class="dv-btn dv-btn--ghost" @click="state.step = state.step === 1 ? 5 : 1">
+      <Button @click="increment">+{{ state.step }}</Button>
+      <Button variant="outline" @click="addTwice">batch +2</Button>
+      <Button variant="outline" @click="state.step = state.step === 1 ? 5 : 1">
         step → {{ state.step === 1 ? 5 : 1 }}
-      </button>
+      </Button>
     </div>
     <div class="dv-result"><pre>{{ log }}</pre></div>
   </div>

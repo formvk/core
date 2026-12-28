@@ -1,5 +1,7 @@
+import '@formvk/shadcn-react/styles.css'
 import { TableModel } from '@formvk/models'
 import { observer } from '@formvk/react'
+import { Button } from '@formvk/shadcn-react'
 import { useEffect, useState } from 'react'
 
 import './components/demo.css'
@@ -52,14 +54,14 @@ export default observer(function ModelsTableIncrementalDemo() {
       <div className="dr-incremental">
         <div className="dr-incremental__head">
           <strong>Project activity</strong>
-          <button
+          <Button
             type="button"
             className="dr-incremental__refresh"
             disabled={table.loading || table.loadingMore}
             onClick={() => void table.onSearch().catch(() => {})}
           >
             {table.loading ? 'Refreshing…' : 'Pull to refresh'}
-          </button>
+          </Button>
         </div>
 
         <ul className="dr-incremental__list">
@@ -71,14 +73,14 @@ export default observer(function ModelsTableIncrementalDemo() {
           ))}
         </ul>
 
-        <button
+        <Button
           type="button"
           className="dr-incremental__more"
           disabled={table.loading || table.loadingMore || !table.hasMore}
           onClick={() => void table.loadMore().catch(() => {})}
         >
           {table.loadingMore ? 'Loading…' : table.hasMore ? 'Load more' : 'No more data'}
-        </button>
+        </Button>
 
         <p className="dr-incremental__meta">
           Loaded {table.records.length} / {table.pagination.total} · page {table.pagination.current}

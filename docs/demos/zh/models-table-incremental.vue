@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import '../components/demo.css'
 import { TableModel } from '@formvk/models'
+
+import '@formvk/shadcn-vue/styles.css'
+import '../components/demo.css'
+import { Button } from '@formvk/shadcn-vue'
 import { onMounted } from 'vue'
 
 interface FeedRecord {
@@ -44,14 +47,14 @@ onMounted(() => table.onMount())
     <div class="dv-incremental">
       <div class="dv-incremental__head">
         <strong>项目动态</strong>
-        <button
+        <Button
           type="button"
           class="dv-incremental__refresh"
           :disabled="table.loading || table.loadingMore"
           @click="table.onSearch().catch(() => {})"
         >
           {{ table.loading ? '刷新中…' : '下拉刷新' }}
-        </button>
+        </Button>
       </div>
 
       <ul class="dv-incremental__list">
@@ -61,14 +64,14 @@ onMounted(() => table.onMount())
         </li>
       </ul>
 
-      <button
+      <Button
         type="button"
         class="dv-incremental__more"
         :disabled="table.loading || table.loadingMore || !table.hasMore"
         @click="table.loadMore().catch(() => {})"
       >
         {{ table.loadingMore ? '加载中…' : table.hasMore ? '加载更多' : '没有更多了' }}
-      </button>
+      </Button>
 
       <p class="dv-incremental__meta">
         已加载 {{ table.records.length }} / {{ table.pagination.total }} 条 · 第 {{ table.pagination.current }} 页

@@ -1,14 +1,10 @@
+import { Input, Select, Checkbox, ArrayItems, FormItem, Textarea } from '@formvk/shadcn-vue'
+
+import '@formvk/shadcn-vue/styles.css'
 import { createSchemaOptions } from '@formvk/vue'
 
-import '../tailwind.css'
 import './demo.css'
-import ArrayItems from './ArrayItems.vue'
-import Checkbox from './Checkbox.vue'
-import FormItem from './FormItem.vue'
-import Input from './Input.vue'
 import PerfRows from './PerfRows.vue'
-import Select from './Select.vue'
-import Textarea from './Textarea.vue'
 
 /**
  * 扁平 name → component 映射：

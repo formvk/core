@@ -1,7 +1,6 @@
 <script setup lang="ts">
+import { Input } from '@formvk/shadcn-vue'
 import { ref } from 'vue'
-
-import Input from './Input.vue'
 
 const props = defineProps<{ seed: string; label?: string }>()
 
@@ -27,7 +26,7 @@ const draft = ref(props.seed)
   color: var(--dv-demo-text-3);
 }
 
-.dv-row-memo .dv-input {
+.dv-row-memo input[data-slot='control'] {
   flex: 1;
   padding: 3px 6px;
   font-size: 12px;

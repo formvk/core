@@ -1,4 +1,5 @@
 import { onFieldValueChange, createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
+import { Button } from '@formvk/shadcn-react'
 import { useState } from 'react'
 
 import { fragment as f, OptionsProvider } from '../components'
@@ -233,15 +234,15 @@ export default observer(function TeamInviteDemo() {
         <div className="dr-demo">
           <SchemaField schema={schema} />
           <div className="dr-actions">
-            <button type="button" className="dr-btn dr-btn--ghost" onClick={assignMemberRoleToAll}>
+            <Button type="button" variant="outline" onClick={assignMemberRoleToAll}>
               全部设为「成员」
-            </button>
-            <button type="button" className="dr-btn" disabled={form.submitting} onClick={onSubmit}>
+            </Button>
+            <Button type="button" disabled={form.submitting} onClick={onSubmit}>
               {form.submitting ? '创建中…' : '创建团队'}
-            </button>
-            <button type="button" className="dr-btn dr-btn--ghost" onClick={onReset}>
+            </Button>
+            <Button type="button" variant="outline" onClick={onReset}>
               重置
-            </button>
+            </Button>
           </div>
           <div className="dr-result">{summary}</div>
           {error ? <div className="dr-result dr-result--error">{error}</div> : null}

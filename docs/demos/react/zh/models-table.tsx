@@ -1,11 +1,9 @@
 import { TableModel } from '@formvk/models'
 import { createSchema, observer } from '@formvk/react'
+import { Search, Table, Popup } from '@formvk/shadcn-react'
 import { useEffect, useState } from 'react'
 
-import { fragment as f } from '../components'
-import { Popup } from '../components/Popup'
-import { Search } from '../components/Search'
-import { Table } from '../components/Table'
+import { fragment as f, OptionsProvider } from '../components'
 
 interface UserRecord {
   id: number
@@ -104,21 +102,23 @@ export default observer(function ModelsTableDemo() {
   ]
 
   return (
-    <div className="dr-demo">
-      <Table
-        columns={columns}
-        records={table.records}
-        actions={actions}
-        pagination={table.pagination}
-        createText="新增"
-        onCreate={() => table.addPopup.open()}
-        onPageChange={current => void table.onSearch({ ...table.pagination, current }).catch(() => {})}
-        toolbar={<Search model={table} schema={searchSchema} />}
-      />
+    <OptionsProvider>
+      <div className="dr-demo">
+        <Table
+          columns={columns}
+          records={table.records}
+          actions={actions}
+          pagination={table.pagination}
+          createText="新增"
+          onCreate={() => table.addPopup.open()}
+          onPageChange={current => void table.onSearch({ ...table.pagination, current }).catch(() => {})}
+          toolbar={<Search model={table} schema={searchSchema} />}
+        />
 
-      <Popup model={table.addPopup} schema={userSchema} title="新增用户" />
+        <Popup model={table.addPopup} schema={userSchema} title="新增用户" />
 
-      <Popup model={table.editPopup} schema={userSchema} title="编辑用户" />
-    </div>
+        <Popup model={table.editPopup} schema={userSchema} title="编辑用户" />
+      </div>
+    </OptionsProvider>
   )
 })

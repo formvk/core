@@ -66,21 +66,21 @@ function getItemKey(index: number): string | number {
   background: var(--dv-demo-bg-soft);
 }
 
-.dv-perf-array__row .dv-input,
-.dv-perf-array__row .dv-select {
+.dv-perf-array__row input[data-slot='control'],
+.dv-perf-array__row [role='combobox'] {
   padding: 4px 6px;
   font-size: 12px;
 }
 
 /* 卡片里的 FormItem 装饰器改为上下布局，错误信息显示在下拉框下方 */
-.dv-perf-array__row .dv-field {
+.dv-perf-array__row [data-slot='form-item'] {
   grid-column: 1 / -1;
   grid-template-columns: 1fr;
   gap: 2px;
   margin-bottom: 0;
 }
 
-.dv-perf-array__row .dv-field__label {
+.dv-perf-array__row [data-slot='label'] {
   padding-top: 0;
   font-size: 12px;
 }

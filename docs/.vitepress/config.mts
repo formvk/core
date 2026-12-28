@@ -3,7 +3,6 @@ import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import swc from '@rollup/plugin-swc'
-import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { withFilter } from 'vite-plus'
@@ -21,6 +20,8 @@ const workspacePackages = [
   'reactive',
   'reactive-react',
   'schema',
+  'shadcn-react',
+  'shadcn-vue',
   'shared',
   'validator',
   'vue',
@@ -29,6 +30,10 @@ const aliases = workspacePackages.map(name => ({
   find: `@formvk/${name}`,
   replacement: fileURLToPath(new URL(`../../packages/${name}/src/index.ts`, import.meta.url)),
 }))
+const skinFile = fileURLToPath(new URL('../../styles/shadcn.css', import.meta.url))
+aliases.unshift(
+  ...['react', 'vue'].map(framework => ({ find: `@formvk/shadcn-${framework}/styles.css`, replacement: skinFile }))
+)
 
 // GitHub Pages 项目站点部署在 /core/ 子路径下，CI 通过 DOCS_BASE 注入；
 // 本地开发与预览未设置该变量时回退到根路径，无需改动访问方式
@@ -38,7 +43,7 @@ const docsBase =
 // Demo 源文件里的本地组件依赖不会自动进入在线沙箱（StackBlitz / CodeSandbox），
 // 按 demo 文件的实际相对路径（英文 ./components、中文 ../components）同时放入
 // src/components 与 components。这样打开沙箱后相对导入仍能解析，不需要为每个 demo 单独配置模板。
-// shadcn 基础组件位于 components/ui 子目录，因此这里递归收集并保留相对路径。
+// 此处只收集页面布局和性能演示辅助文件；实际控件由 sandboxKit 提供。
 function sandboxComponentFiles(dir: string, pattern: RegExp) {
   const files: Array<readonly [string, string]> = []
 
@@ -59,8 +64,7 @@ function sandboxComponentFiles(dir: string, pattern: RegExp) {
   return Object.fromEntries(
     files.flatMap(([file, code]) => [
       [`src/components/${file}`, code],
-      // 根目录副本与 demo 入口同级，Tailwind 入口在沙箱根目录，需要把 src 副本的相对路径修正一级
-      [`components/${file}`, code.replaceAll("'../../tailwind.css'", "'../tailwind.css'")],
+      [`components/${file}`, code],
     ])
   )
 }
@@ -70,13 +74,20 @@ const reactDemoComponentsDir = fileURLToPath(new URL('../demos/react/components'
 const demosDir = fileURLToPath(new URL('../demos', import.meta.url))
 const reactDemosDir = fileURLToPath(new URL('../demos/react', import.meta.url))
 
-// Tailwind v4 入口：Vue / React demo 的 components/index.ts 各自引入，
-// 沙箱里也按同样的相对路径（src/tailwind.css、tailwind.css）提供，保证 shadcn 控件有样式
-const sandboxTailwindCss = readFileSync(path.join(demosDir, 'tailwind.css'), 'utf8')
-const sandboxTailwindFiles = {
-  'tailwind.css': sandboxTailwindCss,
-  'src/tailwind.css': sandboxTailwindCss,
+// 沙箱也使用当前 workspace 的组件源码，分支预览不依赖尚未发布的 npm 包。
+function sandboxKit(framework: 'react' | 'vue') {
+  const dir = fileURLToPath(new URL(`../../packages/shadcn-${framework}/`, import.meta.url))
+  const files: Record<string, string> = { 'formvk-kit/styles.css': readFileSync(skinFile, 'utf8') }
+  for (const name of readdirSync(path.join(dir, 'src')).filter(name => /\.tsx?$/.test(name))) {
+    files[`formvk-kit/${name}`] = readFileSync(path.join(dir, 'src', name), 'utf8')
+  }
+  const dependencies: Record<string, string> = JSON.parse(
+    readFileSync(path.join(dir, 'package.json'), 'utf8')
+  ).dependencies
+  return { files, dependencies }
 }
+const vueKit = sandboxKit('vue')
+const reactKit = sandboxKit('react')
 
 // 沙箱里的 @formvk/* 固定为仓库当前版本，避免在线示例跑在 npm latest 上
 const formvkVersion = JSON.parse(
@@ -99,7 +110,10 @@ function sandboxDependencies(dirs: string[], pattern: RegExp, skip?: RegExp) {
     }
   }
   return Object.fromEntries(
-    [...names].sort().map(name => [name, name.startsWith('@formvk/') ? formvkVersion : 'latest'])
+    [...names]
+      .filter(name => !name.startsWith('@formvk/shadcn-'))
+      .sort()
+      .map(name => [name, name.startsWith('@formvk/') ? formvkVersion : 'latest'])
   )
 }
 
@@ -124,15 +138,14 @@ function sandboxPackageJson(dependencies: Record<string, string>, devDependencie
 // Vue demo：demos 根目录 + components，跳过 react/ 子目录
 const vueSandboxPackageJson = sandboxPackageJson(
   {
-    ...sandboxDependencies([demosDir], /\.(vue|ts)$/, /^react\//),
+    ...sandboxDependencies([demosDir], /\.(vue|ts)$/, /^react\/|shadcn-form\.vue$/),
     vue: 'latest',
-    tailwindcss: 'latest',
+    ...vueKit.dependencies,
   },
   {
     vite: 'latest',
     '@vitejs/plugin-vue': 'latest',
     '@vitejs/plugin-vue-jsx': 'latest',
-    '@tailwindcss/vite': 'latest',
     // CodeSandbox 的 Vue 预设仍会注入 Vue CLI 相关配置，保留该插件避免切换模板时报错
     '@vue/cli-plugin-babel': 'latest',
     // CodeSandbox 的 Vue 预设把 typescript 写成 latest，而 TS 7 不再提供 lib/typescript.js，
@@ -144,15 +157,14 @@ const vueSandboxPackageJson = sandboxPackageJson(
 // React demo：react 目录下的 demo 与 components，shadcn 依赖由扫描自动收集
 const reactSandboxPackageJson = sandboxPackageJson(
   {
-    ...sandboxDependencies([reactDemosDir], /\.(tsx|ts)$/),
+    ...sandboxDependencies([reactDemosDir], /\.(tsx|ts)$/, /shadcn-form\.tsx$/),
     react: 'latest',
     'react-dom': 'latest',
-    tailwindcss: 'latest',
+    ...reactKit.dependencies,
   },
   {
     vite: 'latest',
     '@vitejs/plugin-react': 'latest',
-    '@tailwindcss/vite': 'latest',
     '@types/react': 'latest',
     '@types/react-dom': 'latest',
     typescript: '5.9.3',
@@ -162,19 +174,19 @@ const reactSandboxPackageJson = sandboxPackageJson(
 const vueSandboxViteConfig = `import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
-import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  plugins: [vue(), vueJsx(), tailwindcss()],
+  plugins: [vue(), vueJsx()],
+  resolve: { alias: { '@formvk/shadcn-vue': new URL('./formvk-kit/', import.meta.url).pathname.replace(/\\/$/, '') } },
 })
 `
 
 const reactSandboxViteConfig = `import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
+  resolve: { alias: { '@formvk/shadcn-react': new URL('./formvk-kit/', import.meta.url).pathname.replace(/\\/$/, '') } },
 })
 `
 
@@ -183,7 +195,7 @@ const stackblitzTemplates = [
     scope: 'vue',
     files: {
       ...sandboxComponentFiles(demoComponentsDir, /\.(vue|ts|css)$/),
-      ...sandboxTailwindFiles,
+      ...vueKit.files,
       'package.json': vueSandboxPackageJson,
       'vite.config.js': vueSandboxViteConfig,
     },
@@ -192,7 +204,7 @@ const stackblitzTemplates = [
     scope: 'react',
     files: {
       ...sandboxComponentFiles(reactDemoComponentsDir, /\.(tsx|ts|css)$/),
-      ...sandboxTailwindFiles,
+      ...reactKit.files,
       'package.json': reactSandboxPackageJson,
       'vite.config.js': reactSandboxViteConfig,
     },
@@ -299,6 +311,7 @@ export default defineConfig({
           items: [
             { text: '介绍', link: '/guide/' },
             { text: '快速开始', link: '/guide/getting-started' },
+            { text: '无样式表单组件', link: '/guide/shadcn' },
           ],
         },
       ],
@@ -384,6 +397,7 @@ export default defineConfig({
           items: [
             { text: 'Introduction', link: '/en/guide/' },
             { text: 'Getting Started', link: '/en/guide/getting-started' },
+            { text: 'Unstyled form components', link: '/en/guide/shadcn' },
           ],
         },
       ],
@@ -499,9 +513,6 @@ export default defineConfig({
     // 文档站同时承载 Vue SFC demo 与 React TSX demo，且会编译 packages 里的 TSX 源码：
     // plugin-react 排除 Vue 包，Vue 包的 .tsx 交给 plugin-vue-jsx，两者互不越界
     plugins: [
-      // Demo 表单 / 弹窗使用 shadcn 组件（Tailwind 类名），入口见 docs/demos/tailwind.css；
-      // 只作为 Vite CSS 插件接入，不额外生成站点级样式
-      tailwindcss(),
       // 源码包使用 2023-11 标准装饰器（如 @shallowRef accessor），
       // 与 packages/*/vite.config.ts 一样交给 SWC 编译，否则客户端与 SSR 产物都会残留装饰器语法。
       // 仅对 packages/*/src 下含装饰器的 .ts 生效：CSS 里的 @media 等也会命中代码正则，
@@ -522,8 +533,8 @@ export default defineConfig({
           },
         }
       ),
-      react({ include: /\.[jt]sx$/, exclude: [/packages[\\/]vue[\\/]/] }),
-      vueJsx({ include: [/packages[\\/]vue[\\/]src[\\/].*\.tsx$/] }),
+      react({ include: /\.[jt]sx$/, exclude: [/packages[\\/](?:shadcn-)?vue[\\/]/] }),
+      vueJsx({ include: [/packages[\\/](?:shadcn-)?vue[\\/]src[\\/].*\.tsx$/] }),
       // 产出 llms.txt / llms-full.txt 与每页 Markdown 副本，供 AI 直接读取；
       // 默认扫描整个 docs 目录，因此中文（根路径）与 /en 英文文档都会进入索引。
       // 顶层首页默认已排除，英文首页只有 hero 区块，同样不进入索引

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@formvk/shadcn-vue'
 import { createForm, FormProvider, createSchema, SchemaField } from '@formvk/vue'
 import { ref } from 'vue'
 
@@ -50,7 +51,13 @@ const schema = createSchema<ArrayListValues>({
       decorator: 'FormItem',
       // `id` is immutable per row, so it is safe as the rendering key
       recordKey: 'id',
-      componentProps: { addText: 'Add member', removeText: 'Remove', createItem: createMember },
+      componentProps: {
+        addText: 'Add member',
+        removeText: 'Remove',
+        moveUpText: 'Move up',
+        moveDownText: 'Move down',
+        createItem: createMember,
+      },
     }
   ),
 })
@@ -70,7 +77,7 @@ async function onSubmit() {
       <div class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-actions">
-          <button class="dv-btn" @click="onSubmit">Submit</button>
+          <Button @click="onSubmit">Submit</Button>
         </div>
         <div v-if="submitted" class="dv-result">
           <pre>{{ submitted }}</pre>

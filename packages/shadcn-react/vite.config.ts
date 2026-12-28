@@ -1,0 +1,20 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig, lazyPlugins } from 'vite-plus'
+
+export default defineConfig({
+  plugins: lazyPlugins(() => [react()]),
+  pack: {
+    entry: 'src/index.ts',
+    unbundle: true,
+    format: ['esm'],
+    dts: { tsconfig: './tsconfig.build.json' },
+    sourcemap: true,
+    minify: false,
+    target: 'esnext',
+    platform: 'browser',
+  },
+  test: {
+    globals: true,
+    environment: 'happy-dom',
+  },
+})

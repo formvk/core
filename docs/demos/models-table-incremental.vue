@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import './components/demo.css'
 import { TableModel } from '@formvk/models'
+
+import '@formvk/shadcn-vue/styles.css'
+import './components/demo.css'
+import { Button } from '@formvk/shadcn-vue'
 import { onMounted } from 'vue'
 
 interface FeedRecord {
@@ -44,14 +47,14 @@ onMounted(() => table.onMount())
     <div class="dv-incremental">
       <div class="dv-incremental__head">
         <strong>Project activity</strong>
-        <button
+        <Button
           type="button"
           class="dv-incremental__refresh"
           :disabled="table.loading || table.loadingMore"
           @click="table.onSearch().catch(() => {})"
         >
           {{ table.loading ? 'Refreshing…' : 'Pull to refresh' }}
-        </button>
+        </Button>
       </div>
 
       <ul class="dv-incremental__list">
@@ -61,14 +64,14 @@ onMounted(() => table.onMount())
         </li>
       </ul>
 
-      <button
+      <Button
         type="button"
         class="dv-incremental__more"
         :disabled="table.loading || table.loadingMore || !table.hasMore"
         @click="table.loadMore().catch(() => {})"
       >
         {{ table.loadingMore ? 'Loading…' : table.hasMore ? 'Load more' : 'No more data' }}
-      </button>
+      </Button>
 
       <p class="dv-incremental__meta">
         Loaded {{ table.records.length }} / {{ table.pagination.total }} · page {{ table.pagination.current }}

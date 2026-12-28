@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@formvk/shadcn-vue'
 import type { ArrayField, ISchema, SchemaCreator } from '@formvk/vue'
 import { isDataField, onFieldMount, createForm, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { nextTick, reactive, ref, shallowRef } from 'vue'
@@ -134,16 +135,15 @@ function formatCount(value?: number) {
       <div ref="rootRef" class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-perf-toolbar">
-          <button
+          <Button
             v-for="option in modeOptions"
             :key="option.value"
             type="button"
-            class="dv-btn"
-            :class="{ 'dv-btn--ghost': option.value !== mode }"
+            :variant="option.value !== mode ? 'outline' : 'default'"
             @click="switchMode(option.value)"
           >
             {{ option.label }}
-          </button>
+          </Button>
           <span class="dv-perf-hint"> {{ ROWS }} 行 × {{ COLS }} 列 · 每 {{ EMPTY_EVERY }} 行留空一个下拉框 </span>
         </div>
         <table class="dv-perf-table">
@@ -179,9 +179,9 @@ function formatCount(value?: number) {
           </tbody>
         </table>
         <div class="dv-actions">
-          <button type="button" class="dv-btn" @click="validateAll">校验全部</button>
-          <button type="button" class="dv-btn dv-btn--danger" @click="removeFirst">删除首行</button>
-          <button type="button" class="dv-btn dv-btn--ghost" @click="rebuild()">重置</button>
+          <Button type="button" @click="validateAll">校验全部</Button>
+          <Button type="button" variant="danger" @click="removeFirst">删除首行</Button>
+          <Button type="button" variant="outline" @click="rebuild()">重置</Button>
         </div>
         <p class="dv-perf-note">
           每 3 行留空一个下拉框。先点击「校验全部」，再点击「删除首行」：校验反馈属于字段实例，两种模式下

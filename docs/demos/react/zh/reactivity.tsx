@@ -1,5 +1,7 @@
+import '@formvk/shadcn-react/styles.css'
 import { observer } from '@formvk/react'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
+import { Button } from '@formvk/shadcn-react'
 import { useEffect, useState } from 'react'
 
 import '../components/demo.css'
@@ -39,15 +41,15 @@ export default observer(function ReactivityDemo() {
         count: <strong>{state.count}</strong> · step: {state.step} · doubled: <strong>{doubled.value}</strong>
       </p>
       <div className="dr-actions">
-        <button type="button" className="dr-btn" onClick={increment}>
+        <Button type="button" onClick={increment}>
           +{state.step}
-        </button>
-        <button type="button" className="dr-btn dr-btn--ghost" onClick={addTwice}>
+        </Button>
+        <Button type="button" variant="outline" onClick={addTwice}>
           batch +2
-        </button>
-        <button type="button" className="dr-btn dr-btn--ghost" onClick={toggleStep}>
+        </Button>
+        <Button type="button" variant="outline" onClick={toggleStep}>
           step → {state.step === 1 ? 5 : 1}
-        </button>
+        </Button>
       </div>
       <div className="dr-result">
         <pre>{log}</pre>

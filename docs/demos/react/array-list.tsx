@@ -1,4 +1,5 @@
 import { createForm, createSchema, FormProvider, SchemaField } from '@formvk/react'
+import { Button } from '@formvk/shadcn-react'
 import { useState } from 'react'
 
 import { fragment as f, OptionsProvider } from './components'
@@ -43,7 +44,13 @@ function createArrayListSchema() {
         decorator: 'FormItem',
         // `id` is immutable per row, so it is safe as the rendering key
         recordKey: 'id',
-        componentProps: { addText: 'Add member', removeText: 'Remove', createItem: createMember },
+        componentProps: {
+          addText: 'Add member',
+          removeText: 'Remove',
+          moveUpText: 'Move up',
+          moveDownText: 'Move down',
+          createItem: createMember,
+        },
       }
     ),
   })
@@ -74,9 +81,9 @@ export default function ArrayListDemo() {
         <div className="dr-demo">
           <SchemaField schema={schema} />
           <div className="dr-actions">
-            <button type="button" className="dr-btn" onClick={onSubmit}>
+            <Button type="button" onClick={onSubmit}>
               Submit
-            </button>
+            </Button>
           </div>
           {submitted ? (
             <div className="dr-result">

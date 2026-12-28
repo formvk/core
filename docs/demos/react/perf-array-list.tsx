@@ -10,6 +10,7 @@ import {
   type ISchema,
   type SchemaCreator,
 } from '@formvk/react'
+import { Button } from '@formvk/shadcn-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { perfFragment as f, PerfOptionsProvider as OptionsProvider } from './components'
@@ -179,14 +180,14 @@ export default observer(function ValidationAlignmentDemo() {
           <SchemaField schema={schema} />
           <div className="dr-perf-toolbar">
             {modeOptions.map(option => (
-              <button
+              <Button
                 key={option.value}
                 type="button"
-                className={`dr-btn${option.value !== mode ? ' dr-btn--ghost' : ''}`}
+                variant={option.value !== mode ? 'outline' : 'default'}
                 onClick={() => switchMode(option.value)}
               >
                 {option.label}
-              </button>
+              </Button>
             ))}
             <span className="dr-perf-hint">
               {ROWS} rows × {COLS} columns · one select left empty every {EMPTY_EVERY} rows
@@ -225,15 +226,15 @@ export default observer(function ValidationAlignmentDemo() {
             </tbody>
           </table>
           <div className="dr-actions">
-            <button type="button" className="dr-btn" onClick={validateAll}>
+            <Button type="button" onClick={validateAll}>
               Validate all
-            </button>
-            <button type="button" className="dr-btn dr-btn--danger" onClick={removeFirst}>
+            </Button>
+            <Button type="button" variant="danger" onClick={removeFirst}>
               Delete first row
-            </button>
-            <button type="button" className="dr-btn dr-btn--ghost" onClick={() => rebuild()}>
+            </Button>
+            <Button type="button" variant="outline" onClick={() => rebuild()}>
               Reset
-            </button>
+            </Button>
           </div>
           <p className="dr-perf-note">
             One select is left empty every {EMPTY_EVERY} rows. Click “Validate all”, then “Delete first row”: validation

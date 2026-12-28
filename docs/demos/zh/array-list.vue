@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@formvk/shadcn-vue'
 import { createForm, FormProvider, createSchema, SchemaField } from '@formvk/vue'
 import { ref } from 'vue'
 
@@ -70,7 +71,7 @@ async function onSubmit() {
       <div class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-actions">
-          <button class="dv-btn" @click="onSubmit">提交</button>
+          <Button @click="onSubmit">提交</Button>
         </div>
         <div v-if="submitted" class="dv-result">
           <pre>{{ submitted }}</pre>

@@ -1,0 +1,25 @@
+import { defineComponent, type PropType } from 'vue'
+
+export const Button = defineComponent({
+  name: 'FormvkButton',
+  props: {
+    type: { type: String as PropType<'button' | 'submit' | 'reset'>, default: 'button' },
+    disabled: Boolean,
+    variant: { type: String as PropType<'default' | 'outline' | 'danger'>, default: 'default' },
+  },
+  emits: { click: (_event: MouseEvent) => true },
+  setup(props, { slots, emit }) {
+    return () => (
+      <button
+        type={props.type}
+        disabled={props.disabled}
+        onClick={event => emit('click', event)}
+        data-formvk=""
+        data-slot="button"
+        data-variant={props.variant}
+      >
+        {slots.default?.()}
+      </button>
+    )
+  },
+})

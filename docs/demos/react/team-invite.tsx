@@ -1,4 +1,5 @@
 import { onFieldValueChange, createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
+import { Button } from '@formvk/shadcn-react'
 import { useState } from 'react'
 
 import { fragment as f, OptionsProvider } from './components'
@@ -145,7 +146,7 @@ const schema = createSchema<TeamInviteValues>({
       ],
       // The default decorator only patches string fields; array nodes opt in explicitly.
       decorator: 'FormItem',
-      componentProps: { addText: 'Add member', removeText: 'Remove' },
+      componentProps: { addText: 'Add member', removeText: 'Remove', moveUpText: 'Move up', moveDownText: 'Move down' },
     }
   ),
   inviteNow: f.Checkbox({
@@ -235,15 +236,15 @@ export default observer(function TeamInviteDemo() {
         <div className="dr-demo">
           <SchemaField schema={schema} />
           <div className="dr-actions">
-            <button type="button" className="dr-btn dr-btn--ghost" onClick={assignMemberRoleToAll}>
+            <Button type="button" variant="outline" onClick={assignMemberRoleToAll}>
               Set all roles to Member
-            </button>
-            <button type="button" className="dr-btn" disabled={form.submitting} onClick={onSubmit}>
+            </Button>
+            <Button type="button" disabled={form.submitting} onClick={onSubmit}>
               {form.submitting ? 'Creating…' : 'Create team'}
-            </button>
-            <button type="button" className="dr-btn dr-btn--ghost" onClick={onReset}>
+            </Button>
+            <Button type="button" variant="outline" onClick={onReset}>
               Reset
-            </button>
+            </Button>
           </div>
           <div className="dr-result">{summary}</div>
           {error ? <div className="dr-result dr-result--error">{error}</div> : null}

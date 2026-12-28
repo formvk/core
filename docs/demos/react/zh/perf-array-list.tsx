@@ -10,6 +10,7 @@ import {
   type ISchema,
   type SchemaCreator,
 } from '@formvk/react'
+import { Button } from '@formvk/shadcn-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { perfFragment as f, PerfOptionsProvider as OptionsProvider } from '../components'
@@ -172,14 +173,14 @@ export default observer(function ValidationAlignmentDemo() {
           <SchemaField schema={schema} />
           <div className="dr-perf-toolbar">
             {modeOptions.map(option => (
-              <button
+              <Button
                 key={option.value}
                 type="button"
-                className={`dr-btn${option.value !== mode ? ' dr-btn--ghost' : ''}`}
+                variant={option.value !== mode ? 'outline' : 'default'}
                 onClick={() => switchMode(option.value)}
               >
                 {option.label}
-              </button>
+              </Button>
             ))}
             <span className="dr-perf-hint">
               {ROWS} 行 × {COLS} 列 · 每 {EMPTY_EVERY} 行留空一个下拉框
@@ -218,15 +219,15 @@ export default observer(function ValidationAlignmentDemo() {
             </tbody>
           </table>
           <div className="dr-actions">
-            <button type="button" className="dr-btn" onClick={validateAll}>
+            <Button type="button" onClick={validateAll}>
               校验全部
-            </button>
-            <button type="button" className="dr-btn dr-btn--danger" onClick={removeFirst}>
+            </Button>
+            <Button type="button" variant="danger" onClick={removeFirst}>
               删除首行
-            </button>
-            <button type="button" className="dr-btn dr-btn--ghost" onClick={() => rebuild()}>
+            </Button>
+            <Button type="button" variant="outline" onClick={() => rebuild()}>
               重置
-            </button>
+            </Button>
           </div>
           <p className="dr-perf-note">
             每 3 行留空一个下拉框。先点击「校验全部」，再点击「删除首行」：校验反馈属于字段实例，两种模式下 {EMPTY_ROWS}

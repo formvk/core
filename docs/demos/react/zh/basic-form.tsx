@@ -1,4 +1,5 @@
 import { createForm, createSchema, FormProvider, SchemaField, observer } from '@formvk/react'
+import { Button } from '@formvk/shadcn-react'
 import { useState } from 'react'
 
 import { fragment as f, OptionsProvider } from '../components'
@@ -76,12 +77,12 @@ export default observer(function BasicFormDemo() {
         <div className="dr-demo">
           <SchemaField schema={schema} />
           <div className="dr-actions">
-            <button type="button" className="dr-btn" disabled={form.submitting} onClick={onSubmit}>
+            <Button type="button" disabled={form.submitting} onClick={onSubmit}>
               {form.submitting ? '提交中…' : '提交'}
-            </button>
-            <button type="button" className="dr-btn dr-btn--ghost" onClick={onReset}>
+            </Button>
+            <Button type="button" variant="outline" onClick={onReset}>
               重置
-            </button>
+            </Button>
           </div>
           {submitted ? (
             <div className="dr-result">

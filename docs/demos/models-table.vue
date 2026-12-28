@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { TableModel } from '@formvk/models'
+import { Search, Table, Popup } from '@formvk/shadcn-vue'
 import { createSchema } from '@formvk/vue'
 import { onMounted } from 'vue'
 
-import { fragment as f } from './components'
-import Popup from './components/Popup.vue'
-import Search from './components/Search.vue'
-import Table from './components/Table.vue'
+import { fragment as f, OptionsProvider } from './components'
 
 interface UserRecord {
   id: number
@@ -101,27 +99,28 @@ onMounted(() => table.onMount())
 </script>
 
 <template>
-  <div class="dv-demo">
-    <Table
-      :columns="columns"
-      :records="table.records"
-      :actions="actions"
-      :pagination="table.pagination"
-      empty="No data"
-      actions-title="Actions"
-      prev-text="Previous"
-      next-text="Next"
-      create-text="New"
-      @create="table.addPopup.open()"
-      @page-change="onPageChange"
-    >
-      <template #toolbar>
-        <Search :model="table" :schema="searchSchema" search-text="Search" reset-text="Reset" />
-      </template>
-    </Table>
+  <OptionsProvider
+    ><div class="dv-demo">
+      <Table
+        :columns="columns"
+        :records="table.records"
+        :actions="actions"
+        :pagination="table.pagination"
+        empty="No data"
+        actions-title="Actions"
+        prev-text="Previous"
+        next-text="Next"
+        create-text="New"
+        @create="table.addPopup.open()"
+        @page-change="onPageChange"
+      >
+        <template #toolbar>
+          <Search :model="table" :schema="searchSchema" search-text="Search" reset-text="Reset" />
+        </template>
+      </Table>
 
-    <Popup :model="table.addPopup" :schema="userSchema" title="New user" ok-text="Save" cancel-text="Cancel" />
+      <Popup :model="table.addPopup" :schema="userSchema" title="New user" ok-text="Save" cancel-text="Cancel" />
 
-    <Popup :model="table.editPopup" :schema="userSchema" title="Edit user" ok-text="Save" cancel-text="Cancel" />
-  </div>
+      <Popup :model="table.editPopup" :schema="userSchema" title="Edit user" ok-text="Save" cancel-text="Cancel" /></div
+  ></OptionsProvider>
 </template>

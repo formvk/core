@@ -4,6 +4,7 @@ node_modules
 dist
 coverage
 docs/.vitepress/cache
+docs/public/r/
 .vitest/
 .tmp-locale-probe
 .screenshots

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@formvk/shadcn-vue'
 import { onFieldValueChange, createForm, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { computed, ref } from 'vue'
 
@@ -179,7 +180,7 @@ const schema = createSchema<TeamInviteValues>({
       ],
       // The default decorator only patches string fields; array nodes opt in explicitly.
       decorator: 'FormItem',
-      componentProps: { addText: 'Add member', removeText: 'Remove' },
+      componentProps: { addText: 'Add member', removeText: 'Remove', moveUpText: 'Move up', moveDownText: 'Move down' },
     }
   ),
   inviteNow: f.Checkbox({
@@ -234,13 +235,11 @@ function onReset() {
       <div class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-actions">
-          <button type="button" class="dv-btn dv-btn--ghost" @click="assignMemberRoleToAll">
-            Set all roles to Member
-          </button>
-          <button type="button" class="dv-btn" :disabled="form.submitting" @click="onSubmit">
+          <Button type="button" variant="outline" @click="assignMemberRoleToAll"> Set all roles to Member </Button>
+          <Button type="button" :disabled="form.submitting" @click="onSubmit">
             {{ form.submitting ? 'Creating…' : 'Create team' }}
-          </button>
-          <button type="button" class="dv-btn dv-btn--ghost" @click="onReset">Reset</button>
+          </Button>
+          <Button type="button" variant="outline" @click="onReset">Reset</Button>
         </div>
         <div class="dv-result">{{ summary }}</div>
         <div v-if="error" class="dv-result dv-result--error">{{ error }}</div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@formvk/shadcn-vue'
 import { createForm, FormProvider, createSchema, SchemaField } from '@formvk/vue'
 import { ref } from 'vue'
 
@@ -75,10 +76,10 @@ function onReset() {
       <div class="dv-demo">
         <SchemaField :schema="schema" />
         <div class="dv-actions">
-          <button class="dv-btn" :disabled="form.submitting" @click="onSubmit">
+          <Button :disabled="form.submitting" @click="onSubmit">
             {{ form.submitting ? '提交中…' : '提交' }}
-          </button>
-          <button class="dv-btn dv-btn--ghost" @click="onReset">重置</button>
+          </Button>
+          <Button variant="outline" @click="onReset">重置</Button>
         </div>
         <div v-if="submitted" class="dv-result">
           <pre>{{ submitted }}</pre>

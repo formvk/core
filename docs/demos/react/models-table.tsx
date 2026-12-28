@@ -1,11 +1,9 @@
 import { TableModel } from '@formvk/models'
 import { createSchema, observer } from '@formvk/react'
+import { Search, Table, Popup } from '@formvk/shadcn-react'
 import { useEffect, useState } from 'react'
 
-import { fragment as f } from './components'
-import { Popup } from './components/Popup'
-import { Search } from './components/Search'
-import { Table } from './components/Table'
+import { fragment as f, OptionsProvider } from './components'
 
 interface UserRecord {
   id: number
@@ -105,25 +103,27 @@ export default observer(function ModelsTableDemo() {
   ]
 
   return (
-    <div className="dr-demo">
-      <Table
-        columns={columns}
-        records={table.records}
-        actions={actions}
-        pagination={table.pagination}
-        empty="No data"
-        actionsTitle="Actions"
-        prevText="Previous"
-        nextText="Next"
-        createText="New"
-        onCreate={() => table.addPopup.open()}
-        onPageChange={current => void table.onSearch({ ...table.pagination, current }).catch(() => {})}
-        toolbar={<Search model={table} schema={searchSchema} searchText="Search" resetText="Reset" />}
-      />
+    <OptionsProvider>
+      <div className="dr-demo">
+        <Table
+          columns={columns}
+          records={table.records}
+          actions={actions}
+          pagination={table.pagination}
+          empty="No data"
+          actionsTitle="Actions"
+          prevText="Previous"
+          nextText="Next"
+          createText="New"
+          onCreate={() => table.addPopup.open()}
+          onPageChange={current => void table.onSearch({ ...table.pagination, current }).catch(() => {})}
+          toolbar={<Search model={table} schema={searchSchema} searchText="Search" resetText="Reset" />}
+        />
 
-      <Popup model={table.addPopup} schema={userSchema} title="New user" okText="Save" cancelText="Cancel" />
+        <Popup model={table.addPopup} schema={userSchema} title="New user" okText="Save" cancelText="Cancel" />
 
-      <Popup model={table.editPopup} schema={userSchema} title="Edit user" okText="Save" cancelText="Cancel" />
-    </div>
+        <Popup model={table.editPopup} schema={userSchema} title="Edit user" okText="Save" cancelText="Cancel" />
+      </div>
+    </OptionsProvider>
   )
 })

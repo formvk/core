@@ -55,65 +55,6 @@
   margin-top: 18px;
 }
 
-.dr-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 4px 15px;
-  border: 1px solid var(--dr-demo-brand);
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.5714;
-  color: var(--dr-demo-on-brand);
-  cursor: pointer;
-  background-color: var(--dr-demo-brand);
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-
-.dr-btn:hover {
-  border-color: #4096ff;
-  background-color: #4096ff;
-}
-
-.dr-btn:active {
-  border-color: #0958d9;
-  background-color: #0958d9;
-}
-
-.dr-btn--ghost {
-  color: var(--dr-demo-text-1);
-  background-color: var(--dr-demo-bg);
-  border-color: var(--dr-demo-border);
-}
-
-.dr-btn--ghost:hover {
-  border-color: #4096ff;
-  color: #4096ff;
-  background-color: var(--dr-demo-bg);
-}
-
-.dark .dr-btn--ghost,
-.dark .dr-btn--ghost:hover {
-  background-color: transparent;
-}
-
-.dr-btn--danger {
-  color: var(--dr-demo-danger);
-  background-color: transparent;
-  border-color: transparent;
-}
-
-.dr-btn--danger:hover {
-  color: #ff7875;
-  background-color: rgb(255 77 79 / 6%);
-  border-color: transparent;
-}
-
 .dr-result {
   margin-top: 16px;
   padding: 12px 16px;

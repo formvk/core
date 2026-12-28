@@ -1,6 +1,5 @@
+import { Input } from '@formvk/shadcn-react'
 import { useState } from 'react'
-
-import { Input } from './Input'
 
 import './dr-row-memo.css'
 

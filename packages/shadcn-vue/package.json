@@ -1,0 +1,47 @@
+{
+  "name": "@formvk/shadcn-vue",
+  "version": "1.2.0-beta.20",
+  "description": "Unstyled Formvk components for vue",
+  "keywords": [
+    "form",
+    "formvk",
+    "formvk-vue",
+    "vue"
+  ],
+  "license": "MIT",
+  "author": "yiyunwan",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vp pack && node -e \"require('node:fs').copyFileSync('../../styles/shadcn.css','dist/styles.css')\"",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "reka-ui": "^2.12.0"
+  },
+  "devDependencies": {
+    "vue": "^3.5.48"
+  },
+  "peerDependencies": {
+    "@formvk/vue": "workspace:~",
+    "vue": "^3.5.0"
+  }
+}

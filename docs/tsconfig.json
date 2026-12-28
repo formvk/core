@@ -20,5 +20,5 @@
     "./snippets/**/*.ts",
     "./snippets/**/*.tsx"
   ],
-  "exclude": ["./.vitepress/cache", "./.vitepress/dist"]
+  "exclude": ["./.vitepress/cache", "./.vitepress/dist", "./demos/components"]
 }
