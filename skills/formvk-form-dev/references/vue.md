@@ -21,7 +21,7 @@ export const { OptionsProvider, fragment: f } = createSchemaOptions({
 
 export const schema = createSchema({
   name: f.Input({ title: 'Name', required: true }),
-  age: f.Input<number>({ title: 'Age' }),
+  age: { type: 'number', component: 'Input', title: 'Age' },
 })
 ```
 
@@ -45,6 +45,8 @@ const form = createForm({ values: { name: '' } })
 ```
 
 - `OptionsProvider` 在应用最外层注入一次即可，页面内多个表单、弹窗里的 `SchemaField` 共享同一份默认组件，不要重复包裹。
+- `f.Input` / `f.Field` 运行时固定是 `type: 'string'`；number / boolean / date 字段用普通 schema 节点 `{ type: 'number', component: 'Input' }`，或让控件按 `componentProps.type` 转换。
+- 提交与重置：`const values = await form.submit()`；`form.reset()` 恢复初始值，`form.reset('*', { forceClear: true })` 清空值并清校验（options 是第二个参数）。
 
 ## scope 与数据源
 
@@ -105,7 +107,7 @@ const scope = reactive({
 
 ## 自定义字段控件
 
-`useField()` 返回 `Ref`，模板自动解包；脚本里读值要写 `.value`。
+`useField()` 返回 `ComputedRef`，模板自动解包；脚本里读值要写 `.value`。
 
 ```vue
 <script setup lang="ts">
@@ -121,9 +123,10 @@ const fieldRef = useField<Field>()
 </template>
 ```
 
-- DOM 事件直接 `field.onInput(event)`。
-- Select、DatePicker 等吐原始值的控件用 `field.setValue(value)`。
+- DOM 事件直接 `field.onInput(event)`；`field.onInput(value)` 也接受原始值，`setValue(value)` 是等价写法（不触发输入校验）。
+- 只依赖 v-model 时，组件用 `defineModel()` 接收 `modelValue` + `update:modelValue` 即可读写字段值，错误与标题再调 `useField()`。
 - 只读展示读 `field.pattern` 或 `field.readPretty`，不要写死 `disabled`。
+- 非安全读取的 `useField()` 在字段子树外会抛错；组件可能脱离字段上下文时用 `useField(true)`。
 
 ## 数组组件
 
@@ -150,10 +153,9 @@ const schema = useFieldSchema()
 ```vue
 <script setup lang="ts">
 import { onFieldValueChange } from '@formvk/core'
-import { useForm, useFormEffects, useFieldSchema } from '@formvk/vue'
+import { useForm, useFormEffects } from '@formvk/vue'
 
 const formRef = useForm()
-const schemaRef = useFieldSchema()
 
 useFormEffects(() => {
   onFieldValueChange('plan', (_field, form) => form.validate('seats'))
@@ -161,13 +163,14 @@ useFormEffects(() => {
 </script>
 ```
 
-- `useForm()`、`useField()`、`useFieldSchema()` 都返回 `Ref`。
-- `useFormEffects(fn)` 在组件挂载时注册、卸载时清理。
+- `useForm()`、`useField()`、`useFieldSchema()` 都返回 `ComputedRef`；非安全读取在缺少上下文时抛错，安全读取传 `true`（返回 `ComputedRef<T | undefined>`）。
+- `useFormEffects(fn | Ref<fn>)` 在组件挂载时注册、卸载时清理。
 
 ## Vue 注意事项
 
-- 组件必须由 `SchemaField` / `RecursionField` 引用，`useField()` 才有值。
-- 自定义组件需要读取 scope 时用 `useExpressionScope()`，返回 `ComputedRef`。
+- 组件必须由 `SchemaField` / `RecursionField` 引用，`useField()` 才有值；否则抛错，安全读取用 `useField(true)`。
+- 自定义组件需要读取 scope 时用 `useExpressionScope()`，返回 `ComputedRef`；安全读取传 `true`。
 - 在 `<script setup>` 里创建 form 会随组件实例创建，路由切走再回来不会残留旧值。
 - 数组项使用 `RecursionField` + `schema.items`，不要手动创建字段。
 - 具名插槽以 slot 函数 map 传入，装饰器只接收默认插槽。
+- 原生 `input` / `select` / `textarea` 走 v-model 指令；其余字符串标签（自定义元素等）仍按 `value` + `change` 注入。
