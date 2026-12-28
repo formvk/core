@@ -17,6 +17,7 @@
   "sideEffects": [
     "**/*.css",
     "**/*.less",
+    "./dist/*/style.js",
     "./dist/*/styled.js"
   ],
   "main": "dist/index.js",
@@ -29,6 +30,8 @@
     },
     "./styles.css": "./dist/styles.css",
     "./*/style.css": "./dist/*/style.css",
+    "./*/style.js": "./dist/*/style.js",
+    "./*/style.less": "./dist/*/style.less",
     "./search": {
       "types": "./dist/search/index.d.ts",
       "import": "./dist/search/styled.js"

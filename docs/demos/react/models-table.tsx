@@ -37,13 +37,13 @@ const userSchema = createSchema({
     title: 'Role',
     required: true,
     validator: [{ required: true, message: 'Role is required' }],
+    enum: [
+      { label: 'Developer', value: 'developer' },
+      { label: 'Designer', value: 'designer' },
+      { label: 'Product Manager', value: 'pm' },
+    ],
     componentProps: {
       placeholder: 'Select a role',
-      options: [
-        { label: 'Developer', value: 'developer' },
-        { label: 'Designer', value: 'designer' },
-        { label: 'Product Manager', value: 'pm' },
-      ],
     },
   }),
 })

@@ -37,13 +37,13 @@ const schema = createSchema<BasicFormValues>({
     title: 'Role',
     required: true,
     validator: [{ required: true, message: 'Please select a role' }],
+    enum: [
+      { label: 'Developer', value: 'developer' },
+      { label: 'Designer', value: 'designer' },
+      { label: 'Product Manager', value: 'pm' },
+    ],
     componentProps: {
       placeholder: 'Select a role',
-      options: [
-        { label: 'Developer', value: 'developer' },
-        { label: 'Designer', value: 'designer' },
-        { label: 'Product Manager', value: 'pm' },
-      ],
     },
   }),
   subscribe: f.Checkbox({

@@ -29,14 +29,14 @@ Vue 的 CLI 条目提供 `.tsx` 组件源码。Vite 项目若尚未支持 Vue JS
 
 除字段组件外，包还导出 `Button`、`DialogPanel`、`Search`、`Table` 和 `Popup`。`Search` 和 `Popup` 在调用方的 `OptionsProvider` 下渲染 Schema；[表格模型示例](/models/)展示搜索、分页和编辑弹窗的完整组合。
 
-**npm 按组件引入（推荐）：** 从组件子路径导入，打包器会加载该组件及其组合控件的 CSS。npm 使用方不需要安装 Less。
+**npm 按组件引入：** 从组件子路径导入时，`style.js` 会引入该组件的 `style.less` 和它用到的子组件样式，由应用打包器编译。Vite 项目先执行 `pnpm add -D less`。
 
 ```ts
 import { Input } from '@formvk/shadcn-react/input'
 import { Select } from '@formvk/shadcn-vue/select'
 ```
 
-若要自行决定样式，继续从包根导入组件，再显式导入需要的 CSS，例如 `import '@formvk/shadcn-vue/input/style.css'`。根入口本身不加载 CSS；也可以保留原有的一次性全量入口 `@formvk/shadcn-vue/styles.css`（React 同理）。
+若从包根导入组件，可单独 `import '@formvk/shadcn-vue/input/style.js'` 加载 Less。未配置 Less 的项目可以改用预编译的 `@formvk/shadcn-vue/input/style.css` 或全量 `@formvk/shadcn-vue/styles.css`。包根入口本身不加载样式，React 用法相同。
 
 **CLI 复制源码：** `add` 会复制对应的 `组件名/index.tsx`、`组件名/style.less` 和依赖（含该框架的 `theme.less`）。组件源码直接 `import './style.less'`，复制后即可编辑；无需再添加 `styles.json`。从旧版平铺文件升级时，先合并本地改动，再移除同名旧 `.ts` / `.tsx` 文件，避免它们遮蔽新目录。
 

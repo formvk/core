@@ -59,7 +59,8 @@ function buildSchema(mode: Mode): ISchema {
             // 借用现有 FormItem 装饰器把校验错误直接显示在卡片里
             decorator: 'FormItem',
             decoratorProps: { label: '选择' },
-            componentProps: { options: selectOptions, placeholder: '请选择' },
+            enum: selectOptions,
+            componentProps: { placeholder: '请选择' },
             validator,
           })
         : f.Input({ validator })

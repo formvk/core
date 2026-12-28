@@ -82,13 +82,13 @@ const schema = createSchema<TeamInviteValues>({
   }),
   plan: f.Select({
     title: '套餐',
+    enum: [
+      { label: '免费版 · 3 名成员', value: 'free' },
+      { label: '专业版 · 20 名成员', value: 'pro' },
+      { label: '企业版 · 100 名成员', value: 'enterprise' },
+    ],
     componentProps: {
       placeholder: '请选择套餐',
-      options: [
-        { label: '免费版 · 3 名成员', value: 'free' },
-        { label: '专业版 · 20 名成员', value: 'pro' },
-        { label: '企业版 · 100 名成员', value: 'enterprise' },
-      ],
     },
   }),
   seats: f.Input({
@@ -155,13 +155,11 @@ const schema = createSchema<TeamInviteValues>({
       }),
       role: f.Select({
         title: '角色',
-        componentProps: {
-          options: [
-            { label: '成员', value: 'member' },
-            { label: '管理员', value: 'admin' },
-            { label: '账单联系人', value: 'billing' },
-          ],
-        },
+        enum: [
+          { label: '成员', value: 'member' },
+          { label: '管理员', value: 'admin' },
+          { label: '账单联系人', value: 'billing' },
+        ],
       }),
     }),
     {

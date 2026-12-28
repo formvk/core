@@ -13,6 +13,12 @@
 - **Demo 文件位置**：Vue demo 在 `docs/demos`，React demo 在 `docs/demos/react`；中文 demo 分别位于 `docs/demos/zh` 与 `docs/demos/react/zh`，中文页面引用中文 demo，英文页面引用英文 demo。
 - **组件文案**：Demo 组件内置文案使用中文；页面级示例按对应语言维护。
 
+## README 约定
+
+- **默认语言**：`README.md` 默认使用中文。
+- **英文文档**：同目录单独维护 `README.en.md`，两份内容保持同步。
+- **语言切换**：README 顶部保留 `[English](./README.en.md) | [简体中文](./README.md)` 链接。
+
 ## 工程门禁
 
 命令需使用 Node >= 22.22（仓库约定 `PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"`）：

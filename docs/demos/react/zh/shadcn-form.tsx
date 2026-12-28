@@ -10,13 +10,13 @@ const schema = createSchema({
   name: f.Input({ title: '姓名', required: true }),
   role: f.Select({
     title: '角色',
+    enum: [
+      { label: '管理员', value: 1 },
+      { label: '成员', value: 2 },
+    ],
     componentProps: {
       placeholder: '请选择',
       clearLabel: '清空',
-      options: [
-        { label: '管理员', value: 1 },
-        { label: '成员', value: 2 },
-      ],
     },
   }),
 })

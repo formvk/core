@@ -15,12 +15,10 @@ const schema = createSchema<SchemaObjectValues>({
     name: f.Input({ title: '姓名' }),
     role: f.Select({
       title: '角色',
-      componentProps: {
-        options: [
-          { label: '开发', value: 'developer' },
-          { label: '设计', value: 'designer' },
-        ],
-      },
+      enum: [
+        { label: '开发', value: 'developer' },
+        { label: '设计', value: 'designer' },
+      ],
     }),
   }),
 })

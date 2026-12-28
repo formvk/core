@@ -17,13 +17,11 @@ const form = createForm<SubscribeValues>({
 const schema = createSchema<SubscribeValues>({
   plan: f.Select({
     title: 'Plan',
-    componentProps: {
-      options: [
-        { label: 'Free', value: 'free' },
-        { label: 'Pro', value: 'pro' },
-        { label: 'Enterprise', value: 'enterprise' },
-      ],
-    },
+    enum: [
+      { label: 'Free', value: 'free' },
+      { label: 'Pro', value: 'pro' },
+      { label: 'Enterprise', value: 'enterprise' },
+    ],
   }),
   subscribe: f.Checkbox({
     title: 'Subscribe to the newsletter',

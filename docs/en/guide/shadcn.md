@@ -30,14 +30,14 @@ The Vue CLI copies `.tsx` components. If your Vite app does not yet support Vue 
 
 Both packages also export `Button`, `DialogPanel`, `Search`, `Table`, and `Popup`. Render Search and Popup inside your schema's OptionsProvider. The [table model examples](/en/models/) combine these components for search, pagination, and editing.
 
-**npm:** Import a component subpath to include its compiled CSS and the styles of components it uses. Consumers do not need Less.
+**npm:** A component subpath loads its `style.js`, which imports `style.less` and the style entries of the components it uses. In Vite, run `pnpm add -D less` to compile these files.
 
 ```ts
 import { Input } from '@formvk/shadcn-react/input'
 import { Select } from '@formvk/shadcn-vue/select'
 ```
 
-The package root is style-free. Pair it with explicit CSS imports such as `@formvk/shadcn-vue/input/style.css`, or keep using `@formvk/shadcn-vue/styles.css` for the full skin (likewise for React).
+The root is style-free. Pair it with `@formvk/shadcn-vue/input/style.js` for Less, or use the precompiled `@formvk/shadcn-vue/input/style.css` or full `@formvk/shadcn-vue/styles.css` without a Less compiler. React uses the same conventions.
 
 **CLI:** `add` copies each component's `index.tsx` and `style.less`, plus its dependencies and framework-local `theme.less`. The source imports `./style.less` directly; there is no separate `styles.json` step. When upgrading from the old flat layout, reconcile local edits and remove old same-name `.ts` or `.tsx` files before using the new directories.
 

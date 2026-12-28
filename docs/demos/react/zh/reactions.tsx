@@ -13,13 +13,11 @@ interface SubscribeValues {
 const schema = createSchema<SubscribeValues>({
   plan: f.Select({
     title: '套餐',
-    componentProps: {
-      options: [
-        { label: '免费版', value: 'free' },
-        { label: '专业版', value: 'pro' },
-        { label: '企业版', value: 'enterprise' },
-      ],
-    },
+    enum: [
+      { label: '免费版', value: 'free' },
+      { label: '专业版', value: 'pro' },
+      { label: '企业版', value: 'enterprise' },
+    ],
   }),
   subscribe: f.Checkbox({
     title: '订阅产品动态',

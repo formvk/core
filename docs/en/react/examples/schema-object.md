@@ -14,12 +14,10 @@ const schema = createSchema({
     name: f.Input({ title: 'Name' }),
     role: f.Select({
       title: 'Role',
-      componentProps: {
-        options: [
-          { label: 'Developer', value: 'developer' },
-          { label: 'Designer', value: 'designer' },
-        ],
-      },
+      enum: [
+        { label: 'Developer', value: 'developer' },
+        { label: 'Designer', value: 'designer' },
+      ],
     }),
   }),
 })

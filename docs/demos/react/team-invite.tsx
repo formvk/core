@@ -49,13 +49,13 @@ const schema = createSchema<TeamInviteValues>({
   }),
   plan: f.Select({
     title: 'Plan',
+    enum: [
+      { label: 'Free · 3 members', value: 'free' },
+      { label: 'Pro · 20 members', value: 'pro' },
+      { label: 'Enterprise · 100 members', value: 'enterprise' },
+    ],
     componentProps: {
       placeholder: 'Select a plan',
-      options: [
-        { label: 'Free · 3 members', value: 'free' },
-        { label: 'Pro · 20 members', value: 'pro' },
-        { label: 'Enterprise · 100 members', value: 'enterprise' },
-      ],
     },
   }),
   seats: f.Input({
@@ -122,13 +122,11 @@ const schema = createSchema<TeamInviteValues>({
       }),
       role: f.Select({
         title: 'Role',
-        componentProps: {
-          options: [
-            { label: 'Member', value: 'member' },
-            { label: 'Admin', value: 'admin' },
-            { label: 'Billing', value: 'billing' },
-          ],
-        },
+        enum: [
+          { label: 'Member', value: 'member' },
+          { label: 'Admin', value: 'admin' },
+          { label: 'Billing', value: 'billing' },
+        ],
       }),
     }),
     {

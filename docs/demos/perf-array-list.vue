@@ -61,7 +61,8 @@ function buildSchema(mode: Mode): ISchema {
             // Reuse the existing FormItem decorator to show validation errors inside the card
             decorator: 'FormItem',
             decoratorProps: { label: 'Pick' },
-            componentProps: { options: selectOptions, placeholder: 'Select' },
+            enum: selectOptions,
+            componentProps: { placeholder: 'Select' },
             validator,
           })
         : f.Input({ validator })
