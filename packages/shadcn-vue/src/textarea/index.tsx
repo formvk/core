@@ -1,8 +1,20 @@
 import './style.less'
+import { connect, mapReadPretty } from '@formvk/vue'
 import { computed, defineComponent } from 'vue'
 
 import { useControl } from '../control'
-export const Textarea = defineComponent({
+import { PreviewText } from '../preview'
+
+export interface TextareaProps {
+  modelValue?: string | number
+  readOnly?: boolean
+  placeholder?: string
+  rows?: number
+  disabled?: boolean
+  'onUpdate:modelValue'?: (value: string | number) => void
+}
+
+const InternalTextarea = defineComponent({
   name: 'Textarea',
   inheritAttrs: false,
   props: {
@@ -21,12 +33,6 @@ export const Textarea = defineComponent({
       set: (value: string | number) => emit('update:modelValue', value),
     })
     return () => {
-      if (control.pretty.value)
-        return (
-          <span data-formvk="vue" data-slot="preview">
-            {props.modelValue}
-          </span>
-        )
       const bindings = {
         ...attrs,
         ...control.attrs?.value,
@@ -40,3 +46,5 @@ export const Textarea = defineComponent({
     }
   },
 })
+
+export const Textarea = connect(InternalTextarea, mapReadPretty(PreviewText))

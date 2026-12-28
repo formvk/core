@@ -1,8 +1,21 @@
 import './style.less'
+import { connect, mapReadPretty } from '@formvk/vue'
 import { computed, defineComponent } from 'vue'
 
 import { useControl } from '../control'
-export const Input = defineComponent({
+import { PreviewText } from '../preview'
+
+export interface InputProps {
+  modelValue?: string | number
+  readOnly?: boolean
+  type?: string
+  placeholder?: string
+  rows?: number
+  disabled?: boolean
+  'onUpdate:modelValue'?: (value: string | number | undefined) => void
+}
+
+const InternalInput = defineComponent({
   name: 'Input',
   inheritAttrs: false,
   props: {
@@ -22,12 +35,6 @@ export const Input = defineComponent({
         emit('update:modelValue', props.type === 'number' ? (value === '' ? undefined : Number(value)) : value),
     })
     return () => {
-      if (control.pretty.value)
-        return (
-          <span data-formvk="vue" data-slot="preview">
-            {props.modelValue}
-          </span>
-        )
       const bindings = {
         ...attrs,
         ...control.attrs?.value,
@@ -41,3 +48,5 @@ export const Input = defineComponent({
     }
   },
 })
+
+export const Input = connect(InternalInput, mapReadPretty(PreviewText))

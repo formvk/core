@@ -1,12 +1,13 @@
 import './style.less'
-import { observer } from '@formvk/react'
+import { connect, mapReadPretty, observer } from '@formvk/react'
 import * as Primitive from '@radix-ui/react-select'
 import { useRef, useState, type ButtonHTMLAttributes } from 'react'
 
 import { useControl } from '../control'
 import { encode, normalize, type Option, type OptionValue } from '../options'
+import { PreviewText } from '../preview'
 
-type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'value'> & {
+export interface SelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'value'> {
   value?: OptionValue
   options?: Option[]
   placeholder?: string
@@ -15,29 +16,14 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'value'>
   container?: HTMLElement
   clearLabel?: string
 }
-export const Select = observer(function Select({
-  value,
-  options,
-  placeholder,
-  onChange,
-  readOnly,
-  disabled,
-  container,
-  clearLabel,
-  onBlur,
-  ...props
-}: Props) {
-  const { field, pretty, attrs } = useControl()
+
+const InternalSelect = observer<SelectProps>(props => {
+  const { value, options, placeholder, onChange, readOnly, disabled, container, clearLabel, onBlur, ...rest } = props
+  const { field, attrs } = useControl()
   const open = useRef(false)
   const [expanded, setExpanded] = useState(false)
   const items = normalize(options ?? field?.dataSource)
   const selected = items.find(item => item.value === value)
-  if (pretty)
-    return (
-      <span data-formvk="react" data-slot="preview">
-        {selected?.label ?? String(value ?? '')}
-      </span>
-    )
   return (
     <Primitive.Root
       value={encode(selected?.value)}
@@ -53,14 +39,14 @@ export const Select = observer(function Select({
       }}
     >
       <Primitive.Trigger
-        {...props}
+        {...rest}
         {...attrs}
         disabled={disabled}
         data-formvk="react"
         data-slot="control"
         aria-readonly={readOnly}
-        onBlur={e => {
-          if (!open.current || readOnly || disabled) onBlur?.(e)
+        onBlur={event => {
+          if (!open.current || readOnly || disabled) onBlur?.(event)
         }}
       >
         <Primitive.Value placeholder={placeholder}>{selected?.label}</Primitive.Value>
@@ -96,3 +82,5 @@ export const Select = observer(function Select({
     </Primitive.Root>
   )
 })
+
+export const Select = connect(InternalSelect, mapReadPretty(PreviewText))

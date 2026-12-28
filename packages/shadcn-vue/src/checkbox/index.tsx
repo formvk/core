@@ -1,9 +1,19 @@
 import './style.less'
+import { connect, mapReadPretty } from '@formvk/vue'
 import { CheckboxRoot, CheckboxIndicator } from 'reka-ui'
-import { defineComponent } from 'vue'
+import { defineComponent, h } from 'vue'
 
 import { useControl } from '../control'
-export const Checkbox = defineComponent({
+import { PreviewText } from '../preview'
+
+export interface CheckboxProps {
+  modelValue?: boolean
+  readOnly?: boolean
+  disabled?: boolean
+  'onUpdate:modelValue'?: (value: boolean) => void
+}
+
+const InternalCheckbox = defineComponent({
   name: 'Checkbox',
   inheritAttrs: false,
   props: { modelValue: Boolean, readOnly: Boolean, disabled: Boolean },
@@ -11,12 +21,6 @@ export const Checkbox = defineComponent({
   setup(props, { attrs, emit, slots }) {
     const control = useControl()
     return () => {
-      if (control.pretty.value)
-        return (
-          <span data-formvk="vue" data-slot="preview">
-            {props.modelValue ? '是' : '否'}
-          </span>
-        )
       const bindings = {
         ...attrs,
         ...control.attrs?.value,
@@ -41,3 +45,13 @@ export const Checkbox = defineComponent({
     }
   },
 })
+
+const PreviewBoolean = defineComponent({
+  name: 'PreviewBoolean',
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () => h(PreviewText, { ...attrs, format: (value: unknown) => (value ? '是' : '否') }, slots)
+  },
+})
+
+export const Checkbox = connect(InternalCheckbox, mapReadPretty(PreviewBoolean))

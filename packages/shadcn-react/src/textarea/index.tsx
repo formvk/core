@@ -1,28 +1,28 @@
 import './style.less'
-import { observer } from '@formvk/react'
+import { connect, mapReadPretty, observer } from '@formvk/react'
 import type { TextareaHTMLAttributes } from 'react'
 
 import { useControl } from '../control'
+import { PreviewText } from '../preview'
 
-type TextValue = { value?: string; onChange?: (value: string) => void }
-export const Textarea = observer(function Textarea({
-  value,
-  onChange,
-  ...props
-}: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'> & TextValue) {
-  const { pretty, attrs } = useControl()
-  return pretty ? (
-    <span data-formvk="react" data-slot="preview">
-      {value}
-    </span>
-  ) : (
+export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'> {
+  value?: string
+  onChange?: (value: string) => void
+}
+
+const InternalTextarea = observer<TextareaProps>(props => {
+  const { value, onChange, ...rest } = props
+  const { attrs } = useControl()
+  return (
     <textarea
-      {...props}
+      {...rest}
       {...attrs}
       data-formvk="react"
       data-slot="control"
       value={value ?? ''}
-      onChange={e => onChange?.(e.currentTarget.value)}
+      onChange={event => onChange?.(event.currentTarget.value)}
     />
   )
 })
+
+export const Textarea = connect(InternalTextarea, mapReadPretty(PreviewText))

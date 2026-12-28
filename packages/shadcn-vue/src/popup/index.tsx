@@ -5,6 +5,9 @@ import { defineComponent } from 'vue'
 import { Button } from '../button'
 import { DialogPanel } from '../dialog'
 import type { PopupProps } from '../model-types'
+
+export type { PopupProps }
+
 export const Popup = defineComponent(
   (props: PopupProps) => () => {
     const { model, schema, title, okText = '保存', cancelText = '取消' } = props

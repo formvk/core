@@ -2,6 +2,12 @@ import './style.less'
 import { DialogRoot, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogClose } from 'reka-ui'
 import { defineComponent } from 'vue'
 
+export interface DialogPanelProps {
+  open?: boolean
+  title: string
+  'onUpdate:open'?: (open: boolean) => void
+}
+
 export const DialogPanel = defineComponent({
   name: 'FormvkDialogPanel',
   props: { open: Boolean, title: { type: String, required: true } },

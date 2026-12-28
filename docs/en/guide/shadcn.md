@@ -20,7 +20,7 @@ pnpm dlx shadcn-vue@latest init
 pnpm dlx shadcn-vue@latest add https://formvk.github.io/core/r/vue/v1/basic-form.json
 ```
 
-`basic-form` provides Form, FormItem, Input, Select, Submit, and Reset. Import these from `@/components/ui/formvk/basic-form` with the default UI alias. To install individual modules, replace the last URL segment with `select.json`, `input.json`, `textarea.json`, `toggle.json` (Checkbox and Switch), `radio-group.json`, or `array-items.json`. Import from the corresponding local file. The CLI installs the Formvk binding and primitive dependencies; it does not require the Formvk UI package. Reconcile upstream updates with your local edits on a separate branch.
+`basic-form` provides Form, FormItem, Input, Select, Submit, and Reset. Import these from `@/components/ui/formvk/basic-form` with the default UI alias. To install individual modules, replace the last URL segment with `select.json`, `input.json`, `textarea.json`, `toggle.json` (Checkbox and Switch), `radio-group.json`, `array-items.json`, or `preview.json` (PreviewText). Import from the corresponding local file. The CLI installs the Formvk binding and primitive dependencies; it does not require the Formvk UI package. Reconcile upstream updates with your local edits on a separate branch.
 
 Before publication, run `FORMVK_REGISTRY_URL=http://localhost:5190/r pnpm docs:dev --port 5190` in this repository and replace `https://formvk.github.io/core/r` with `http://localhost:5190/r` in the `add` commands. Regenerate edited registry sources with `pnpm registry:build` using the same environment variable.
 
@@ -52,3 +52,19 @@ Customize `--formvk-accent`, `--formvk-radius`, `--formvk-surface`, `--formvk-te
 <demo vue="../../demos/shadcn-form.vue" />
 
 Form consumes the surrounding FormProvider and calls `onFinish(values)` or `onFailed(error)` (`@finish` and `@failed` in Vue). Select prefers explicit `options` over `field.dataSource`, preserves value types, and clears to `undefined` when a `clearLabel` button is provided. Set `container` to choose the portal destination. Style semantic parts such as `[data-slot='feedback'][data-status='error']` or `[data-slot='select-content']` in your own stylesheet.
+
+## Read-pretty mode
+
+Set `pattern: 'readPretty'` on a form or field to render Input, Textarea, Select, RadioGroup, Checkbox, Switch, and ArrayItems as plain display content without inputs or add/remove/reorder buttons; child fields inherit the mode. Select and RadioGroup resolve option labels from `field.dataSource` when `options` is omitted, and Checkbox / Switch display `是` / `否`.
+
+```ts
+f.Select({ title: 'Role', enum: roleOptions, pattern: 'readPretty' })
+```
+
+The package root and the `preview` subpath also export `PreviewText` for standalone display or custom `mapReadPretty` previews. It displays `placeholder` (default `-`) for empty values, falls back to `field.dataSource` when `options` is omitted, and supports `format` plus React `children` or a Vue default slot.
+
+```tsx
+<PreviewText value={role} options={roleOptions} placeholder="-" format={value => String(value)} />
+```
+
+Use the semantic `data-slot` attributes (`control`, `label`, `preview`, `feedback`, `select-content`, and so on) with Radix/Reka `data-state` for your own styles.

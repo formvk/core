@@ -4,13 +4,11 @@ import { FormProvider, SchemaField, observer } from '@formvk/react'
 import { Button } from '../button'
 import { DialogPanel } from '../dialog'
 import type { PopupProps } from '../model-types'
-export const Popup = observer(function Popup({
-  model,
-  schema,
-  title,
-  okText = '保存',
-  cancelText = '取消',
-}: PopupProps) {
+
+export type { PopupProps }
+
+export const Popup = observer<PopupProps>(props => {
+  const { model, schema, title, okText = '保存', cancelText = '取消' } = props
   async function onSubmit() {
     try {
       await model.onSubmit()

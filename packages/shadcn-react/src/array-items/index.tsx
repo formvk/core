@@ -1,18 +1,22 @@
 import './style.less'
 import { observer, RecursionField, useField, useFieldSchema, type ArrayField } from '@formvk/react'
-export const ArrayItems = observer(function ArrayItems({
-  createItem = () => ({}),
-  addText = '添加',
-  removeText = '删除',
-  moveUpText = '上移',
-  moveDownText = '下移',
-}: {
+
+export interface ArrayItemsProps {
   createItem?: () => unknown
   addText?: string
   removeText?: string
   moveUpText?: string
   moveDownText?: string
-}) {
+}
+
+export const ArrayItems = observer<ArrayItemsProps>(props => {
+  const {
+    createItem = () => ({}),
+    addText = '添加',
+    removeText = '删除',
+    moveUpText = '上移',
+    moveDownText = '下移',
+  } = props
   const field = useField<ArrayField>()
   const schema = useFieldSchema()
   const items = schema.items

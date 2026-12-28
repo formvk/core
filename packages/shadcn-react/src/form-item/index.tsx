@@ -4,12 +4,13 @@ import { useId, type HTMLAttributes, type ReactNode } from 'react'
 
 import { ItemContext } from '../control'
 
-export const FormItem = observer(function FormItem({
-  label,
-  description,
-  children,
-  ...rest
-}: HTMLAttributes<HTMLDivElement> & { label?: ReactNode; description?: ReactNode }) {
+export interface FormItemProps extends HTMLAttributes<HTMLDivElement> {
+  label?: ReactNode
+  description?: ReactNode
+}
+
+export const FormItem = observer<FormItemProps>(props => {
+  const { label, description, children, ...rest } = props
   const field = useField<Field>(true)
   const id = useId()
   const title = label ?? field?.title

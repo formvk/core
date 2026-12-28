@@ -101,7 +101,7 @@ const scope = reactive({
 ```
 
 - `ExpressionScope` 必须放在 `FormProvider` 内部：`FormProvider` 会重置内层表达式作用域，外层 `ExpressionScope` 不会生效。
-- 选项统一写在 `enum`（支持 `{ label, value }`），运行时落到 `field.dataSource`；控件读 `field.dataSource`，或由桥接层 `mapProps({ dataSource: 'options' })` 映射成 `options`，不要在 schema 里写 `componentProps.options`。
+- 默认规则：选项写在 schema 顶层 `enum`（支持 `{ label, value }`），运行时落到 `field.dataSource`，不要在 schema 里写 `componentProps.options`；Select 等枚举控件未传 `options` 时默认从 `field.dataSource` 取枚举值（只认 `options` 的第三方控件由桥接层内部映射）。
 - 接口返回选项后直接更新 `scope.$roleOptions`，`field.dataSource` 会自动更新。
 - 静态的工具函数、常量也可以放在 `createSchemaOptions({ components, scope })` 里；组件内随状态变化的数据用 `ExpressionScope` + `reactive`。
 

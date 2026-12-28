@@ -4,6 +4,11 @@ import { computed, defineComponent, provide, useId } from 'vue'
 
 import { itemKey } from '../control'
 
+export interface FormItemProps {
+  label?: string
+  description?: string
+}
+
 export const FormItem = defineComponent({
   name: 'FormItem',
   props: { label: String, description: String },

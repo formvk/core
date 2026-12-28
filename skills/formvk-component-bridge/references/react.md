@@ -19,9 +19,11 @@ interface Option {
 
 export const SelectField = observer(function SelectField(props: { options?: Option[] }) {
   const field = useField<Field>()
+  const options = props.options ?? (field?.dataSource as Option[] | undefined) ?? []
   return (
     <Select
       {...props}
+      options={options}
       value={field?.value as string | undefined}
       disabled={field?.disabled || field?.readOnly}
       onChange={value => field?.setValue(value)}
@@ -52,7 +54,7 @@ export const Select = connect(
 )
 ```
 
-Ant Design Select 正好用 `options`，所以 `dataSource: 'options'` 把 schema 的 `enum`（运行时 `field.dataSource`）直接接到组件上；消费方写 `f.Select({ enum: [...] })`。
+默认契约：控件未传 `options` 时从 `field.dataSource` 取枚举值，显式 `options` 优先。Ant Design Select 正好用 `options`，所以桥接层用 `dataSource: 'options'` 把 schema 的 `enum`（运行时 `field.dataSource`）直接接到组件上；消费方默认写 `f.Select({ enum: [...] })`，不需要传 `options`。
 
 输入框这类原生事件控件可以直接依赖注入的 `onChange`：
 

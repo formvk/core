@@ -1,25 +1,22 @@
 import './style.less'
-import { observer } from '@formvk/react'
+import { connect, mapReadPretty, observer } from '@formvk/react'
 import * as Toggle from '@radix-ui/react-switch'
 import type { ButtonHTMLAttributes } from 'react'
 
 import { useControl } from '../control'
+import { PreviewText, type PreviewTextProps } from '../preview'
 
-type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'onChange'> & {
+export interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'onChange'> {
   value?: boolean
   readOnly?: boolean
   onChange?: (value: boolean) => void
 }
-export const Switch = observer(function BooleanControl({ value, onChange, readOnly, children, ...props }: Props) {
-  const { pretty, attrs } = useControl()
-  if (pretty)
-    return (
-      <span data-formvk="react" data-slot="preview">
-        {value ? '是' : '否'}
-      </span>
-    )
+
+const InternalSwitch = observer<SwitchProps>(props => {
+  const { value, onChange, readOnly, children, ...rest } = props
+  const { attrs } = useControl()
   const shared = {
-    ...props,
+    ...rest,
     ...attrs,
     'data-formvk': 'react',
     'data-slot': 'control',
@@ -39,3 +36,9 @@ export const Switch = observer(function BooleanControl({ value, onChange, readOn
     </Toggle.Root>
   )
 })
+
+const PreviewBoolean = observer<PreviewTextProps>(props => (
+  <PreviewText {...props} format={next => (next ? '是' : '否')} />
+))
+
+export const Switch = connect(InternalSwitch, mapReadPretty(PreviewBoolean))

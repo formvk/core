@@ -1,4 +1,5 @@
 import './style.less'
+import { observer } from '@formvk/react'
 import type { ReactNode } from 'react'
 
 import { Button } from '../button'
@@ -39,20 +40,21 @@ function toCellText(value: unknown): string {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : ''
 }
 
-export function Table<TRecord>({
-  columns,
-  records,
-  actions,
-  pagination,
-  empty = '暂无数据',
-  actionsTitle = '操作',
-  prevText = '上一页',
-  nextText = '下一页',
-  createText,
-  toolbar,
-  onPageChange,
-  onCreate,
-}: TableProps<TRecord>) {
+const InternalTable = observer<TableProps<unknown>>(props => {
+  const {
+    columns,
+    records,
+    actions,
+    pagination,
+    empty = '暂无数据',
+    actionsTitle = '操作',
+    prevText = '上一页',
+    nextText = '下一页',
+    createText,
+    toolbar,
+    onPageChange,
+    onCreate,
+  } = props
   const pageCount = pagination ? Math.max(1, Math.ceil(pagination.total / pagination.pageSize)) : 1
 
   return (
@@ -143,4 +145,6 @@ export function Table<TRecord>({
       ) : null}
     </div>
   )
-}
+})
+
+export const Table = InternalTable as unknown as <TRecord>(props: TableProps<TRecord>) => ReactNode

@@ -4,6 +4,9 @@ import { defineComponent } from 'vue'
 
 import { Button } from '../button'
 import type { SearchProps } from '../model-types'
+
+export type { SearchProps }
+
 export const Search = defineComponent(
   (props: SearchProps) => () => {
     const { model, schema, searchText = '搜索', resetText = '重置' } = props

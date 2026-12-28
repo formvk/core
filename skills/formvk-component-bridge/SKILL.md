@@ -81,9 +81,11 @@ packages/<ui>/
 
 React 的 `mapProps` / `mapReadPretty` 自带 `observer`；`connect` 本身不加。只用 `connect(target)` 且不套 mapper 时，需要自己补 `observer`。
 
-### 数据源命名差异
+### 默认规则：枚举与选项
 
-schema 用 `enum` 声明数据源，运行时落在 `field.dataSource`；多数 Select 类组件的 prop 却叫 `options`。这是桥接层最常见的重命名，用 `connect` + `mapProps` 消除，不要为此改控件或手写透传组件：
+- **控件侧默认消费 `field.dataSource`**：Select 等枚举控件未传 `options` 时，默认从 `field.dataSource` 取枚举值；显式 `options` 优先，只在需要覆盖 schema 数据源时传。不要要求调用方写 `componentProps.options`，也不要把 `mapProps({ dataSource: 'options' })` 当成使用前提。
+- **Schema / Demo 侧默认用 `enum`**：选项声明在字段 schema 顶层 `enum: [...]`（支持 `{ label, value }` 或表达式），运行时落到 `field.dataSource`，不写 `componentProps.options`。
+- schema 的 `enum` 运行时存放在 `field.dataSource`；原控件只认 `options` 时，由桥接层内部吸收差异：控件读取 `options ?? field.dataSource`，或简单场景用 `connect` + `mapProps({ dataSource: 'options' })`。纯映射写法见下方示例及 [Vue 速查](references/vue.md#mapper-适配) / [React 速查](references/react.md#mapper-适配)。
 
 ```ts
 export const Select = connect(
@@ -92,10 +94,8 @@ export const Select = connect(
 )
 ```
 
-- 消费方写 `f.Select({ enum: [...] })`，`enum` 继续参与校验与类型推导。
+- 消费方默认写 `f.Select({ enum: [...] })`，不需要传 `options`；显式 `options` 仍可覆盖 `field.dataSource`。
 - `mapProps` 已处理字段值无效、无字段上下文等边界，不需要自己判断 `field.dataSource`。
-
-具体 mapper 写法见 [Vue 速查](references/vue.md#mapper-适配) 与 [React 速查](references/react.md#mapper-适配)。
 
 ## 装饰器契约
 
@@ -205,7 +205,7 @@ vitest + happy-dom。至少覆盖：
 
 - React 组件读了字段却漏掉 `observer`，值变化不会重渲染。
 - 把 UI 库的 `modelValue` 协议再手动映射成 `value`，Vue 控件字段不会更新；Vue 直接用 `v-model` 即可，React 才用 `value` + `onChange`。
-- Select 组件漏掉 `dataSource: 'options'` 映射，下拉会永远是空的。
+- Select 控件未传 `options` 时没有读取 `field.dataSource`（或未把 `dataSource` 映射给只认 `options` 的原控件），下拉会是空的；默认契约是未传 `options` 时从 `field.dataSource` 消费枚举值。
 - `mapProps` 重命名 `value` 后会删掉原 `value`（React 场景）；Vue 的值走 `modelValue`，无需映射。原生元素需要只读时额外映射 `readOnly: 'readonly'`。
 - Vue 包装组件声明了目标 prop 后，`mapProps` 拿不到它（只处理 attrs），应保持包装层不声明这些 props。
 - 用 `disabled` 模拟只读展示，错误信息与格式化都会丢；使用 `mapReadPretty`。

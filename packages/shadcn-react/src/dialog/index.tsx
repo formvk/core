@@ -1,18 +1,17 @@
 import './style.less'
+import { observer } from '@formvk/react'
 import * as Dialog from '@radix-ui/react-dialog'
 import type { ReactNode } from 'react'
 
-export function DialogPanel({
-  open,
-  onOpenChange,
-  title,
-  children,
-}: {
+export interface DialogPanelProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   children?: ReactNode
-}) {
+}
+
+export const DialogPanel = observer<DialogPanelProps>(props => {
+  const { open, onOpenChange, title, children } = props
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -27,4 +26,4 @@ export function DialogPanel({
       </Dialog.Portal>
     </Dialog.Root>
   )
-}
+})

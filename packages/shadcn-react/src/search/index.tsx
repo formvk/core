@@ -3,12 +3,11 @@ import { FormProvider, SchemaField, observer } from '@formvk/react'
 
 import { Button } from '../button'
 import type { SearchProps } from '../model-types'
-export const Search = observer(function Search({
-  model,
-  schema,
-  searchText = '搜索',
-  resetText = '重置',
-}: SearchProps) {
+
+export type { SearchProps }
+
+export const Search = observer<SearchProps>(props => {
+  const { model, schema, searchText = '搜索', resetText = '重置' } = props
   async function onReset() {
     await model.form.reset()
     await model.resetSearch()

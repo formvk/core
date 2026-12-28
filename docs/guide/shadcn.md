@@ -19,7 +19,7 @@ pnpm dlx shadcn-vue@latest init
 pnpm dlx shadcn-vue@latest add https://formvk.github.io/core/r/vue/v1/basic-form.json
 ```
 
-`basic-form` 包含 `Form`、`FormItem`、`Input`、`Select`、`Submit`、`Reset`。按需添加时，把 URL 最后一段换为 `select.json`、`radio-group.json`、`toggle.json`（Checkbox、Switch）、`input.json`、`textarea.json`或 `array-items.json`。CLI 会一并复制依赖模块；不需要安装 `@formvk/shadcn-*`。默认 UI 别名下，从 `@/components/ui/formvk/basic-form` 导入基础组件，单组件从同目录对应模块导入。更新已改过的文件时，在独立分支查看 diff 再合并。
+`basic-form` 包含 `Form`、`FormItem`、`Input`、`Select`、`Submit`、`Reset`。按需添加时，把 URL 最后一段换为 `select.json`、`radio-group.json`、`toggle.json`（Checkbox、Switch）、`input.json`、`textarea.json`、`array-items.json`或 `preview.json`（PreviewText）。CLI 会一并复制依赖模块；不需要安装 `@formvk/shadcn-*`。默认 UI 别名下，从 `@/components/ui/formvk/basic-form` 导入基础组件，单组件从同目录对应模块导入。更新已改过的文件时，在独立分支查看 diff 再合并。
 
 发布前可在本仓库本地验证 CLI：运行 `FORMVK_REGISTRY_URL=http://localhost:5190/r pnpm docs:dev --port 5190`，再将 `add` 命令中的 `https://formvk.github.io/core/r` 换为 `http://localhost:5190/r`。每次修改组件源码后，使用相同的环境变量重新运行 `pnpm registry:build`。
 
@@ -52,7 +52,21 @@ import { Select } from '@formvk/shadcn-vue/select'
 
 `Form` 使用上层 `FormProvider` 的表单实例。提交成功调用 `onFinish(values)`，失败调用 `onFailed(error)`（Vue 对应 `@finish`、`@failed`）。`Select` 的 `options` 优先于字段的 `dataSource`；设置 `clearLabel` 可显示清空按钮，清空写入 `undefined`。用 `container` 指定下拉层挂载位置。
 
-样式可通过 `data-slot="control"`、`label`、`feedback`、`select-content` 等语义节点和 Radix/Reka 的 `data-state` 定制。比如：
+## 阅读态
+
+将表单或字段设为 `pattern: 'readPretty'` 后，`Input`、`Textarea`、`Select`、`RadioGroup`、`Checkbox`、`Switch` 与 `ArrayItems` 会渲染纯展示内容，不渲染输入控件或增删排序按钮，子字段会继承该模式。`Select` / `RadioGroup` 在未传 `options` 时从 `field.dataSource` 解析选项标签，`Checkbox` / `Switch` 显示「是 / 否」。
+
+```ts
+f.Select({ title: '角色', enum: roleOptions, pattern: 'readPretty' })
+```
+
+包根和 `preview` 子路径还导出 `PreviewText`，可用于独立展示或配合 `mapReadPretty` 自定义阅读态。`value` 为空时显示 `placeholder`（默认 `-`），未传 `options` 时读取 `field.dataSource`，支持 `format` 以及 React `children` / Vue 默认插槽。
+
+```tsx
+<PreviewText value={role} options={roleOptions} placeholder="-" format={value => String(value)} />
+```
+
+样式可通过 `data-slot="control"`、`label`、`preview`、`feedback`、`select-content` 等语义节点和 Radix/Reka 的 `data-state` 定制。比如：
 
 ```css
 [data-slot='feedback'][data-status='error'] {

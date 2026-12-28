@@ -1,10 +1,21 @@
 import './style.less'
+import { connect, mapReadPretty } from '@formvk/vue'
 import { RadioGroupRoot, RadioGroupItem, RadioGroupIndicator } from 'reka-ui'
 import { defineComponent, type PropType } from 'vue'
 
 import { useControl } from '../control'
 import { encode, normalize, type Option, type OptionValue } from '../options'
-export const RadioGroup = defineComponent({
+import { PreviewText } from '../preview'
+
+export interface RadioGroupProps {
+  modelValue?: OptionValue
+  options?: Option[]
+  disabled?: boolean
+  readOnly?: boolean
+  'onUpdate:modelValue'?: (value: OptionValue) => void
+}
+
+const InternalRadioGroup = defineComponent({
   name: 'RadioGroup',
   inheritAttrs: false,
   props: {
@@ -18,15 +29,9 @@ export const RadioGroup = defineComponent({
     const control = useControl()
     return () => {
       const items = normalize(props.options ?? control.field.value?.dataSource)
-      if (control.pretty.value)
-        return (
-          <span data-formvk="vue" data-slot="preview">
-            {items.find(i => i.value === props.modelValue)?.label}
-          </span>
-        )
       return (
         <RadioGroupRoot
-          {...{ ...attrs, tabindex: -1 }}
+          {...attrs}
           {...control.attrs?.value}
           data-formvk="vue"
           data-slot="control"
@@ -55,3 +60,5 @@ export const RadioGroup = defineComponent({
     }
   },
 })
+
+export const RadioGroup = connect(InternalRadioGroup, mapReadPretty(PreviewText))

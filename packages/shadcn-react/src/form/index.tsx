@@ -1,19 +1,19 @@
 import './style.less'
-import { useForm } from '@formvk/react'
+import { observer, useForm } from '@formvk/react'
 import { useRef, type FormHTMLAttributes } from 'react'
-export function Form({
-  onFinish,
-  onFailed,
-  ...props
-}: Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'onReset'> & {
+
+export interface FormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'onReset'> {
   onFinish?: (values: Record<string, unknown>) => Promise<unknown> | void
   onFailed?: (error: unknown) => void
-}) {
+}
+
+export const Form = observer<FormProps>(props => {
+  const { onFinish, onFailed, ...rest } = props
   const form = useForm()
   const busy = useRef(false)
   return (
     <form
-      {...props}
+      {...rest}
       noValidate
       data-formvk="react"
       data-slot="form"
@@ -37,4 +37,4 @@ export function Form({
       }}
     />
   )
-}
+})

@@ -1,6 +1,12 @@
 import './style.less'
 import { useForm } from '@formvk/vue'
 import { defineComponent, nextTick, type PropType } from 'vue'
+
+export interface FormProps {
+  onFinish?: (values: Record<string, unknown>) => Promise<unknown> | void
+  onFailed?: (error: unknown) => void
+}
+
 export const Form = defineComponent({
   name: 'Form',
   props: { onFinish: Function as PropType<(values: Record<string, unknown>) => Promise<unknown> | void> },

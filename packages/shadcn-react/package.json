@@ -95,6 +95,10 @@
     "./switch": {
       "types": "./dist/switch/index.d.ts",
       "import": "./dist/switch/styled.js"
+    },
+    "./preview": {
+      "types": "./dist/preview/index.d.ts",
+      "import": "./dist/preview/styled.js"
     }
   },
   "publishConfig": {

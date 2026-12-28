@@ -1,25 +1,22 @@
 import './style.less'
-import { observer } from '@formvk/react'
+import { connect, mapReadPretty, observer } from '@formvk/react'
 import * as Check from '@radix-ui/react-checkbox'
 import type { ButtonHTMLAttributes } from 'react'
 
 import { useControl } from '../control'
+import { PreviewText, type PreviewTextProps } from '../preview'
 
-type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'onChange'> & {
+export interface CheckboxProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'onChange'> {
   value?: boolean
   readOnly?: boolean
   onChange?: (value: boolean) => void
 }
-export const Checkbox = observer(function BooleanControl({ value, onChange, readOnly, children, ...props }: Props) {
-  const { pretty, attrs } = useControl()
-  if (pretty)
-    return (
-      <span data-formvk="react" data-slot="preview">
-        {value ? '是' : '否'}
-      </span>
-    )
+
+const InternalCheckbox = observer<CheckboxProps>(props => {
+  const { value, onChange, readOnly, children, ...rest } = props
+  const { attrs } = useControl()
   const shared = {
-    ...props,
+    ...rest,
     ...attrs,
     'data-formvk': 'react',
     'data-slot': 'control',
@@ -39,3 +36,9 @@ export const Checkbox = observer(function BooleanControl({ value, onChange, read
     </Check.Root>
   )
 })
+
+const PreviewBoolean = observer<PreviewTextProps>(props => (
+  <PreviewText {...props} format={next => (next ? '是' : '否')} />
+))
+
+export const Checkbox = connect(InternalCheckbox, mapReadPretty(PreviewBoolean))

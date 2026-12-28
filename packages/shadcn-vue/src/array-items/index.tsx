@@ -1,8 +1,18 @@
 import './style.less'
 import { RecursionField, useField, useFieldSchema, type ArrayField } from '@formvk/vue'
 import { defineComponent, type PropType } from 'vue'
+
+export interface ArrayItemsProps {
+  createItem?: () => unknown
+  addText?: string
+  removeText?: string
+  moveUpText?: string
+  moveDownText?: string
+}
+
 export const ArrayItems = defineComponent({
   name: 'ArrayItems',
+  inheritAttrs: false,
   props: {
     createItem: Function as PropType<() => unknown>,
     addText: { type: String, default: '添加' },

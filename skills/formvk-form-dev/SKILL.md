@@ -30,6 +30,11 @@ description: Build Vue 3 or React forms with formvk (schema, validation, reactio
 - `onFieldValueChange`、`onFormSubmit` 等 effect 钩子，以及 `Field`、`ArrayField` 等模型类型，从 `@formvk/core` 导入（从绑定包导入也可用）。
 - React 组件读取字段或表单状态时必须用 `observer` 包裹；Vue 不需要。
 
+## 默认规则：Select 枚举
+
+- **Schema 侧默认用 `enum`**：选项写在字段 schema 顶层 `enum: [...]` 或 `enum: '{{ $options }}'`（支持 `{ label, value }`），不要写 `componentProps.options`。`enum` 在运行时落到 `field.dataSource`。
+- **控件侧默认消费 `field.dataSource`**：Select 等枚举控件未传 `options` 时默认从 `field.dataSource` 取枚举值；显式 `options` 优先。业务只需写 `f.Select({ enum: [...] })`，不需要再传 `componentProps.options`。
+
 ## 开发流程
 
 1. **定框架与入口包**：Vue 3 用 `@formvk/vue`；React 用 `@formvk/react` + `@formvk/reactive-react`。
@@ -37,7 +42,7 @@ description: Build Vue 3 or React forms with formvk (schema, validation, reactio
 3. **表单组件内建 form**：Vue 在 `<script setup>` 里 `createForm(...)`；React 用 `useState(() => createForm(...))`。应用最外层渲染一次 `OptionsProvider`，再 `FormProvider` → `SchemaField`。
 4. **字段状态写 schema 顶层键**：`title`、`description`、`required`、`disabled` / `readOnly` / `readPretty`、`visible`、`default` 不复制进 `componentProps`。
 5. **动态数据走 `scope`**：用 `ExpressionScope` 注入响应式 scope（Vue 用 `reactive`，React 用 `reactive` + `useState` 固定引用），schema 里用 `{{ $xxx }}` 或 reaction 的 `scope.$xxx` 读取；状态变化不重建 schema。
-6. **选项用 `enum`**：schema 写 `enum: [...]` 或 `enum: '{{ $options }}'`，运行时落在 `field.dataSource`；不要写 `componentProps.options`。
+6. **选项用 `enum`**：schema 写 `enum: [...]` 或 `enum: '{{ $options }}'`，运行时落在 `field.dataSource`，不要写 `componentProps.options`；Select 等枚举控件未传 `options` 时会默认消费 `field.dataSource`。
 7. **联动**：派生值用表达式；字段状态切换用 `reactions`；命令式/异步逻辑用 `effects`（`onFieldValueChange` 等）。
 8. **提交与重置**：`await form.submit()`、`form.validate(pattern?)`、`form.reset(pattern?, options?)`。
 
@@ -47,7 +52,7 @@ description: Build Vue 3 or React forms with formvk (schema, validation, reactio
 - 状态变化后字段反复重建 / 输入失焦 → `createSchema` 写进了组件渲染、`computed` 或 `useMemo`；把 schema 移到模块级，动态数据改走 `scope`。
 - React 值变了界面不更新 → 读取字段/表单状态的组件漏了 `observer`；用 `FormConsumer` 或 `mapProps` 等已自动包裹的组件。
 - `useField()` 报 context 不存在 → 组件不在 `SchemaField` / `RecursionField` 子树内；移到字段子树内，或改用安全读取 `useField(true)`。
-- 下拉选项为空 → 控件只认 `options`，而 schema 的 `enum` 落在 `field.dataSource`；用桥接层 `mapProps({ dataSource: 'options' })`，或控件直接读 `field.dataSource`。
+- 下拉选项为空 → 控件未传 `options` 时没有默认读取 `field.dataSource`；默认应支持 `options ?? field.dataSource`，只认 `options` 的第三方控件由桥接层 `mapProps({ dataSource: 'options' })` 转换。
 - `f.Input` / `f.ArrayItems` 类型报不存在 → 组件名没在组件 map 声明（类型层面）；补注册，或退回 `f.Field({ component: 'Input' })`，数组组件还需 `arrayComponents`。
 
 ## 心智模型
@@ -145,7 +150,7 @@ const schema = createSchema({
 - `f.Field(schema?)` 默认 `type: 'string'`；`f.Object(properties, schema?)`、`f.Array(items, schema?)`、`f.Void(properties, schema?)` 分别对应 object / array / void 节点。
 - 数组项 creator 作为 `f.Array` 的第一个参数；注册数组组件后用 `f.ArrayItems(items, schema?)`。
 - `component` 与 `decorator` 填组件 map 的键名，也可直接填组件引用。
-- 下拉数据源优先用 `enum: [...]`（支持 `{ label, value }`），运行时落到 `field.dataSource`，不要写 `componentProps.options`；Select 控件一般叫 `options`，这层差异由桥接包的 `mapProps({ dataSource: 'options' })` 吸收，写 schema 时不用改键名。
+- 下拉数据源优先用 `enum: [...]`（支持 `{ label, value }`），运行时落到 `field.dataSource`，不要写 `componentProps.options`；Select 等枚举控件未传 `options` 时默认从 `field.dataSource` 取枚举值，显式 `options` 优先，写 schema 时不用改键名。
 - 表达式写成 `{{ ... }}` 字符串，可用 `$values`、`$form`、`$self`、`$record`、`$records`、`$index`、`$lookup` 与 scope 里的 `$xxx`。
 
 ## 校验

@@ -4,6 +4,5 @@ import type { AriaAttributes } from 'react'
 
 export const ItemContext = createContext<AriaAttributes & { id?: string }>({})
 export function useControl() {
-  const field = useField<Field>(true)
-  return { field, pretty: field?.pattern === 'readPretty', attrs: useContext(ItemContext) }
+  return { field: useField<Field>(true), attrs: useContext(ItemContext) }
 }

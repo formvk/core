@@ -1,4 +1,5 @@
 import './style.less'
+import { connect, mapReadPretty } from '@formvk/vue'
 import {
   SelectContent,
   SelectItem,
@@ -13,7 +14,21 @@ import { defineComponent, ref, type PropType } from 'vue'
 
 import { useControl } from '../control'
 import { encode, normalize, type Option, type OptionValue } from '../options'
-export const Select = defineComponent({
+import { PreviewText } from '../preview'
+
+export interface SelectProps {
+  modelValue?: OptionValue
+  options?: Option[]
+  disabled?: boolean
+  readOnly?: boolean
+  placeholder?: string
+  container?: string | HTMLElement
+  clearLabel?: string
+  'onUpdate:modelValue'?: (value: OptionValue | undefined) => void
+  onBlur?: (event: FocusEvent) => void
+}
+
+const InternalSelect = defineComponent({
   name: 'Select',
   inheritAttrs: false,
   props: {
@@ -35,12 +50,6 @@ export const Select = defineComponent({
     return () => {
       const items = normalize(props.options ?? control.field.value?.dataSource)
       const selected = items.find(i => i.value === props.modelValue)
-      if (control.pretty.value)
-        return (
-          <span data-formvk="vue" data-slot="preview">
-            {selected?.label ?? String(props.modelValue ?? '')}
-          </span>
-        )
       return (
         <SelectRoot
           modelValue={encode(selected?.value)}
@@ -96,3 +105,5 @@ export const Select = defineComponent({
     }
   },
 })
+
+export const Select = connect(InternalSelect, mapReadPretty(PreviewText))

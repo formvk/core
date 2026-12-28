@@ -1,0 +1,10 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[data-slot='preview']) {
+  .surface();
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

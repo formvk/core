@@ -1,33 +1,27 @@
 import './style.less'
-import { observer } from '@formvk/react'
+import { connect, mapReadPretty, observer } from '@formvk/react'
 import * as Radio from '@radix-ui/react-radio-group'
 import type { ComponentProps } from 'react'
 
 import { useControl } from '../control'
 import { encode, normalize, type Option, type OptionValue } from '../options'
+import { PreviewText } from '../preview'
 
-export const RadioGroup = observer(function RadioGroup({
-  value,
-  options,
-  readOnly,
-  disabled,
-  onChange,
-  ...rest
-}: Omit<ComponentProps<typeof Radio.Root>, 'value' | 'onChange' | 'onValueChange'> & {
+export interface RadioGroupProps extends Omit<
+  ComponentProps<typeof Radio.Root>,
+  'value' | 'onChange' | 'onValueChange'
+> {
   value?: OptionValue
   options?: Option[]
   readOnly?: boolean
   disabled?: boolean
   onChange?: (v: OptionValue) => void
-}) {
-  const { field, pretty, attrs } = useControl()
+}
+
+const InternalRadioGroup = observer<RadioGroupProps>(props => {
+  const { value, options, readOnly, disabled, onChange, ...rest } = props
+  const { field, attrs } = useControl()
   const items = normalize(options ?? field?.dataSource)
-  if (pretty)
-    return (
-      <span data-formvk="react" data-slot="preview">
-        {items.find(i => i.value === value)?.label}
-      </span>
-    )
   return (
     <Radio.Root
       {...rest}
@@ -58,3 +52,5 @@ export const RadioGroup = observer(function RadioGroup({
     </Radio.Root>
   )
 })
+
+export const RadioGroup = connect(InternalRadioGroup, mapReadPretty(PreviewText))

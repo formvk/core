@@ -3,6 +3,11 @@ import { useForm } from '@formvk/vue'
 import { defineComponent } from 'vue'
 
 import { Button } from '../button'
+
+export interface SubmitProps {
+  disabled?: boolean
+}
+
 export const Submit = defineComponent({
   name: 'Submit',
   props: { disabled: Boolean },

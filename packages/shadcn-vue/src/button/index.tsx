@@ -1,6 +1,12 @@
 import './style.less'
 import { defineComponent, type PropType } from 'vue'
 
+export interface ButtonProps {
+  type?: 'button' | 'submit' | 'reset'
+  disabled?: boolean
+  variant?: 'default' | 'outline' | 'danger'
+}
+
 export const Button = defineComponent({
   name: 'FormvkButton',
   props: {

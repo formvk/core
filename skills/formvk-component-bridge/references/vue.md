@@ -11,10 +11,14 @@ Vue 3 下的桥接代码。字段契约、mapper 语义、装饰器与数组契�
 import type { Field } from '@formvk/core'
 import { useField } from '@formvk/vue'
 import { ElOption, ElSelect } from 'element-plus'
+import { computed } from 'vue'
 
-defineProps<{ options?: Array<{ label: string; value: string }> }>()
+const props = defineProps<{ options?: Array<{ label: string; value: string }> }>()
 
 const fieldRef = useField<Field>()
+const resolvedOptions = computed(
+  () => props.options ?? (fieldRef.value?.dataSource as Array<{ label: string; value: string }> | undefined) ?? []
+)
 </script>
 
 <template>
@@ -23,7 +27,7 @@ const fieldRef = useField<Field>()
     :disabled="fieldRef?.disabled || fieldRef?.readOnly"
     @update:model-value="fieldRef?.setValue($event)"
   >
-    <ElOption v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+    <ElOption v-for="item in resolvedOptions" :key="item.value" :label="item.label" :value="item.value" />
   </ElSelect>
 </template>
 ```
@@ -47,13 +51,13 @@ export const Input = connect(ElInput, mapProps({ readOnly: 'readonly' }), mapRea
 - 日期等需要值转换的控件，在函数 mapper 里转换字段值，变更时再通过 `update:modelValue` 转回表单存储的格式。
 - 只读展示组件从透传 props 里拿 `modelValue`，必要时合并 `readPrettyProps`。
 
-Select 的数据源来自 `field.dataSource`（schema 里的 `enum`），Element Plus 则需要 `options`。先包一层把 `options` 渲染成 `ElOption`，再在 mapper 里重命名：
+Select 的默认数据源来自 `field.dataSource`（schema 里的 `enum`），显式 `options` 优先。Element Plus 需要 `options`，桥接控件内部应写成 `options ?? field.dataSource`；若用 `connect` 纯映射原控件，则用 `mapProps({ dataSource: 'options' })` 吸收差异：
 
 ```ts
 export const Select = connect(BaseSelect, mapProps({ dataSource: 'options' }))
 ```
 
-消费方写 `f.Select({ enum: [...] })` 即可，`dataSource → options` 的差异被桥接层吸收。
+消费方默认写 `f.Select({ enum: [...] })`，不需要传 `options`；显式 `options` 可覆盖数据源，`dataSource → options` 的差异由桥接层吸收。
 
 ## 装饰器
 
