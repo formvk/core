@@ -1,0 +1,49 @@
+@kit: ~'[data-formvk="react"]';
+@surface: var(--formvk-surface, light-dark(#fff, #202124));
+@text: var(--formvk-text, light-dark(#20242b, #eeeef1));
+@border: var(--formvk-border, light-dark(#c5cad2, #555a65));
+@accent: var(--formvk-accent, #2563eb);
+@danger: var(--formvk-danger, light-dark(#b42318, #ffa69e));
+@radius: var(--formvk-radius, 0.375rem);
+
+.surface() {
+  box-sizing: border-box;
+  color: @text;
+  :where(.dark, [data-theme='dark']) & {
+    color-scheme: dark;
+  }
+}
+.control() {
+  .surface();
+  border: 1px solid @border;
+  border-radius: @radius;
+  background: @surface;
+  padding: 0.35rem 0.7rem;
+  min-height: 2rem;
+  font: inherit;
+  line-height: 1.4;
+  &:focus-visible {
+    outline: 2px solid @accent;
+    outline-offset: 2px;
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  &[aria-invalid='true'] {
+    border-color: @danger;
+  }
+}
+.floating() {
+  .surface();
+  background: @surface;
+  border: 1px solid @border;
+  border-radius: @radius;
+  box-shadow: 0 6px 24px #0002;
+}
+.actions() {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

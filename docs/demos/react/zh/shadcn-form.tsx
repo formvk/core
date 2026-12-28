@@ -1,4 +1,3 @@
-import '@formvk/shadcn-react/styles.css'
 import { createForm, createSchemaOptions, createSchema, FormProvider, SchemaField } from '@formvk/react'
 import { Input, Select, Form, FormItem, Submit, Reset } from '@formvk/shadcn-react'
 import { useState } from 'react'

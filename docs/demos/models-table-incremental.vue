@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { TableModel } from '@formvk/models'
 
-import '@formvk/shadcn-vue/styles.css'
 import './components/demo.css'
 import { Button } from '@formvk/shadcn-vue'
 import { onMounted } from 'vue'

@@ -1,0 +1,39 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[role='combobox']) {
+  .control();
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+  cursor: pointer;
+  &::after {
+    content: '▾';
+    float: inline-end;
+  }
+}
+:where(@{kit}[data-slot='clear']) {
+  .control();
+  cursor: pointer;
+}
+:where(@{kit}[data-slot='select-content']) {
+  .floating();
+  z-index: 102;
+  min-width: var(--reka-select-trigger-width, 8rem);
+  max-height: min(18rem, 50vh);
+  overflow: auto;
+  padding: 0.25rem;
+  [data-slot='option'] {
+    padding: 0.35rem 0.65rem;
+    cursor: pointer;
+  }
+  [data-highlighted] {
+    background: var(--formvk-hover, light-dark(#f0f3f8, #303641));
+    outline: none;
+  }
+  [data-disabled] {
+    opacity: 0.5;
+  }
+  [data-state='checked'] {
+    font-weight: 650;
+  }
+}

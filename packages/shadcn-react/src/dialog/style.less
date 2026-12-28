@@ -1,0 +1,30 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[data-slot='dialog-overlay']) {
+  position: fixed;
+  inset: 0;
+  background: #0007;
+  z-index: 100;
+}
+:where(@{kit}[data-slot='dialog-content']) {
+  .floating();
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: 85vh;
+  overflow: auto;
+  padding: 1.25rem;
+  [data-slot='dialog-title'] {
+    margin: 0 2rem 0.8rem 0;
+    font-weight: 650;
+  }
+  [data-slot='dialog-close'] {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+    cursor: pointer;
+  }
+}

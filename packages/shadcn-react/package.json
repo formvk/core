@@ -15,7 +15,9 @@
   ],
   "type": "module",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/*.less",
+    "./dist/*/styled.js"
   ],
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -25,13 +27,78 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./*/style.css": "./dist/*/style.css",
+    "./search": {
+      "types": "./dist/search/index.d.ts",
+      "import": "./dist/search/styled.js"
+    },
+    "./form-item": {
+      "types": "./dist/form-item/index.d.ts",
+      "import": "./dist/form-item/styled.js"
+    },
+    "./radio-group": {
+      "types": "./dist/radio-group/index.d.ts",
+      "import": "./dist/radio-group/styled.js"
+    },
+    "./popup": {
+      "types": "./dist/popup/index.d.ts",
+      "import": "./dist/popup/styled.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog/index.d.ts",
+      "import": "./dist/dialog/styled.js"
+    },
+    "./table": {
+      "types": "./dist/table/index.d.ts",
+      "import": "./dist/table/styled.js"
+    },
+    "./button": {
+      "types": "./dist/button/index.d.ts",
+      "import": "./dist/button/styled.js"
+    },
+    "./array-items": {
+      "types": "./dist/array-items/index.d.ts",
+      "import": "./dist/array-items/styled.js"
+    },
+    "./select": {
+      "types": "./dist/select/index.d.ts",
+      "import": "./dist/select/styled.js"
+    },
+    "./input": {
+      "types": "./dist/input/index.d.ts",
+      "import": "./dist/input/styled.js"
+    },
+    "./form": {
+      "types": "./dist/form/index.d.ts",
+      "import": "./dist/form/styled.js"
+    },
+    "./submit": {
+      "types": "./dist/submit/index.d.ts",
+      "import": "./dist/submit/styled.js"
+    },
+    "./reset": {
+      "types": "./dist/reset/index.d.ts",
+      "import": "./dist/reset/styled.js"
+    },
+    "./textarea": {
+      "types": "./dist/textarea/index.d.ts",
+      "import": "./dist/textarea/styled.js"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox/index.d.ts",
+      "import": "./dist/checkbox/styled.js"
+    },
+    "./switch": {
+      "types": "./dist/switch/index.d.ts",
+      "import": "./dist/switch/styled.js"
+    }
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsc --noEmit && vp pack && node -e \"require('node:fs').copyFileSync('../../styles/shadcn.css','dist/styles.css')\"",
+    "build": "tsc --noEmit && vp pack && node ../../scripts/build-shadcn-styles.mjs",
     "test": "vp test"
   },
   "dependencies": {

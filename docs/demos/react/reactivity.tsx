@@ -1,4 +1,3 @@
-import '@formvk/shadcn-react/styles.css'
 import { observer } from '@formvk/react'
 import { autorun, batch, computed, observable } from '@formvk/reactive'
 import { Button } from '@formvk/shadcn-react'

@@ -1,0 +1,23 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[data-slot='form-item']) {
+  .surface();
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.75rem;
+}
+:where(@{kit}[data-slot='label']) {
+  font-size: 0.9rem;
+  font-weight: 550;
+  [aria-hidden] {
+    color: @danger;
+    margin-inline-start: 0.25em;
+  }
+}
+:where(@{kit}[data-slot='description']) {
+  color: var(--formvk-muted, light-dark(#586474, #b6bec9));
+  font-size: 0.85em;
+}
+:where(@{kit}[data-slot='feedback']) {
+  color: @danger;
+}

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '@formvk/shadcn-vue/styles.css'
 import { Input, Select, Form, FormItem, Submit, Reset } from '@formvk/shadcn-vue'
 import { createForm, createSchemaOptions, createSchema, FormProvider, SchemaField } from '@formvk/vue'
 import { ref } from 'vue'
@@ -29,11 +28,14 @@ function finish(values: Record<string, unknown>) {
 }
 </script>
 <template>
-  <OptionsProvider
-    ><FormProvider :form="form"
-      ><Form @finish="finish"
-        ><SchemaField :schema="schema" /><Submit>提交</Submit><Reset>重置</Reset><output>{{ result }}</output></Form
-      ></FormProvider
-    ></OptionsProvider
-  >
+  <OptionsProvider>
+    <FormProvider :form="form">
+      <Form @finish="finish">
+        <SchemaField :schema="schema" />
+        <Submit>提交</Submit>
+        <Reset>重置</Reset>
+        <output>{{ result }}</output>
+      </Form>
+    </FormProvider>
+  </OptionsProvider>
 </template>

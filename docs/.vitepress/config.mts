@@ -30,10 +30,6 @@ const aliases = workspacePackages.map(name => ({
   find: `@formvk/${name}`,
   replacement: fileURLToPath(new URL(`../../packages/${name}/src/index.ts`, import.meta.url)),
 }))
-const skinFile = fileURLToPath(new URL('../../styles/shadcn.css', import.meta.url))
-aliases.unshift(
-  ...['react', 'vue'].map(framework => ({ find: `@formvk/shadcn-${framework}/styles.css`, replacement: skinFile }))
-)
 
 // GitHub Pages 项目站点部署在 /core/ 子路径下，CI 通过 DOCS_BASE 注入；
 // 本地开发与预览未设置该变量时回退到根路径，无需改动访问方式
@@ -77,8 +73,10 @@ const reactDemosDir = fileURLToPath(new URL('../demos/react', import.meta.url))
 // 沙箱也使用当前 workspace 的组件源码，分支预览不依赖尚未发布的 npm 包。
 function sandboxKit(framework: 'react' | 'vue') {
   const dir = fileURLToPath(new URL(`../../packages/shadcn-${framework}/`, import.meta.url))
-  const files: Record<string, string> = { 'formvk-kit/styles.css': readFileSync(skinFile, 'utf8') }
-  for (const name of readdirSync(path.join(dir, 'src')).filter(name => /\.tsx?$/.test(name))) {
+  const files: Record<string, string> = {}
+  for (const name of readdirSync(path.join(dir, 'src'), { recursive: true })
+    .map(String)
+    .filter(name => !name.startsWith('__tests__') && /\.(?:tsx?|less)$/.test(name))) {
     files[`formvk-kit/${name}`] = readFileSync(path.join(dir, 'src', name), 'utf8')
   }
   const dependencies: Record<string, string> = JSON.parse(
@@ -144,6 +142,7 @@ const vueSandboxPackageJson = sandboxPackageJson(
   },
   {
     vite: 'latest',
+    less: '^4',
     '@vitejs/plugin-vue': 'latest',
     '@vitejs/plugin-vue-jsx': 'latest',
     // CodeSandbox 的 Vue 预设仍会注入 Vue CLI 相关配置，保留该插件避免切换模板时报错
@@ -164,6 +163,7 @@ const reactSandboxPackageJson = sandboxPackageJson(
   },
   {
     vite: 'latest',
+    less: '^4',
     '@vitejs/plugin-react': 'latest',
     '@types/react': 'latest',
     '@types/react-dom': 'latest',

@@ -1,0 +1,10 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[data-slot='search']) {
+  .actions();
+  [data-slot='form-item'] {
+    display: flex;
+    align-items: center;
+    margin: 0;
+  }
+}

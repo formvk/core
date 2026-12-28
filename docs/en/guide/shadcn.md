@@ -1,6 +1,6 @@
 # Unstyled form components
 
-Use the npm package to receive upgrades as dependencies, or copy editable source with the CLI. Both use the same schema and ship without CSS. The public commands below apply once the corresponding release is available.
+Use the npm package to receive upgrades as dependencies, or copy editable source with the CLI. Both use the same schema and require no Tailwind. The public commands below apply once the corresponding release is available.
 
 ```sh
 # React package
@@ -9,7 +9,7 @@ pnpm add @formvk/react @formvk/shadcn-react
 pnpm add @formvk/vue @formvk/shadcn-vue
 ```
 
-To copy the source instead, run the commands for your framework from the application root. Skip `init` if you already have `components.json`. CLI initialization can configure project styles; the Formvk items add only dependencies and source files.
+To copy the source instead, run the commands for your framework from the application root. Skip `init` if you already have `components.json`. CLI initialization can configure project styles; the Formvk items include the source files and install `less` as a development dependency.
 
 ```sh
 # React
@@ -20,7 +20,7 @@ pnpm dlx shadcn-vue@latest init
 pnpm dlx shadcn-vue@latest add https://formvk.github.io/core/r/vue/v1/basic-form.json
 ```
 
-`basic-form` provides Form, FormItem, Input, Select, Submit, and Reset. Import these from `@/components/ui/formvk/basic-form` with the default UI alias. To install individual modules, replace the last URL segment with `select.json`, `input.json` (Input and Textarea), `toggle.json` (Checkbox and Switch), `radio-group.json`, or `array-items.json`. Import from the corresponding local file. The CLI installs the Formvk binding and primitive dependencies; it does not require the Formvk UI package. Reconcile upstream updates with your local edits on a separate branch.
+`basic-form` provides Form, FormItem, Input, Select, Submit, and Reset. Import these from `@/components/ui/formvk/basic-form` with the default UI alias. To install individual modules, replace the last URL segment with `select.json`, `input.json`, `textarea.json`, `toggle.json` (Checkbox and Switch), `radio-group.json`, or `array-items.json`. Import from the corresponding local file. The CLI installs the Formvk binding and primitive dependencies; it does not require the Formvk UI package. Reconcile upstream updates with your local edits on a separate branch.
 
 Before publication, run `FORMVK_REGISTRY_URL=http://localhost:5190/r pnpm docs:dev --port 5190` in this repository and replace `https://formvk.github.io/core/r` with `http://localhost:5190/r` in the `add` commands. Regenerate edited registry sources with `pnpm registry:build` using the same environment variable.
 
@@ -30,7 +30,18 @@ The Vue CLI copies `.tsx` components. If your Vite app does not yet support Vue 
 
 Both packages also export `Button`, `DialogPanel`, `Search`, `Table`, and `Popup`. Render Search and Popup inside your schema's OptionsProvider. The [table model examples](/en/models/) combine these components for search, pagination, and editing.
 
-The demos opt into a plain CSS skin. Import `@formvk/shadcn-react/styles.css` or `@formvk/shadcn-vue/styles.css` once at your application entry. CLI users can replace `basic-form.json` with `styles.json` in the matching `add` command and import the resulting `styles/formvk.css`. Omit the stylesheet to keep the components unstyled. Customize `--formvk-accent`, `--formvk-radius`, `--formvk-surface`, `--formvk-text`, and `--formvk-border` on the document root so portals inherit them too. The default palette supports `.dark` and `data-theme="dark"`.
+**npm:** Import a component subpath to include its compiled CSS and the styles of components it uses. Consumers do not need Less.
+
+```ts
+import { Input } from '@formvk/shadcn-react/input'
+import { Select } from '@formvk/shadcn-vue/select'
+```
+
+The package root is style-free. Pair it with explicit CSS imports such as `@formvk/shadcn-vue/input/style.css`, or keep using `@formvk/shadcn-vue/styles.css` for the full skin (likewise for React).
+
+**CLI:** `add` copies each component's `index.tsx` and `style.less`, plus its dependencies and framework-local `theme.less`. The source imports `./style.less` directly; there is no separate `styles.json` step. When upgrading from the old flat layout, reconcile local edits and remove old same-name `.ts` or `.tsx` files before using the new directories.
+
+Customize `--formvk-accent`, `--formvk-radius`, `--formvk-surface`, `--formvk-text`, and `--formvk-border` on the document root so portals inherit them too. The default palette supports `.dark` and `data-theme="dark"`.
 
 ## React
 

@@ -1,0 +1,12 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[role='radiogroup']) {
+  .control();
+  display: flex;
+  gap: 0.75rem;
+  border: 0;
+  padding-inline: 0;
+  button {
+    cursor: pointer;
+  }
+}

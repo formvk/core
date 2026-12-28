@@ -1,6 +1,4 @@
 import { createSchemaOptions } from '@formvk/react'
-
-import '@formvk/shadcn-react/styles.css'
 import { Input, Select, Checkbox, ArrayItems, FormItem, Textarea } from '@formvk/shadcn-react'
 
 import './demo.css'

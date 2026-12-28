@@ -12,4 +12,4 @@ The npm package includes compiled JavaScript. The CLI copies Vue TSX source; for
 
 Register only the components you use with `createSchemaOptions`. Style their `data-slot` and `data-state` attributes with your own CSS. See the [guide and live examples](https://formvk.github.io/core/en/guide/shadcn).
 
-For the optional default skin, import `@formvk/shadcn-vue/styles.css` once. CLI users can add `styles.json` from the same registry and import the copied stylesheet.
+Import `@formvk/shadcn-vue/input` for Input with its compiled CSS, or use the style-free root and import `@formvk/shadcn-vue/input/style.css` separately. `@formvk/shadcn-vue/styles.css` includes the full skin. The CLI copies each component folder with its Less source and installs `less` as a development dependency.

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { autorun, batch, computed, observable } from '@formvk/reactive'
 
-import '@formvk/shadcn-vue/styles.css'
 import './components/demo.css'
 import { Button } from '@formvk/shadcn-vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'

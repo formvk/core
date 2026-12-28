@@ -1,60 +1,69 @@
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
-import { basename, extname } from 'node:path'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { basename, dirname, extname, join, normalize } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-// The CLI follows absolute registryDependencies when installing by URL. Use the
-// preview site's origin when building locally; production uses the Pages base.
 const origin = (process.env.FORMVK_REGISTRY_URL || 'https://formvk.github.io/core/r').replace(/\/$/, '')
-const root = new URL('../', import.meta.url)
-for (const framework of ['react', 'vue']) {
-  const pkg = new URL(`packages/shadcn-${framework}/`, root)
-  const src = new URL('src/', pkg)
-  const out = new URL(`docs/public/r/${framework}/v1/`, root)
-  const meta = JSON.parse(await readFile(new URL('package.json', pkg), 'utf8'))
-  const binding = JSON.parse(await readFile(new URL(`packages/${framework}/package.json`, root), 'utf8'))
-  const files = (await readdir(src)).filter(f => /\.tsx?$/.test(f) && f !== 'index.ts')
-  const schema = framework === 'vue' ? 'https://shadcn-vue.com/schema' : 'https://ui.shadcn.com/schema'
+const root = fileURLToPath(new URL('../', import.meta.url))
+const manifest = async dir => JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
+const lessVersion = (await manifest(root)).devDependencies.less
+for (const fw of ['react', 'vue']) {
+  const pkg = join(root, `packages/shadcn-${fw}`)
+  const src = join(pkg, 'src'),
+    out = join(root, 'docs/public/r', fw, 'v1')
+  const binding = await manifest(join(root, 'packages', fw)),
+    meta = await manifest(pkg)
+  const items = new Map()
+  for (const entry of await readdir(src, { withFileTypes: true })) {
+    if (entry.isDirectory() && !entry.name.startsWith('_'))
+      items.set(entry.name, [`${entry.name}/index.tsx`, `${entry.name}/style.less`])
+    else if (
+      entry.isFile() &&
+      /(?:\.ts|\.less)$/.test(entry.name) &&
+      !entry.name.endsWith('.d.ts') &&
+      entry.name !== 'index.ts'
+    )
+      items.set(basename(entry.name, extname(entry.name)), [entry.name])
+  }
+  const owners = new Map([...items].flatMap(([name, files]) => files.map(file => [file, name])))
   await mkdir(out, { recursive: true })
-  const style = await readFile(new URL('styles/shadcn.css', root), 'utf8')
-  await writeFile(
-    new URL('styles.json', out),
-    JSON.stringify(
-      {
-        $schema: `${schema}/registry-item.json`,
-        name: 'styles',
-        type: 'registry:file',
-        files: [{ path: 'styles/formvk.css', target: 'styles/formvk.css', type: 'registry:file', content: style }],
-      },
-      null,
-      2
-    ) + '\n'
-  )
-  for (const file of files) {
-    const name = basename(file, extname(file))
-    const content = await readFile(new URL(file, src), 'utf8')
-    const imports = [...new Set(Array.from(content.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g), m => m[1]))]
-    const registryDependencies = imports
-      .filter(i => i.startsWith('./'))
-      .map(i => {
-        const target = i.slice(2)
-        if (!files.some(f => basename(f, extname(f)) === target))
-          throw new Error(`Unknown registry dependency: ${target}`)
-        return `${origin}/${framework}/v1/${target}.json`
-      })
-    const dependencies = imports
-      .filter(i => i !== framework && !i.startsWith('.'))
-      .map(i => {
-        const range = i === binding.name ? `~${binding.version}` : meta.dependencies[i]
-        if (!range) throw new Error(`Missing dependency: ${i}`)
-        return `${i}@${range}`
-      })
+  await rm(join(out, 'styles.json'), { force: true }) // Replaced by component-local Less.
+  for (const [name, paths] of items) {
+    const requires = new Set(),
+      deps = new Set(),
+      dev = new Set(),
+      files = []
+    for (const path of paths) {
+      const content = await readFile(join(src, path), 'utf8')
+      files.push({ path: `components/ui/formvk/${path}`, type: 'registry:ui', content })
+      if (path.endsWith('.less')) dev.add(`less@${lessVersion}`)
+      for (const match of content.matchAll(
+        /(?:\bfrom\s+|\bimport\s+|@import\s+(?:\(reference\)\s*)?)['"]([^'"]+)['"]/g
+      )) {
+        const spec = match[1]
+        if (spec.startsWith('.')) {
+          const rel = normalize(join(dirname(path), spec))
+          const owner = owners.get(rel) ?? owners.get(`${rel}.ts`) ?? owners.get(`${rel}/index.tsx`)
+          if (!owner) throw new Error(`Unregistered source dependency ${spec} in ${path}`)
+          if (owner !== name) requires.add(`${origin}/${fw}/v1/${owner}.json`)
+        } else if (spec !== fw) {
+          const range = spec === binding.name ? `~${binding.version}` : meta.dependencies[spec]
+          if (!range) throw new Error(`Unknown package ${spec} in ${path}`)
+          deps.add(`${spec}@${range}`)
+        }
+      }
+    }
     const item = {
-      $schema: `${schema}/registry-item.json`,
+      $schema:
+        fw === 'vue'
+          ? 'https://shadcn-vue.com/schema/registry-item.json'
+          : 'https://ui.shadcn.com/schema/registry-item.json',
       name,
       type: 'registry:ui',
-      dependencies,
-      registryDependencies,
-      files: [{ path: `components/ui/formvk/${file}`, type: 'registry:ui', content }],
+      dependencies: [...deps],
+      devDependencies: [...dev],
+      registryDependencies: [...requires],
+      files,
     }
-    await writeFile(new URL(`${name}.json`, out), JSON.stringify(item, null, 2) + '\n')
+    await writeFile(join(out, `${name}.json`), JSON.stringify(item, null, 2) + '\n')
   }
 }

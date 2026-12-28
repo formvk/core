@@ -1,4 +1,6 @@
-export { Form, Submit, Reset } from './form'
+export { Form } from './form'
+export { Submit } from './submit'
+export { Reset } from './reset'
 export { FormItem } from './form-item'
 export { Input } from './input'
 export { Select } from './select'

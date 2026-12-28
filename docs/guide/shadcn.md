@@ -1,13 +1,13 @@
 # 无样式表单组件
 
-需要统一升级时选 npm 包；需要修改组件源码时选 CLI。两种方式使用同一份 Schema，控件不引入 CSS 或 Tailwind。以下正式地址在对应版本发布后可用。
+需要统一升级时选 npm 包；需要修改组件源码时选 CLI。两种方式使用同一份 Schema，无需 Tailwind；npm 根入口不引入样式，CLI 组件源码自带 Less 导入。以下正式地址在对应版本发布后可用。
 
 | 项目  | 安装组件包                                    |
 | ----- | --------------------------------------------- |
 | React | `pnpm add @formvk/react @formvk/shadcn-react` |
 | Vue   | `pnpm add @formvk/vue @formvk/shadcn-vue`     |
 
-**复制源码到项目：** 在应用根目录执行对应命令。已有 `components.json` 时跳过 `init`。官方 CLI 初始化可能配置样式；Formvk 的条目只安装运行依赖和源码。
+**复制源码到项目：** 在应用根目录执行对应命令。已有 `components.json` 时跳过 `init`。官方 CLI 初始化可能配置样式；Formvk 条目还会将 `less` 安装为开发依赖。
 
 ```sh
 # React
@@ -19,7 +19,7 @@ pnpm dlx shadcn-vue@latest init
 pnpm dlx shadcn-vue@latest add https://formvk.github.io/core/r/vue/v1/basic-form.json
 ```
 
-`basic-form` 包含 `Form`、`FormItem`、`Input`、`Select`、`Submit`、`Reset`。按需添加时，把 URL 最后一段换为 `select.json`、`radio-group.json`、`toggle.json`（Checkbox、Switch）、`input.json`（Input、Textarea）或 `array-items.json`。CLI 会一并复制依赖模块；不需要安装 `@formvk/shadcn-*`。默认 UI 别名下，从 `@/components/ui/formvk/basic-form` 导入基础组件，单组件从同目录对应模块导入。更新已改过的文件时，在独立分支查看 diff 再合并。
+`basic-form` 包含 `Form`、`FormItem`、`Input`、`Select`、`Submit`、`Reset`。按需添加时，把 URL 最后一段换为 `select.json`、`radio-group.json`、`toggle.json`（Checkbox、Switch）、`input.json`、`textarea.json`或 `array-items.json`。CLI 会一并复制依赖模块；不需要安装 `@formvk/shadcn-*`。默认 UI 别名下，从 `@/components/ui/formvk/basic-form` 导入基础组件，单组件从同目录对应模块导入。更新已改过的文件时，在独立分支查看 diff 再合并。
 
 发布前可在本仓库本地验证 CLI：运行 `FORMVK_REGISTRY_URL=http://localhost:5190/r pnpm docs:dev --port 5190`，再将 `add` 命令中的 `https://formvk.github.io/core/r` 换为 `http://localhost:5190/r`。每次修改组件源码后，使用相同的环境变量重新运行 `pnpm registry:build`。
 
@@ -29,21 +29,18 @@ Vue 的 CLI 条目提供 `.tsx` 组件源码。Vite 项目若尚未支持 Vue JS
 
 除字段组件外，包还导出 `Button`、`DialogPanel`、`Search`、`Table` 和 `Popup`。`Search` 和 `Popup` 在调用方的 `OptionsProvider` 下渲染 Schema；[表格模型示例](/models/)展示搜索、分页和编辑弹窗的完整组合。
 
-两端 Demo 均显式引入默认皮肤。使用 npm 包时，在应用入口选择对应的一行即可，无需 Tailwind：
+**npm 按组件引入（推荐）：** 从组件子路径导入，打包器会加载该组件及其组合控件的 CSS。npm 使用方不需要安装 Less。
 
 ```ts
-import '@formvk/shadcn-react/styles.css' // React
-// import '@formvk/shadcn-vue/styles.css' // Vue
+import { Input } from '@formvk/shadcn-react/input'
+import { Select } from '@formvk/shadcn-vue/select'
 ```
 
-CLI 用户可以单独复制皮肤，再从应用入口引入 CLI 输出的 CSS 路径（例如 React 的 `src/styles/formvk.css` 或 Vue 的 `styles/formvk.css`）：
+若要自行决定样式，继续从包根导入组件，再显式导入需要的 CSS，例如 `import '@formvk/shadcn-vue/input/style.css'`。根入口本身不加载 CSS；也可以保留原有的一次性全量入口 `@formvk/shadcn-vue/styles.css`（React 同理）。
 
-```sh
-pnpm dlx shadcn@latest add https://formvk.github.io/core/r/react/v1/styles.json
-pnpm dlx shadcn-vue@latest add https://formvk.github.io/core/r/vue/v1/styles.json
-```
+**CLI 复制源码：** `add` 会复制对应的 `组件名/index.tsx`、`组件名/style.less` 和依赖（含该框架的 `theme.less`）。组件源码直接 `import './style.less'`，复制后即可编辑；无需再添加 `styles.json`。从旧版平铺文件升级时，先合并本地改动，再移除同名旧 `.ts` / `.tsx` 文件，避免它们遮蔽新目录。
 
-不引入 CSS 即为无样式组件。可在 `:root` 设置 `--formvk-accent`、`--formvk-radius`、`--formvk-surface`、`--formvk-text`、`--formvk-border` 等变量；根节点的 `.dark` 或 `data-theme="dark"` 会切换默认色板。根节点上的设置也适用于渲染到 body 的下拉层与弹窗。局部主题下，Select 的 `container` 应指向主题容器。
+可在 `:root` 设置 `--formvk-accent`、`--formvk-radius`、`--formvk-surface`、`--formvk-text`、`--formvk-border` 等变量；根节点的 `.dark` 或 `data-theme="dark"` 会切换默认色板。根节点上的设置也适用于渲染到 body 的下拉层与弹窗。局部主题下，Select 的 `container` 应指向主题容器。
 
 ## React
 

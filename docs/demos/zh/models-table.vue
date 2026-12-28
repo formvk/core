@@ -99,8 +99,8 @@ onMounted(() => table.onMount())
 </script>
 
 <template>
-  <OptionsProvider
-    ><div class="dv-demo">
+  <OptionsProvider>
+    <div class="dv-demo">
       <Table
         :columns="columns"
         :records="table.records"
@@ -117,6 +117,7 @@ onMounted(() => table.onMount())
 
       <Popup :model="table.addPopup" :schema="userSchema" title="新增用户" />
 
-      <Popup :model="table.editPopup" :schema="userSchema" title="编辑用户" /></div
-  ></OptionsProvider>
+      <Popup :model="table.editPopup" :schema="userSchema" title="编辑用户" />
+    </div>
+  </OptionsProvider>
 </template>

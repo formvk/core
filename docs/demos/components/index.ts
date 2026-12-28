@@ -1,6 +1,4 @@
 import { Input, Select, Checkbox, ArrayItems, FormItem, Textarea } from '@formvk/shadcn-vue'
-
-import '@formvk/shadcn-vue/styles.css'
 import { createSchemaOptions } from '@formvk/vue'
 
 import './demo.css'

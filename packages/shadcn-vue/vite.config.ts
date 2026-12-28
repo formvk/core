@@ -1,6 +1,8 @@
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { defineConfig, lazyPlugins } from 'vite-plus'
 
+import { stripComponentLess } from '../../scripts/shadcn-pack'
+
 export default defineConfig({
   plugins: lazyPlugins(() => [vueJsx()]),
   pack: {
@@ -12,7 +14,7 @@ export default defineConfig({
     minify: false,
     target: 'esnext',
     platform: 'browser',
-    plugins: [vueJsx()],
+    plugins: [stripComponentLess(), vueJsx()],
   },
   test: {
     globals: true,

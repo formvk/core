@@ -1,0 +1,14 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[data-slot='button']) {
+  .control();
+  cursor: pointer;
+  &[data-variant='default'] {
+    background: @accent;
+    border-color: transparent;
+    color: var(--formvk-on-accent, #fff);
+  }
+  &[data-variant='danger'] {
+    color: @danger;
+  }
+}

@@ -1,0 +1,25 @@
+@import (reference) '../theme.less';
+
+:where(@{kit}[data-slot='table']) {
+  .surface();
+  [data-slot='table-footer'] {
+    .actions();
+  }
+  table {
+    width: 100%;
+    margin-block: 0.75rem;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 0.45rem 0.65rem;
+    border-bottom: 1px solid @border;
+    text-align: start;
+  }
+  [data-slot='table-actions'] button + button {
+    margin-inline-start: 0.35rem;
+  }
+  [data-table-action='create'] {
+    margin-inline-start: auto;
+  }
+}

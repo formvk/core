@@ -1,4 +1,3 @@
-import '@formvk/shadcn-react/styles.css'
 import { TableModel } from '@formvk/models'
 import { observer } from '@formvk/react'
 import { Button } from '@formvk/shadcn-react'

@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, lazyPlugins } from 'vite-plus'
 
+import { stripComponentLess } from '../../scripts/shadcn-pack'
+
 export default defineConfig({
   plugins: lazyPlugins(() => [react()]),
   pack: {
@@ -12,6 +14,7 @@ export default defineConfig({
     minify: false,
     target: 'esnext',
     platform: 'browser',
+    plugins: [stripComponentLess()],
   },
   test: {
     globals: true,
