@@ -19,7 +19,7 @@ pnpm dlx shadcn-vue@latest init
 pnpm dlx shadcn-vue@latest add https://formvk.github.io/core/r/vue/v1/basic-form.json
 ```
 
-`basic-form` 包含 `Form`、`FormItem`、`Input`、`Select`、`Submit`、`Reset`。按需添加时，把 URL 最后一段换为 `select.json`、`radio-group.json`、`toggle.json`（Checkbox、Switch）、`input.json`、`textarea.json`、`array-items.json`或 `preview.json`（PreviewText）。CLI 会一并复制依赖模块；不需要安装 `@formvk/shadcn-*`。默认 UI 别名下，从 `@/components/ui/formvk/basic-form` 导入基础组件，单组件从同目录对应模块导入。更新已改过的文件时，在独立分支查看 diff 再合并。
+`basic-form` 包含 `Form`、`FormItem`、`Input`、`Select`、`Submit`、`Reset`。按需添加时，把 URL 最后一段换为 `select.json`、`radio-group.json`、`toggle.json`（Checkbox、Switch）、`input.json`、`textarea.json`、`array-items.json`或 `preview.json`（PreviewText）。CLI 会一并复制依赖模块；不需要安装 `@formvk/shadcn-*`。组件复制到 `@/forms/components`（存在 `src` 目录时为 `src/forms/components`），从 `@/forms/components/basic-form` 导入基础组件，单组件从同目录对应模块导入。更新已改过的文件时，在独立分支查看 diff 再合并。
 
 发布前可在本仓库本地验证 CLI：运行 `FORMVK_REGISTRY_URL=http://localhost:5190/r pnpm docs:dev --port 5190`，再将 `add` 命令中的 `https://formvk.github.io/core/r` 换为 `http://localhost:5190/r`。每次修改组件源码后，使用相同的环境变量重新运行 `pnpm registry:build`。
 

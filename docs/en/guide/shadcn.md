@@ -20,7 +20,7 @@ pnpm dlx shadcn-vue@latest init
 pnpm dlx shadcn-vue@latest add https://formvk.github.io/core/r/vue/v1/basic-form.json
 ```
 
-`basic-form` provides Form, FormItem, Input, Select, Submit, and Reset. Import these from `@/components/ui/formvk/basic-form` with the default UI alias. To install individual modules, replace the last URL segment with `select.json`, `input.json`, `textarea.json`, `toggle.json` (Checkbox and Switch), `radio-group.json`, `array-items.json`, or `preview.json` (PreviewText). Import from the corresponding local file. The CLI installs the Formvk binding and primitive dependencies; it does not require the Formvk UI package. Reconcile upstream updates with your local edits on a separate branch.
+`basic-form` provides Form, FormItem, Input, Select, Submit, and Reset. Import these from `@/forms/components/basic-form`. To install individual modules, replace the last URL segment with `select.json`, `input.json`, `textarea.json`, `toggle.json` (Checkbox and Switch), `radio-group.json`, `array-items.json`, or `preview.json` (PreviewText). Import from the corresponding local file. The CLI installs the Formvk binding and primitive dependencies; it does not require the Formvk UI package. Components are copied to `@/forms/components` (`src/forms/components` when the project has a `src` directory). Reconcile upstream updates with your local edits on a separate branch.
 
 Before publication, run `FORMVK_REGISTRY_URL=http://localhost:5190/r pnpm docs:dev --port 5190` in this repository and replace `https://formvk.github.io/core/r` with `http://localhost:5190/r` in the `add` commands. Regenerate edited registry sources with `pnpm registry:build` using the same environment variable.
 

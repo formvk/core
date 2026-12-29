@@ -34,7 +34,12 @@ for (const fw of ['react', 'vue']) {
       files = []
     for (const path of paths) {
       const content = await readFile(join(src, path), 'utf8')
-      files.push({ path: `components/ui/formvk/${path}`, type: 'registry:ui', content })
+      files.push({
+        path: `src/forms/components/${path}`,
+        type: 'registry:ui',
+        target: `src/forms/components/${path}`,
+        content,
+      })
       if (path.endsWith('.less')) dev.add(`less@${lessVersion}`)
       for (const match of content.matchAll(
         /(?:\bfrom\s+|\bimport\s+|@import\s+(?:\(reference\)\s*)?)['"]([^'"]+)['"]/g
